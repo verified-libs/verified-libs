@@ -57,10 +57,11 @@
    "id": "contiki",
    "name": "Contiki-NG ctimer (C)",
    "library": "contiki-ng",
+   "licence": "BSD-3-Clause",
    "ours": false,
    "masks": false,
    "version": "v5.2",
-   "tools": "tools-v1.20.0",
+   "tools": "tools-v1.21.47",
    "use": {
     "interrupts": null,
     "concurrent_contexts": null,
@@ -148,10 +149,11 @@
    "id": "embassy",
    "name": "embassy-time-queue-utils, generic queue (Rust)",
    "library": "embassy",
+   "licence": "MIT OR Apache-2.0",
    "ours": false,
    "masks": true,
    "version": "0.3.2",
-   "tools": "tools-v1.21.45",
+   "tools": "tools-v1.21.47",
    "use": {
     "interrupts": {
      "quote": "protected by an appropriate mutex (e.g. critical_section::Mutex)",
@@ -250,10 +252,11 @@
    "id": "equeue",
    "name": "equeue (C)",
    "library": "equeue",
+   "licence": "MIT",
    "ours": false,
    "masks": false,
    "version": "v1.1.0",
-   "tools": "tools-v1.21.7",
+   "tools": "tools-v1.21.47",
    "use": {
     "interrupts": {
      "quote": "The equeue_cancel function is irq safe.",
@@ -353,10 +356,11 @@
    "id": "lwip",
    "name": "lwIP timeouts, NO_SYS (C)",
    "library": "lwip",
+   "licence": "BSD-3-Clause",
    "ours": false,
    "masks": true,
    "version": "2.2.1",
-   "tools": "tools-v1.19.0",
+   "tools": "tools-v1.21.47",
    "use": {
     "interrupts": null,
     "concurrent_contexts": null,
@@ -447,10 +451,11 @@
    "id": "multitimer",
    "name": "MultiTimer (C)",
    "library": "multitimer",
+   "licence": "MIT",
    "ours": false,
    "masks": false,
    "version": "78a829ff",
-   "tools": "tools-v1.19.0",
+   "tools": "tools-v1.21.47",
    "use": {
     "interrupts": null,
     "concurrent_contexts": null,
@@ -536,118 +541,15 @@
    "notes": []
   },
   {
-   "adapter": "adapter_nuttx",
-   "id": "nuttx",
-   "name": "NuttX watchdog timers (C)",
-   "library": "nuttx",
-   "ours": false,
-   "masks": true,
-   "version": "13.1.1",
-   "tools": "tools-v1.21.7",
-   "use": {
-    "interrupts": {
-     "quote": "will be called from the interrupt level",
-     "where": "include/nuttx/wdog.h:152-153 at 4268617"
-    },
-    "concurrent_contexts": {
-     "quote": "will be called from the interrupt level",
-     "where": "include/nuttx/wdog.h:152-153 at 4268617"
-    },
-    "masks": {
-     "quote": "takes interrupts off as built (its port, driver or library)",
-     "where": "sched/wdog/wd_start.c:115 (enter_critical_section); our port kinds/timers/adapter_nuttx.c:34"
-    },
-    "not_timed": null,
-    "contract": {
-     "C2": {
-      "class": "judged",
-      "quote": "after the specified number of ticks has elapsed",
-      "where": "include/nuttx/wdog.h:151-153 at 4268617",
-      "note": {
-       "text": "wd_start: called \"after the specified number of ticks has elapsed\"",
-       "where": "include/nuttx/wdog.h:151-153 at 4268617"
-      }
-     },
-     "C2a": {
-      "class": "observed",
-      "note": {
-       "text": "no bound on how late stated",
-       "where": "include/nuttx/wdog.h at 4268617 (no statement)"
-      }
-     },
-     "C3": {
-      "class": "observed",
-      "quote": "sorted in increasing order of expiration absolute time",
-      "where": "include/nuttx/wdog.h at 4268617 (no statement); sched/wdog/wd_start.c:172",
-      "note": {
-       "text": "nothing stated in the interface (wd_insert, internal: \"sorted in increasing order of expiration absolute time\")",
-       "where": "include/nuttx/wdog.h at 4268617 (no statement); sched/wdog/wd_start.c:172"
-      }
-     },
-     "stop": {
-      "class": "observed",
-      "quote": "Zero (OK) is returned on success",
-      "where": "sched/wdog/wd_cancel.c:56 at 4268617",
-      "note": {
-       "text": "wd_cancel: \"Zero (OK) is returned on success\"; not what it returns for an idle watchdog",
-       "where": "sched/wdog/wd_cancel.c:56 at 4268617"
-      }
-     }
-    },
-    "scenarios": {
-     "S1": {
-      "class": "within its documentation",
-      "quote": "will be called from the interrupt level",
-      "where": "include/nuttx/wdog.h:152-153 at 4268617",
-      "note": {
-       "text": "the function \"will be called from the interrupt level\"",
-       "where": "include/nuttx/wdog.h:152-153 at 4268617"
-      }
-     },
-     "S2": {
-      "class": "within its documentation",
-      "quote": "Watchdog timers may be started from the interrupt level ... may be canceled from the interrupt level",
-      "where": "include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 4268617"
-     }
-    },
-    "boards": [
-     {
-      "id": "nrf5340dk",
-      "why": null
-     },
-     {
-      "id": "nucleo-g0b1re",
-      "why": null
-     },
-     {
-      "id": "nucleo-g474re",
-      "why": null
-     },
-     {
-      "id": "nucleo-h723zg",
-      "why": null
-     },
-     {
-      "id": "pico2",
-      "why": null
-     },
-     {
-      "id": "sam-d20-xpro",
-      "why": null
-     }
-    ]
-   },
-   "notes": []
-  },
-  {
    "adapter": "adapter_rtic",
    "id": "rtic",
    "name": "rtic-time timer queue (Rust)",
    "library": "rtic-time",
+   "licence": "MIT OR Apache-2.0",
    "ours": false,
    "masks": true,
    "version": "3.1.0",
-   "tools": "tools-v1.19.1",
+   "tools": "tools-v1.21.47",
    "use": {
     "interrupts": {
      "quote": "Call this in the interrupt handler of the hardware timer ... uses global critical sections",
@@ -752,10 +654,11 @@
    "id": "threadx",
    "name": "ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)",
    "library": "threadx",
+   "licence": "MIT",
    "ours": false,
    "masks": true,
    "version": "v6.5.2.202603b",
-   "tools": "tools-v1.21.7",
+   "tools": "tools-v1.21.47",
    "use": {
     "interrupts": {
      "quote": "Allowed From: Initialization, threads, timers, and ISRs",
@@ -856,10 +759,11 @@
    "id": "timeout",
    "name": "timeout.c, timing wheel (C)",
    "library": "timeout",
+   "licence": "MIT",
    "ours": false,
    "masks": false,
    "version": "671d2046",
-   "tools": "tools-v1.21.6",
+   "tools": "tools-v1.21.47",
    "use": {
     "interrupts": null,
     "concurrent_contexts": null,
@@ -951,6 +855,7 @@
    "id": "broken-unmask",
    "name": "broken: interrupts on one store early (our control)",
    "library": null,
+   "licence": null,
    "ours": true,
    "masks": true,
    "version": null,
@@ -1007,6 +912,7 @@
    "id": "ref-primask",
    "name": "reference sorted list, interrupts off (ours; not a library)",
    "library": null,
+   "licence": null,
    "ours": true,
    "masks": true,
    "version": null,
@@ -1060,6 +966,7 @@
    "id": "ref",
    "name": "reference sorted list, no lock (our control)",
    "library": null,
+   "licence": null,
    "ours": true,
    "masks": false,
    "version": null,
@@ -1267,39 +1174,6 @@
     "wait": "not applicable",
     "coverage": "not applicable",
     "record": null
-   },
-   "adapter_nuttx": {
-    "S1": {
-     "class": "within",
-     "text": "passed, 22023 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "S2": {
-     "class": "within",
-     "text": "passed, 134280 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "wait": "2953 / 1054",
-    "coverage": "46 of 228",
-    "record": "records/timers-isr/400/nrf5340/adapter_nuttx.json"
    },
    "adapter_rtic": {
     "S1": {
@@ -1666,39 +1540,6 @@
     "coverage": "not applicable",
     "record": null
    },
-   "adapter_nuttx": {
-    "S1": {
-     "class": "within",
-     "text": "passed, 22594 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "S2": {
-     "class": "within",
-     "text": "passed, 138048 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "wait": "2913 / 1896",
-    "coverage": "62 of 305",
-    "record": "records/timers-isr/400/stm32g0b1/adapter_nuttx.json"
-   },
    "adapter_rtic": {
     "S1": {
      "class": "within",
@@ -2063,39 +1904,6 @@
     "wait": "not applicable",
     "coverage": "not applicable",
     "record": null
-   },
-   "adapter_nuttx": {
-    "S1": {
-     "class": "within",
-     "text": "passed, 21524 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "S2": {
-     "class": "within",
-     "text": "passed, 128622 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "wait": "2631 / 1301",
-    "coverage": "46 of 228",
-    "record": "records/timers-isr/400/stm32g474/adapter_nuttx.json"
    },
    "adapter_rtic": {
     "S1": {
@@ -2462,39 +2270,6 @@
     "coverage": "not applicable",
     "record": null
    },
-   "adapter_nuttx": {
-    "S1": {
-     "class": "within",
-     "text": "passed, 18275 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "S2": {
-     "class": "within",
-     "text": "passed, 112296 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "wait": "744 / 652",
-    "coverage": "40 of 230",
-    "record": "records/timers-isr/400/stm32h723/adapter_nuttx.json"
-   },
    "adapter_rtic": {
     "S1": {
      "class": "within",
@@ -2860,39 +2635,6 @@
     "coverage": "not applicable",
     "record": null
    },
-   "adapter_nuttx": {
-    "S1": {
-     "class": "within",
-     "text": "passed, 43481 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "S2": {
-     "class": "within",
-     "text": "passed, 284532 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "wait": "5846 / 148",
-    "coverage": "46 of 228",
-    "record": "records/timers-isr/400/rp2350/adapter_nuttx.json"
-   },
    "adapter_rtic": {
     "S1": {
      "class": "within",
@@ -3257,39 +2999,6 @@
     "wait": "not applicable",
     "coverage": "not applicable",
     "record": null
-   },
-   "adapter_nuttx": {
-    "S1": {
-     "class": "within",
-     "text": "passed, 20949 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "S2": {
-     "class": "within",
-     "text": "passed, 127854 trials (within its documentation)",
-     "tone": "ok",
-     "badge": [
-      0,
-      6
-     ],
-     "short": "passed",
-     "short_badge": [
-      0,
-      6
-     ]
-    },
-    "wait": "2704 / 1899",
-    "coverage": "62 of 305",
-    "record": "records/timers-isr/400/samd20/adapter_nuttx.json"
    },
    "adapter_rtic": {
     "S1": {
@@ -3703,48 +3412,6 @@
    "class": "outside its documentation"
   },
   {
-   "adapter": "adapter_nuttx",
-   "point": "C2",
-   "documented": "wd_start: called \"after the specified number of ticks has elapsed\"",
-   "source": "include/nuttx/wdog.h:151-153 at 4268617",
-   "class": "judged"
-  },
-  {
-   "adapter": "adapter_nuttx",
-   "point": "C2a",
-   "documented": "no bound on how late stated",
-   "source": "include/nuttx/wdog.h at 4268617 (no statement)",
-   "class": "observed"
-  },
-  {
-   "adapter": "adapter_nuttx",
-   "point": "C3",
-   "documented": "nothing stated in the interface (wd_insert, internal: \"sorted in increasing order of expiration absolute time\")",
-   "source": "include/nuttx/wdog.h at 4268617 (no statement); sched/wdog/wd_start.c:172",
-   "class": "observed"
-  },
-  {
-   "adapter": "adapter_nuttx",
-   "point": "stop's answer",
-   "documented": "wd_cancel: \"Zero (OK) is returned on success\"; not what it returns for an idle watchdog",
-   "source": "sched/wdog/wd_cancel.c:56 at 4268617",
-   "class": "observed"
-  },
-  {
-   "adapter": "adapter_nuttx",
-   "point": "S1",
-   "documented": "the function \"will be called from the interrupt level\"",
-   "source": "include/nuttx/wdog.h:152-153 at 4268617",
-   "class": "within its documentation"
-  },
-  {
-   "adapter": "adapter_nuttx",
-   "point": "S2",
-   "documented": "“Watchdog timers may be started from the interrupt level ... may be canceled from the interrupt level”",
-   "source": "include/nuttx/wdog.h:154 and sched/wdog/wd_cancel.c:50 at 4268617",
-   "class": "within its documentation"
-  },
-  {
    "adapter": "adapter_rtic",
    "point": "C2",
    "documented": "delay: \"Delay for at least some duration of time\" (one tick added)",
@@ -3943,19 +3610,6 @@
      },
      "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/nrf5340.json"
     },
-    "adapter_nuttx": {
-     "flash": "652",
-     "ram_static": "17",
-     "ram_per_alarm": "24",
-     "stubs": "–",
-     "values": {
-      "flash": 652,
-      "ram_static": 17,
-      "ram_per_alarm": 24,
-      "adapter_per_alarm": 0
-     },
-     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/nrf5340.json"
-    },
     "adapter_rtic": {
      "flash": "4497",
      "ram_static": "8",
@@ -4093,19 +3747,6 @@
       "adapter_per_alarm": 0
      },
      "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/rp2350.json"
-    },
-    "adapter_nuttx": {
-     "flash": "652",
-     "ram_static": "17",
-     "ram_per_alarm": "24",
-     "stubs": "–",
-     "values": {
-      "flash": 652,
-      "ram_static": 17,
-      "ram_per_alarm": 24,
-      "adapter_per_alarm": 0
-     },
-     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/rp2350.json"
     },
     "adapter_rtic": {
      "flash": "4497",
@@ -4245,19 +3886,6 @@
      },
      "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32g474.json"
     },
-    "adapter_nuttx": {
-     "flash": "656",
-     "ram_static": "17",
-     "ram_per_alarm": "24",
-     "stubs": "–",
-     "values": {
-      "flash": 656,
-      "ram_static": 17,
-      "ram_per_alarm": 24,
-      "adapter_per_alarm": 0
-     },
-     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/stm32g474.json"
-    },
     "adapter_rtic": {
      "flash": "4475",
      "ram_static": "8",
@@ -4395,19 +4023,6 @@
       "adapter_per_alarm": 0
      },
      "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32h723.json"
-    },
-    "adapter_nuttx": {
-     "flash": "664",
-     "ram_static": "17",
-     "ram_per_alarm": "24",
-     "stubs": "–",
-     "values": {
-      "flash": 664,
-      "ram_static": 17,
-      "ram_per_alarm": 24,
-      "adapter_per_alarm": 0
-     },
-     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/stm32h723.json"
     },
     "adapter_rtic": {
      "flash": "4511",
@@ -4547,19 +4162,6 @@
      },
      "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32g0b1.json"
     },
-    "adapter_nuttx": {
-     "flash": "720",
-     "ram_static": "17",
-     "ram_per_alarm": "24",
-     "stubs": "–",
-     "values": {
-      "flash": 720,
-      "ram_static": 17,
-      "ram_per_alarm": 24,
-      "adapter_per_alarm": 0
-     },
-     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/stm32g0b1.json"
-    },
     "adapter_rtic": {
      "flash": "4545",
      "ram_static": "8",
@@ -4697,19 +4299,6 @@
       "adapter_per_alarm": 0
      },
      "record": "libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/samd20.json"
-    },
-    "adapter_nuttx": {
-     "flash": "720",
-     "ram_static": "17",
-     "ram_per_alarm": "24",
-     "stubs": "–",
-     "values": {
-      "flash": 720,
-      "ram_static": 17,
-      "ram_per_alarm": 24,
-      "adapter_per_alarm": 0
-     },
-     "record": "libs/nuttx/timers/nuttx-wdog/configs/nuttx/records/timers-sizes/samd20.json"
     },
     "adapter_rtic": {
      "flash": "4545",
@@ -6158,251 +5747,6 @@
        [
         431.0,
         1046.0
-       ]
-      ]
-     }
-    },
-    "adapter_nuttx": {
-     "record": "records/timers/nrf5340/adapter_nuttx.json",
-     "ops": {
-      "expire_one_due": [
-       "266–269",
-       "266–269",
-       "266–269",
-       "597–634",
-       "597–634",
-       "597–634"
-      ],
-      "start_first": [
-       "311",
-       "311",
-       "311",
-       "715–725",
-       "715–725",
-       "715–725"
-      ],
-      "start_last": [
-       "183",
-       "273",
-       "1173",
-       "399–412",
-       "602–676",
-       "2582–3376"
-      ],
-      "start_middle": [
-       "311",
-       "226",
-       "676",
-       "715–725",
-       "493–529",
-       "1483–1879"
-      ],
-      "stop_first": [
-       "153",
-       "233–234",
-       "233–234",
-       "396–435",
-       "561–598",
-       "561–598"
-      ],
-      "stop_last": [
-       "153",
-       "91–92",
-       "91–92",
-       "396–435",
-       "204–233",
-       "204–233"
-      ],
-      "stop_middle": [
-       "153",
-       "91–92",
-       "91–92",
-       "396–435",
-       "204–233",
-       "204–233"
-      ]
-     },
-     "values": {
-      "expire_one_due": [
-       [
-        266.012,
-        269.008
-       ],
-       [
-        266.012,
-        269.008
-       ],
-       [
-        266.012,
-        269.008
-       ],
-       [
-        597.0,
-        634.0
-       ],
-       [
-        597.0,
-        634.0
-       ],
-       [
-        597.0,
-        634.0
-       ]
-      ],
-      "start_first": [
-       [
-        311.027,
-        311.031
-       ],
-       [
-        311.0,
-        311.0
-       ],
-       [
-        311.0,
-        311.0
-       ],
-       [
-        715.0,
-        725.0
-       ],
-       [
-        715.0,
-        725.0
-       ],
-       [
-        715.0,
-        725.0
-       ]
-      ],
-      "start_last": [
-       [
-        183.0,
-        183.0
-       ],
-       [
-        273.0,
-        273.0
-       ],
-       [
-        1173.0,
-        1173.0
-       ],
-       [
-        399.0,
-        412.0
-       ],
-       [
-        602.0,
-        676.0
-       ],
-       [
-        2582.0,
-        3376.0
-       ]
-      ],
-      "start_middle": [
-       [
-        311.0,
-        311.0
-       ],
-       [
-        226.0,
-        226.0
-       ],
-       [
-        676.0,
-        676.0
-       ],
-       [
-        715.0,
-        725.0
-       ],
-       [
-        493.0,
-        529.0
-       ],
-       [
-        1483.0,
-        1879.0
-       ]
-      ],
-      "stop_first": [
-       [
-        153.172,
-        153.25
-       ],
-       [
-        233.0,
-        234.031
-       ],
-       [
-        233.0,
-        234.012
-       ],
-       [
-        396.0,
-        435.0
-       ],
-       [
-        561.0,
-        598.0
-       ],
-       [
-        561.0,
-        598.0
-       ]
-      ],
-      "stop_last": [
-       [
-        153.0,
-        153.004
-       ],
-       [
-        91.0,
-        92.004
-       ],
-       [
-        91.0,
-        92.004
-       ],
-       [
-        396.0,
-        435.0
-       ],
-       [
-        204.0,
-        233.0
-       ],
-       [
-        204.0,
-        233.0
-       ]
-      ],
-      "stop_middle": [
-       [
-        153.0,
-        153.004
-       ],
-       [
-        91.0,
-        92.004
-       ],
-       [
-        91.0,
-        92.004
-       ],
-       [
-        396.0,
-        435.0
-       ],
-       [
-        204.0,
-        233.0
-       ],
-       [
-        204.0,
-        233.0
        ]
       ]
      }
@@ -8607,251 +7951,6 @@
       ]
      }
     },
-    "adapter_nuttx": {
-     "record": "records/timers/rp2350/adapter_nuttx.json",
-     "ops": {
-      "expire_one_due": [
-       "178–179",
-       "178–179",
-       "178–179",
-       "6798–6937",
-       "6798–6937",
-       "6798–6937"
-      ],
-      "start_first": [
-       "222–223",
-       "220–221",
-       "220–221",
-       "7917–8055",
-       "7917–8055",
-       "7917–8055"
-      ],
-      "start_last": [
-       "129–130",
-       "219–220",
-       "1119–1120",
-       "4163–4301",
-       "6494–6632",
-       "29804–29942"
-      ],
-      "start_middle": [
-       "220–221",
-       "172–173",
-       "622–623",
-       "7917–8055",
-       "5156–5294",
-       "16811–16949"
-      ],
-      "stop_first": [
-       "118–119",
-       "168",
-       "167",
-       "4892–4964",
-       "6562–6634",
-       "6562–6634"
-      ],
-      "stop_last": [
-       "113",
-       "62",
-       "62",
-       "4892–4964",
-       "2303–2373",
-       "2303–2373"
-      ],
-      "stop_middle": [
-       "113",
-       "62",
-       "62",
-       "4892–4964",
-       "2303–2373",
-       "2303–2373"
-      ]
-     },
-     "values": {
-      "expire_one_due": [
-       [
-        178.0,
-        179.0
-       ],
-       [
-        178.0,
-        179.0
-       ],
-       [
-        178.0,
-        179.0
-       ],
-       [
-        6798.0,
-        6937.0
-       ],
-       [
-        6798.0,
-        6937.0
-       ],
-       [
-        6798.0,
-        6937.0
-       ]
-      ],
-      "start_first": [
-       [
-        221.75,
-        222.75
-       ],
-       [
-        220.0,
-        221.0
-       ],
-       [
-        220.0,
-        221.0
-       ],
-       [
-        7917.0,
-        8055.0
-       ],
-       [
-        7917.0,
-        8055.0
-       ],
-       [
-        7917.0,
-        8055.0
-       ]
-      ],
-      "start_last": [
-       [
-        129.0,
-        130.0
-       ],
-       [
-        219.0,
-        220.0
-       ],
-       [
-        1119.0,
-        1120.0
-       ],
-       [
-        4163.0,
-        4301.0
-       ],
-       [
-        6494.0,
-        6632.0
-       ],
-       [
-        29804.0,
-        29942.0
-       ]
-      ],
-      "start_middle": [
-       [
-        220.0,
-        221.0
-       ],
-       [
-        172.0,
-        173.0
-       ],
-       [
-        622.0,
-        623.0
-       ],
-       [
-        7917.0,
-        8055.0
-       ],
-       [
-        5156.0,
-        5294.0
-       ],
-       [
-        16811.0,
-        16949.0
-       ]
-      ],
-      "stop_first": [
-       [
-        118.465,
-        118.645
-       ],
-       [
-        167.621,
-        168.086
-       ],
-       [
-        167.0,
-        167.0
-       ],
-       [
-        4892.0,
-        4964.0
-       ],
-       [
-        6562.0,
-        6634.0
-       ],
-       [
-        6562.0,
-        6634.0
-       ]
-      ],
-      "stop_last": [
-       [
-        113.0,
-        113.0
-       ],
-       [
-        62.0,
-        62.0
-       ],
-       [
-        62.0,
-        62.0
-       ],
-       [
-        4892.0,
-        4964.0
-       ],
-       [
-        2303.0,
-        2373.0
-       ],
-       [
-        2303.0,
-        2373.0
-       ]
-      ],
-      "stop_middle": [
-       [
-        113.0,
-        113.0
-       ],
-       [
-        62.0,
-        62.0
-       ],
-       [
-        62.0,
-        62.0
-       ],
-       [
-        4892.0,
-        4964.0
-       ],
-       [
-        2303.0,
-        2373.0
-       ],
-       [
-        2303.0,
-        2373.0
-       ]
-      ]
-     }
-    },
     "adapter_rtic": {
      "record": "records/timers/rp2350/adapter_rtic.json",
      "ops": {
@@ -11048,251 +10147,6 @@
        [
         715.0,
         860.0
-       ]
-      ]
-     }
-    },
-    "adapter_nuttx": {
-     "record": "records/timers/stm32g474/adapter_nuttx.json",
-     "ops": {
-      "expire_one_due": [
-       "352–396",
-       "362–388",
-       "362–388",
-       "444–451",
-       "444–451",
-       "444–451"
-      ],
-      "start_first": [
-       "358–371",
-       "348–365",
-       "348–365",
-       "554–561",
-       "554–561",
-       "554–561"
-      ],
-      "start_last": [
-       "208–214",
-       "306–315",
-       "1386–1395",
-       "322–333",
-       "538–558",
-       "2698–2808"
-      ],
-      "start_middle": [
-       "358–371",
-       "250–259",
-       "790–799",
-       "554–561",
-       "421–435",
-       "1501–1560"
-      ],
-      "stop_first": [
-       "237–251",
-       "361–386",
-       "361–386",
-       "298–313",
-       "427–436",
-       "427–436"
-      ],
-      "stop_last": [
-       "237–251",
-       "144–146",
-       "144–146",
-       "298–313",
-       "161–163",
-       "161–163"
-      ],
-      "stop_middle": [
-       "237–251",
-       "144–146",
-       "144–146",
-       "298–313",
-       "161–163",
-       "161–163"
-      ]
-     },
-     "values": {
-      "expire_one_due": [
-       [
-        352.0,
-        396.0
-       ],
-       [
-        362.0,
-        388.0
-       ],
-       [
-        362.0,
-        388.0
-       ],
-       [
-        444.0,
-        451.0
-       ],
-       [
-        444.0,
-        451.0
-       ],
-       [
-        444.0,
-        451.0
-       ]
-      ],
-      "start_first": [
-       [
-        358.0,
-        371.0
-       ],
-       [
-        348.0,
-        365.0
-       ],
-       [
-        348.0,
-        365.0
-       ],
-       [
-        554.0,
-        561.0
-       ],
-       [
-        554.0,
-        561.0
-       ],
-       [
-        554.0,
-        561.0
-       ]
-      ],
-      "start_last": [
-       [
-        208.0,
-        214.0
-       ],
-       [
-        306.0,
-        315.0
-       ],
-       [
-        1386.0,
-        1395.0
-       ],
-       [
-        322.0,
-        333.0
-       ],
-       [
-        538.0,
-        558.0
-       ],
-       [
-        2698.0,
-        2808.0
-       ]
-      ],
-      "start_middle": [
-       [
-        358.0,
-        371.0
-       ],
-       [
-        250.0,
-        259.0
-       ],
-       [
-        790.0,
-        799.0
-       ],
-       [
-        554.0,
-        561.0
-       ],
-       [
-        421.0,
-        435.0
-       ],
-       [
-        1501.0,
-        1560.0
-       ]
-      ],
-      "stop_first": [
-       [
-        237.0,
-        251.0
-       ],
-       [
-        361.0,
-        386.0
-       ],
-       [
-        361.0,
-        386.0
-       ],
-       [
-        298.0,
-        313.0
-       ],
-       [
-        427.0,
-        436.0
-       ],
-       [
-        427.0,
-        436.0
-       ]
-      ],
-      "stop_last": [
-       [
-        237.0,
-        251.0
-       ],
-       [
-        144.0,
-        146.0
-       ],
-       [
-        144.0,
-        146.0
-       ],
-       [
-        298.0,
-        313.0
-       ],
-       [
-        161.0,
-        163.0
-       ],
-       [
-        161.0,
-        163.0
-       ]
-      ],
-      "stop_middle": [
-       [
-        237.0,
-        251.0
-       ],
-       [
-        144.0,
-        146.0
-       ],
-       [
-        144.0,
-        146.0
-       ],
-       [
-        298.0,
-        313.0
-       ],
-       [
-        161.0,
-        163.0
-       ],
-       [
-        161.0,
-        163.0
        ]
       ]
      }
@@ -13497,251 +12351,6 @@
       ]
      }
     },
-    "adapter_nuttx": {
-     "record": "records/timers/stm32h723/adapter_nuttx.json",
-     "ops": {
-      "expire_one_due": [
-       "179–180",
-       "179–183",
-       "179–183",
-       "784–840",
-       "791–839",
-       "791–839"
-      ],
-      "start_first": [
-       "177–178",
-       "172–173",
-       "172–173",
-       "750–812",
-       "726–778",
-       "726–778"
-      ],
-      "start_last": [
-       "126–127",
-       "159",
-       "699",
-       "426–482",
-       "432–686",
-       "972–3566"
-      ],
-      "start_middle": [
-       "177–178",
-       "132",
-       "402",
-       "750–812",
-       "404–552",
-       "674–1970"
-      ],
-      "stop_first": [
-       "145–146",
-       "179–182",
-       "179–182",
-       "648–724",
-       "787–883",
-       "787–883"
-      ],
-      "stop_last": [
-       "145–146",
-       "80–81",
-       "80–81",
-       "648–724",
-       "292–350",
-       "292–350"
-      ],
-      "stop_middle": [
-       "145–146",
-       "80–81",
-       "80–81",
-       "648–724",
-       "292–350",
-       "292–350"
-      ]
-     },
-     "values": {
-      "expire_one_due": [
-       [
-        179.0,
-        180.0
-       ],
-       [
-        179.02,
-        182.5
-       ],
-       [
-        179.02,
-        182.5
-       ],
-       [
-        784.0,
-        840.0
-       ],
-       [
-        791.0,
-        839.0
-       ],
-       [
-        791.0,
-        839.0
-       ]
-      ],
-      "start_first": [
-       [
-        177.012,
-        178.012
-       ],
-       [
-        172.0,
-        173.48
-       ],
-       [
-        172.0,
-        173.48
-       ],
-       [
-        750.0,
-        812.0
-       ],
-       [
-        726.0,
-        778.0
-       ],
-       [
-        726.0,
-        778.0
-       ]
-      ],
-      "start_last": [
-       [
-        126.0,
-        127.0
-       ],
-       [
-        159.0,
-        159.0
-       ],
-       [
-        699.0,
-        699.0
-       ],
-       [
-        426.0,
-        482.0
-       ],
-       [
-        432.0,
-        686.0
-       ],
-       [
-        972.0,
-        3566.0
-       ]
-      ],
-      "start_middle": [
-       [
-        177.0,
-        178.0
-       ],
-       [
-        132.0,
-        132.0
-       ],
-       [
-        402.0,
-        402.0
-       ],
-       [
-        750.0,
-        812.0
-       ],
-       [
-        404.0,
-        552.0
-       ],
-       [
-        674.0,
-        1970.0
-       ]
-      ],
-      "stop_first": [
-       [
-        145.164,
-        146.285
-       ],
-       [
-        179.02,
-        181.5
-       ],
-       [
-        179.02,
-        181.5
-       ],
-       [
-        648.0,
-        724.0
-       ],
-       [
-        787.0,
-        883.0
-       ],
-       [
-        787.0,
-        883.0
-       ]
-      ],
-      "stop_last": [
-       [
-        145.0,
-        146.0
-       ],
-       [
-        80.0,
-        81.0
-       ],
-       [
-        80.0,
-        81.0
-       ],
-       [
-        648.0,
-        724.0
-       ],
-       [
-        292.0,
-        350.0
-       ],
-       [
-        292.0,
-        350.0
-       ]
-      ],
-      "stop_middle": [
-       [
-        145.0,
-        146.0
-       ],
-       [
-        80.0,
-        81.0
-       ],
-       [
-        80.0,
-        81.0
-       ],
-       [
-        648.0,
-        724.0
-       ],
-       [
-        292.0,
-        350.0
-       ],
-       [
-        292.0,
-        350.0
-       ]
-      ]
-     }
-    },
     "adapter_rtic": {
      "record": "records/timers/stm32h723/adapter_rtic.json",
      "ops": {
@@ -15942,251 +14551,6 @@
       ]
      }
     },
-    "adapter_nuttx": {
-     "record": "records/timers/stm32g0b1/adapter_nuttx.json",
-     "ops": {
-      "expire_one_due": [
-       "413–426",
-       "413–426",
-       "413–426",
-       "482–484",
-       "482–484",
-       "482–484"
-      ],
-      "start_first": [
-       "481–499",
-       "481–499",
-       "481–499",
-       "570–574",
-       "570–574",
-       "570–574"
-      ],
-      "start_last": [
-       "254–268",
-       "416–451",
-       "2036–2251",
-       "307–315",
-       "559–585",
-       "3079–3285"
-      ],
-      "start_middle": [
-       "481–499",
-       "340–368",
-       "1150–1268",
-       "570–574",
-       "440–456",
-       "1700–1806"
-      ],
-      "stop_first": [
-       "226–233",
-       "356–359",
-       "356–359",
-       "260–268",
-       "414–424",
-       "414–424"
-      ],
-      "stop_last": [
-       "226–233",
-       "119–121",
-       "119–121",
-       "260–268",
-       "134–140",
-       "134–140"
-      ],
-      "stop_middle": [
-       "226–233",
-       "119–121",
-       "119–121",
-       "260–268",
-       "134–140",
-       "134–140"
-      ]
-     },
-     "values": {
-      "expire_one_due": [
-       [
-        413.0,
-        426.0
-       ],
-       [
-        413.0,
-        426.0
-       ],
-       [
-        413.0,
-        426.0
-       ],
-       [
-        482.0,
-        484.0
-       ],
-       [
-        482.0,
-        484.0
-       ],
-       [
-        482.0,
-        484.0
-       ]
-      ],
-      "start_first": [
-       [
-        481.0,
-        499.0
-       ],
-       [
-        481.0,
-        499.0
-       ],
-       [
-        481.0,
-        499.0
-       ],
-       [
-        570.0,
-        574.0
-       ],
-       [
-        570.0,
-        574.0
-       ],
-       [
-        570.0,
-        574.0
-       ]
-      ],
-      "start_last": [
-       [
-        254.0,
-        268.0
-       ],
-       [
-        416.0,
-        451.0
-       ],
-       [
-        2036.0,
-        2251.0
-       ],
-       [
-        307.0,
-        315.0
-       ],
-       [
-        559.0,
-        585.0
-       ],
-       [
-        3079.0,
-        3285.0
-       ]
-      ],
-      "start_middle": [
-       [
-        481.0,
-        499.0
-       ],
-       [
-        340.0,
-        368.0
-       ],
-       [
-        1150.0,
-        1268.0
-       ],
-       [
-        570.0,
-        574.0
-       ],
-       [
-        440.0,
-        456.0
-       ],
-       [
-        1700.0,
-        1806.0
-       ]
-      ],
-      "stop_first": [
-       [
-        226.0,
-        233.0
-       ],
-       [
-        356.0,
-        359.0
-       ],
-       [
-        356.0,
-        359.0
-       ],
-       [
-        260.0,
-        268.0
-       ],
-       [
-        414.0,
-        424.0
-       ],
-       [
-        414.0,
-        424.0
-       ]
-      ],
-      "stop_last": [
-       [
-        226.0,
-        233.0
-       ],
-       [
-        119.0,
-        121.0
-       ],
-       [
-        119.0,
-        121.0
-       ],
-       [
-        260.0,
-        268.0
-       ],
-       [
-        134.0,
-        140.0
-       ],
-       [
-        134.0,
-        140.0
-       ]
-      ],
-      "stop_middle": [
-       [
-        226.0,
-        233.0
-       ],
-       [
-        119.0,
-        121.0
-       ],
-       [
-        119.0,
-        121.0
-       ],
-       [
-        260.0,
-        268.0
-       ],
-       [
-        134.0,
-        140.0
-       ],
-       [
-        134.0,
-        140.0
-       ]
-      ]
-     }
-    },
     "adapter_rtic": {
      "record": "records/timers/stm32g0b1/adapter_rtic.json",
      "ops": {
@@ -18383,251 +16747,6 @@
        [
         649.0,
         649.0
-       ]
-      ]
-     }
-    },
-    "adapter_nuttx": {
-     "record": "records/timers/samd20/adapter_nuttx.json",
-     "ops": {
-      "expire_one_due": [
-       "381–388",
-       "381–388",
-       "381–388",
-       "419",
-       "419",
-       "419"
-      ],
-      "start_first": [
-       "458–462",
-       "458–462",
-       "458–462",
-       "503",
-       "503",
-       "503"
-      ],
-      "start_last": [
-       "251–255",
-       "413–417",
-       "2033–2037",
-       "281",
-       "515",
-       "2855"
-      ],
-      "start_middle": [
-       "458–462",
-       "336–340",
-       "1146–1150",
-       "503",
-       "403",
-       "1573"
-      ],
-      "stop_first": [
-       "204–209",
-       "331–338",
-       "331–338",
-       "222",
-       "363",
-       "363"
-      ],
-      "stop_last": [
-       "204–209",
-       "110–116",
-       "110–116",
-       "222",
-       "121",
-       "121"
-      ],
-      "stop_middle": [
-       "204–209",
-       "110–116",
-       "110–116",
-       "222",
-       "121",
-       "121"
-      ]
-     },
-     "values": {
-      "expire_one_due": [
-       [
-        381.0,
-        388.0
-       ],
-       [
-        381.0,
-        388.0
-       ],
-       [
-        381.0,
-        388.0
-       ],
-       [
-        419.0,
-        419.0
-       ],
-       [
-        419.0,
-        419.0
-       ],
-       [
-        419.0,
-        419.0
-       ]
-      ],
-      "start_first": [
-       [
-        458.0,
-        462.0
-       ],
-       [
-        458.0,
-        462.0
-       ],
-       [
-        458.0,
-        462.0
-       ],
-       [
-        503.0,
-        503.0
-       ],
-       [
-        503.0,
-        503.0
-       ],
-       [
-        503.0,
-        503.0
-       ]
-      ],
-      "start_last": [
-       [
-        251.0,
-        255.0
-       ],
-       [
-        413.0,
-        417.0
-       ],
-       [
-        2033.0,
-        2037.0
-       ],
-       [
-        281.0,
-        281.0
-       ],
-       [
-        515.0,
-        515.0
-       ],
-       [
-        2855.0,
-        2855.0
-       ]
-      ],
-      "start_middle": [
-       [
-        458.0,
-        462.0
-       ],
-       [
-        336.0,
-        340.0
-       ],
-       [
-        1146.0,
-        1150.0
-       ],
-       [
-        503.0,
-        503.0
-       ],
-       [
-        403.0,
-        403.0
-       ],
-       [
-        1573.0,
-        1573.0
-       ]
-      ],
-      "stop_first": [
-       [
-        204.0,
-        209.0
-       ],
-       [
-        331.0,
-        338.0
-       ],
-       [
-        331.0,
-        338.0
-       ],
-       [
-        222.0,
-        222.0
-       ],
-       [
-        363.0,
-        363.0
-       ],
-       [
-        363.0,
-        363.0
-       ]
-      ],
-      "stop_last": [
-       [
-        204.0,
-        209.0
-       ],
-       [
-        110.0,
-        116.0
-       ],
-       [
-        110.0,
-        116.0
-       ],
-       [
-        222.0,
-        222.0
-       ],
-       [
-        121.0,
-        121.0
-       ],
-       [
-        121.0,
-        121.0
-       ]
-      ],
-      "stop_middle": [
-       [
-        204.0,
-        209.0
-       ],
-       [
-        110.0,
-        116.0
-       ],
-       [
-        110.0,
-        116.0
-       ],
-       [
-        222.0,
-        222.0
-       ],
-       [
-        121.0,
-        121.0
-       ],
-       [
-        121.0,
-        121.0
        ]
       ]
      }

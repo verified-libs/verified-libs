@@ -192,21 +192,21 @@ under <a href="https://github.com/verified-libs/verified-libs/blob/main/records/
 heapless pool, BoxPool; lwIP memp and MemoryPool Fixed are from their
 records of 2026-12-13 on the nRF5340 DK, the Raspberry Pi Pico 2 H, the
 NUCLEO-G474RE and the NUCLEO-H723ZG; C_Allocator fb_allocator's, CMSIS-RTX
-osRtxMemoryPool's, Contiki-NG memb's, ETL etl::pool's and ThreadX block
-pool's are from their records of 2026-12-13 on the nRF5340 DK, the Raspberry
-Pi Pico 2 H and the NUCLEO-H723ZG; memx's are from its records of 2026-12-18
-on the nRF5340 DK, the Raspberry Pi Pico 2 H, the NUCLEO-G474RE, the
-NUCLEO-H723ZG, the NUCLEO-G0B1RE and the SAM D20 Xplained Pro; those of
-pool-allocator, hash; pool-allocator, hash, volatile; pool-allocator, linear
-and pool-allocator, linear, volatile are from their records of 2026-12-17 on
-the nRF5340 DK, the Raspberry Pi Pico 2 H, the NUCLEO-G474RE, the
-NUCLEO-H723ZG, the NUCLEO-G0B1RE and the SAM D20 Xplained Pro; RIOT
-memarray's are from its records of 2026-12-25 on the nRF5340 DK, the
-Raspberry Pi Pico 2 H, the NUCLEO-G474RE and the NUCLEO-H723ZG.</p>
+osRtxMemoryPool's, Contiki-NG memb's and ThreadX block pool's are from their
+records of 2026-12-13 on the nRF5340 DK, the Raspberry Pi Pico 2 H and the
+NUCLEO-H723ZG; memx's are from its records of 2026-12-18 on the nRF5340 DK,
+the Raspberry Pi Pico 2 H, the NUCLEO-G474RE, the NUCLEO-H723ZG, the
+NUCLEO-G0B1RE and the SAM D20 Xplained Pro; those of pool-allocator, hash;
+pool-allocator, hash, volatile; pool-allocator, linear and pool-allocator,
+linear, volatile are from their records of 2026-12-17 on the nRF5340 DK, the
+Raspberry Pi Pico 2 H, the NUCLEO-G474RE, the NUCLEO-H723ZG, the
+NUCLEO-G0B1RE and the SAM D20 Xplained Pro; RIOT memarray's are from its
+records of 2026-12-25 on the nRF5340 DK, the Raspberry Pi Pico 2 H, the
+NUCLEO-G474RE and the NUCLEO-H723ZG.</p>
 <p><strong>The measurement repeats, but for one board.</strong> On five of the six boards
 every mean of the series is the same in both passes, and the baseline
 measures the same in every image of a board. On the Raspberry Pi Pico 2 H,
-107 of 6144 means differ between the passes, all of them a configuration's
+107 of 5760 means differ between the passes, all of them a configuration's
 and with the cache on, by at most 9.1 % (CMSIS-RTX osRtxMemoryPool, <code>init</code>);
 the shortest call is the same in both passes in 105 of the 107. The tables
 show the first pass.</p>
@@ -252,6 +252,7 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.</p
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
+<li><span id="log-2026-12-28-not-shown"></span><strong>2026-12-28</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-26-measured-again"></span><strong>2026-12-26</strong>: RIOT memarray measured again without <code>-ffreestanding</code> on the four boards that are not
     Cortex-M0+: free 60 to 84 % fewer cycles, alloc from 11 % fewer to 1 % more, init 62 to 81 % fewer, flash
     16 bytes smaller.</li>
@@ -263,7 +264,7 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.</p
 <li><span id="log-2026-12-14-heapless-094"></span><strong>2026-12-14</strong>: heapless pool 0.9.1 to 0.9.4. Our adapter needs no table any more: alloc and free 13 to 41 %
     faster, init from 8 % faster to 68 % slower, flash 404 → 262 bytes (H723 412 → 262), RAM 136 → 132. The
     pool's own code costs the same.</li>
-<li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12</strong>: the interrupt results of ETL, RIOT memarray, Contiki-NG memb, C_Allocator without its lock and
+<li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12</strong>: the interrupt results of RIOT memarray, Contiki-NG memb, C_Allocator without its lock and
     MemoryPool, which document no use from interrupts, are no longer shown. No number changes.</li>
 <li><span id="log-2026-11-28-cal-lock"></span><strong>2026-11-28</strong>: C_Allocator with its interrupt-masking lock in the interrupt series
     (<a href="#use-from-interrupts">above</a>).</li>

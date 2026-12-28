@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MCP server for AI agents: measured cycles, flash, RAM and test results of embedded C, C++ and Rust libraries on six Cortex-M boards.">
+<link rel="canonical" href="https://verified-libs.org/mcp-server.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MCP server: embedded C library benchmarks on Cortex-M - verified-libs">
+<meta property="og:description" content="MCP server for AI agents: measured cycles, flash, RAM and test results of embedded C, C++ and Rust libraries on six Cortex-M boards.">
+<meta property="og:url" content="https://verified-libs.org/mcp-server.html">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>MCP server: embedded C library benchmarks on Cortex-M - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<main><h1 id="mcp-server-measured-embedded-libraries-for-ai-agents">MCP server: measured embedded libraries for AI agents</h1>
+<p>This <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server gives an AI agent the measurements of
+<a href="https://verified-libs.org">https://verified-libs.org</a>: speed, size and tests of embedded C, C++ and Rust libraries on six Cortex-M boards. It covers
+ring buffers, CRC calculation, fixed-block memory pools, software timers, Protocol Buffers and cryptographic primitives.</p>
+<h2 id="install">Install</h2>
+<pre><code class="language-sh">git clone https://github.com/verified-libs/verified-libs.git &amp;&amp; cd verified-libs
+curl -f --fail-early &quot;https://verified-libs.org/data/{libs,crc,pools,timers,protobuf,crypto}.json&quot; -o &quot;site/data/#1.json&quot;
+claude mcp add verified-libs -- python3 &quot;$PWD/mcp-server/server.py&quot;
+</code></pre>
+<p>It needs Python 3.9 or newer and no packages. The third command is for Claude Code. Other clients take the same command
+in their JSON configuration:</p>
+<pre><code class="language-json">{&quot;mcpServers&quot;: {&quot;verified-libs&quot;: {&quot;command&quot;: &quot;python3&quot;, &quot;args&quot;: [&quot;/path/to/verified-libs/mcp-server/server.py&quot;]}}}
+</code></pre>
+<p>For new results, run <code>git pull</code> and the <code>curl</code> command again. A data file's layout follows its page and can change with it.</p>
+<h2 id="an-example">An example</h2>
+<p>"Which C ring buffers with a permissive licence can I use between an interrupt and the main loop on a Cortex-M0+?" The
+agent calls <code>compare_ring_buffers</code>. You can make the same call in a shell:</p>
+<pre><code class="language-sh">python3 mcp-server/server.py --call compare_ring_buffers \
+    '{&quot;board&quot;: &quot;nucleo-g0b1re&quot;, &quot;language&quot;: &quot;C&quot;, &quot;require&quot;: [&quot;zero_stress_errors&quot;, &quot;permissive_license&quot;]}'
+</code></pre>
+<p>The answer names every configuration that fits, by name, with its numbers and its test results. One of its rows, as of
+27 December 2026:</p>
+<pre><code class="language-json">{&quot;name&quot;: &quot;QuantumLeaps LFRB&quot;, &quot;version&quot;: &quot;4.1.0&quot;, &quot;language&quot;: &quot;C&quot;, &quot;license&quot;: &quot;MIT&quot;, &quot;stress_group&quot;: &quot;clean&quot;,
+ &quot;cycles&quot;: {&quot;push&quot;: 69.0, &quot;pop&quot;: 61.0, &quot;block_per_byte&quot;: 12.24}, &quot;code_bytes&quot;: {&quot;flash&quot;: 524, &quot;ram&quot;: 140},
+ &quot;isr_stress_this_board&quot;: {&quot;runs&quot;: 13, &quot;errors&quot;: 0}, &quot;genmc&quot;: {&quot;SPSC&quot;: {&quot;verdict&quot;: &quot;pass&quot;}},
+ &quot;one_core_contract&quot;: {&quot;verdict&quot;: &quot;pass&quot;}, &quot;from_the_tests&quot;: &quot;1 note: call get_ring_buffer for the text&quot;}
+</code></pre>
+<p>"clean" is the group with 0 errors in the stress tests on every board tested.</p>
+<h2 id="tools">Tools</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>about</code></td>
+<td>the tests, the boards, the limits, the conflict of interest, the licence of the data</td>
+</tr>
+<tr>
+<td><code>list_ring_buffers</code>, <code>compare_ring_buffers</code></td>
+<td>the configurations; one board's table with filters and optional weights</td>
+</tr>
+<tr>
+<td><code>get_ring_buffer</code></td>
+<td>one configuration on every board, with its notes and findings</td>
+</tr>
+<tr>
+<td><code>ring_buffer_capabilities</code></td>
+<td>what each library's documentation offers, and whether it was tested here</td>
+</tr>
+<tr>
+<td><code>list_findings</code></td>
+<td>the published defects: versions affected, where fixed</td>
+</tr>
+<tr>
+<td><code>list_crc_configurations</code>, <code>compare_crc</code></td>
+<td>one CRC on one board: cycles, flash, RAM, with the board's CRC unit</td>
+</tr>
+<tr>
+<td><code>list_pool_configurations</code>, <code>compare_pools</code></td>
+<td>init, alloc and free on one board, and use from interrupts</td>
+</tr>
+<tr>
+<td><code>list_timer_configurations</code>, <code>compare_timers</code></td>
+<td>starting and stopping under interrupts, bytes, cycles per call</td>
+</tr>
+<tr>
+<td><code>list_protobuf_configurations</code>, <code>compare_protobuf</code></td>
+<td>encode and decode of one message on one board, checks, host tests</td>
+</tr>
+<tr>
+<td><code>list_crypto_configurations</code>, <code>compare_crypto</code></td>
+<td>SHA-256, ChaCha20-Poly1305, AES-GCM, AES-CCM: known answers, cycles, bytes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The list and compare tools answer in a short form. <code>"detail": "full"</code> gives every field, with the records, dates and
+quotes. <code>"configuration": "&lt;name&gt;"</code> gives every field of one. <code>python3 mcp-server/server.py --tools</code> prints all arguments.</p>
+<p>There is no ranking by the project. Without weights the order is by name; with the caller's weights it is that of the
+website's comparison page. pxq RingBuffer_PackedState is written by the project owner, and every answer that shows it
+<a href="https://verified-libs.org/method.html#conflict-of-interest">says so</a>.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>A result holds for the library version, board, compiler and flags it names.</li>
+<li>0 errors in a stress test is not a proof of correctness.</li>
+<li>For cryptographic code, whether the time depends on the data or the key is not measured. The results are not a security review.</li>
+<li>The answers are as new as the data you fetched; each carries the data file's SHA-256.</li>
+<li>It runs on your machine over stdio, reads only its own files, and uses no network. There is no hosted server.</li>
+</ul>
+<p>It has been tried with one client, Claude Code. If yours has trouble with it, write to contact@verified-libs.org.</p>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">python3 -m unittest discover -s mcp-server/tests
+</code></pre>
+<p>They run the server as a client would, and compare every kind's answers with the website's own script. That comparison
+needs <code>gjs</code> and is skipped without it. This is version 0.33.0.</p></main>
+<footer><div>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</div></footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

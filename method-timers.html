@@ -35,7 +35,7 @@ one-shot alarms, 128 of them, behind the same small interface
 <p>The time is virtual: it is the test's own count, the same on the host and on the boards. So nothing here says how
 accurate a timer is on a chip. A compare written at or behind the count is missed until the count comes round.</p>
 <p><span id="the-libraries-and-their-versions"></span>Every library is compiled unchanged. Ours are the ports and
-drivers on the test's time, NuttX's configuration header, embassy-time's time driver and rtic-time's backend.</p>
+drivers on the test's time, embassy-time's time driver and rtic-time's backend.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -60,13 +60,6 @@ drivers on the test's time, NuttX's configuration header, embassy-time's time dr
 <td>2.2.1 (<code>77dcd25</code>)</td>
 <td>in the main loop</td>
 <td>32 bits</td>
-</tr>
-<tr>
-<td>NuttX watchdog</td>
-<td>Apache-2.0</td>
-<td>13.1.1 (<code>4268617</code>)</td>
-<td>in the timer interrupt</td>
-<td>64 bits</td>
 </tr>
 <tr>
 <td>ThreadX timers, <code>TX_TIMER_PROCESS_IN_ISR</code></td>
@@ -146,7 +139,7 @@ placements: the adapter's code moved by 0, 4 ... 28 bytes
 start state. A number on the pages is the mean, less the cost of reading the cycle counter, as the range
 over the placements, first pass. Our reference without a lock is timed in the same images.</p>
 <p>A timed call includes the library's calls into the test's time source, which stands where a board's timer
-driver would be. A library that sets a compare pays for that call (NuttX, embassy-time, rtic-time, our
+driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, our
 reference); one that only polls does not (MultiTimer, lwIP).</p>
 <h2 id="bytes">Bytes</h2>
 <p>Read from the same images at <code>-O2</code>, against a null image: the same program with an adapter that does
@@ -277,8 +270,9 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
+<li><span id="log-2026-12-28-not-shown"></span><strong>2026-12-28</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-27-not-shown"></span><strong>2026-12-27</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
-<li><span id="log-2026-12-23-versions"></span><strong>2026-12-23</strong>: the table's versions corrected: NuttX 13.1.1 (not 13.1.0), ThreadX 6.5.2.202603b (not
+<li><span id="log-2026-12-23-versions"></span><strong>2026-12-23</strong>: the table's version of ThreadX corrected: 6.5.2.202603b (not
     6.5.2.202603). No number moved.</li>
 <li><span id="log-2026-12-22-halves"></span><strong>2026-12-22</strong>: a value exactly halfway between two shown numbers is rounded up on every page: two cells change
     by one in the last digit. No measurement changed.</li>
