@@ -63,7 +63,7 @@ AIM_SLOW=${AIM_SLOW:-all}
 case $AIM_SLOW in all|half) ;; *) echo "AIM_SLOW must be all or half" >&2; exit 2;; esac
 HOURS=${1:-6}
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
-export OUTDIR=$HOME/lab-runs/mp-campaign-$STAMP
+export OUTDIR=$HOME/lab-runs/mp-campaign-$STAMP${OUTDIR_TAG:+-$OUTDIR_TAG}   # OUTDIR_TAG: a name of the caller's (update.sh: board and code), as overnight.sh
 # method version 3 (the reviewer's ruling, 2026-12-09): the board's option registers read before the series
 # (OPTIONS: a reading of lab/tools/read-options.py), kept as OUTDIR/options.json; without one the campaign does not start
 CONF0=$(awk -v b="$BOARD" '!/^#/ && NF >= 6 && $1 == b { print $6; exit }' ../../lab/boards.conf)

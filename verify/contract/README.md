@@ -68,7 +68,7 @@ What it does not check: what a compiler for the target makes of the code
 on the real machine code of six cores), and more than one core.
 
 ## Run
-On lib-lab1 (x86-64 Linux; the build and the run in the toolchain image,
+On the lab's machine (x86-64 Linux; the build and the run in the toolchain image,
 `podman --network none`; no board):
 ```sh
 bash run.sh                       # every library; exit 0 if every verdict is as expected
@@ -126,8 +126,8 @@ with the result it got and the results that were allowed.
 Full run with two interrupts per call and the zero-copy calls (2026-11-16,
 about 8.0 million trials, `build/full-double.txt`): every verdict as
 expected (exit 0). All 37 configurations that document interrupt safety
-pass, the four Rust
-ones included (heapless spsc and mpmc, bbqueue, embassy-sync Pipe), and pxq
+pass, the Rust
+ones included (among them heapless spsc and mpmc, and bbqueue), and pxq
 in SPSC, MPSC, SPMC, MPMC and MPSC with reserve/commit (508 309 trials); the
 control, the four mutants and the three configurations that are not
 interrupt-safe by their own documentation fail.

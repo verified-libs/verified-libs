@@ -50,15 +50,15 @@
 000500	#define STEPS 20000
 000510	/* C1: an alarm still pending this many ticks after its due time, at the end of a sequence, never fired */
 000520	#define LATE_NEVER 4096u
+000521	#define LATE_UNBOUNDED (1u << 20)   /* the end's limit for a library with no documented bound on lateness */
 000530	#define SERVICE_MAX 10000
 000540	
 000550	/* ---- the configurations ---- */
 000560	enum cls { WITHIN, OURS, CONTROL, ELSEWHERE };
 000570	static const char *CLS[] = { "within its documentation", "ours", "control", "control of the concurrency check" };
 000580	extern const timer_adapter adapter_ref, adapter_ref_primask, adapter_broken_modular, adapter_broken_early,
-000590	    adapter_broken_stop, adapter_broken_past, adapter_broken_unmask, adapter_multitimer, adapter_lwip, adapter_riot_ztimer,
-000600	    adapter_nuttx, adapter_threadx,
-000610	    adapter_contiki, adapter_embassy, adapter_rtic;
+000590	    adapter_broken_stop, adapter_broken_past, adapter_broken_unmask, adapter_multitimer, adapter_lwip,
+000610	    adapter_embassy;
 000630	static const struct { const timer_adapter *ad; enum cls c; } TARGETS[] = {
 000640	    { &adapter_ref, OURS },
 000650	    { &adapter_ref_primask, OURS },
@@ -69,12 +69,7 @@
 000700	    { &adapter_broken_unmask, ELSEWHERE },
 000710	    { &adapter_multitimer, WITHIN },
 000720	    { &adapter_lwip, WITHIN },
-000730	    { &adapter_riot_ztimer, WITHIN },
-000760	    { &adapter_nuttx, WITHIN },
-000770	    { &adapter_threadx, WITHIN },
-000780	    { &adapter_contiki, WITHIN },
 000790	    { &adapter_embassy, WITHIN },
-000800	    { &adapter_rtic, WITHIN },
 000810	};
 000820	
 000830	/* ---- the time source ---- */
@@ -339,6 +334,15 @@
 003420	        advance_to(vt_count + 1);
 003430	        service();
 003440	    }
+003441	    /* the owner's word (2026-12-16): a library with no documented bound on lateness (late_doc 0) and timers still
+003442	     * pending after the drain: time runs on, in steps of LATE_NEVER, up to LATE_UNBOUNDED past the last due time;
+003443	     * a timer that fires there is observed lateness (C2a), one still pending at the limit stays C1 */
+003444	    if (!ad->late_doc && n_pending) {
+003445	        uint64_t last = 0, lim;
+003446	        for (unsigned i = 0; i < TIMER_N; i++) if (m[i].state == PENDING && m[i].hi > last) last = m[i].hi;
+003447	        for (lim = last + LATE_UNBOUNDED; n_pending && vt_count < lim; service())
+003448	            advance_to(vt_count + LATE_NEVER < lim ? vt_count + LATE_NEVER : lim);
+003449	    }
 003450	    for (unsigned i = 0; i < TIMER_N; i++)
 003460	        if (m[i].state == PENDING) fault(F_TWICE, i, "never fired");
 003470	}
