@@ -1,7 +1,7 @@
 /* The configurations of one build of the wrap check (wrap.cpp), in order: the controls (in every build), then the
  * one library of this build, verify/wrap/units/<lib>.inc (WRAP_LIB_INC, set by run.sh; each library on its own
- * branch from tools-v1.20.0), or the Rust grids of verify/wrap/rust (WRAP_RUST) with their own Rust controls
- * (rust/rust_grid.c). WITH_HELD adds the held control. */
+ * branch from tools-v1.20.0), or the Rust library of this build (WRAP_RUST) with the Rust controls (rust/rust_grid.c).
+ * WITH_HELD adds the held control. */
 #include "wrap.h"
 
 extern "C" {
@@ -62,7 +62,7 @@ void wrap_collect(std::vector<wrap_target> &o)
 #include WRAP_LIB_INC
 #endif
 #ifdef WRAP_RUST
-    /* the Rust libraries: the same calls as the benchmark's adapters (firmware/rust-adapters), at the benchmark's
+    /* a Rust library: the same calls as the benchmark's adapters (firmware/rust-adapters), at the benchmark's
        sizes and the grid's, after the set's own controls through the Rust side's path */
     add(o, rust_controls, rust_controls_n);
     add(o, rust_grid, rust_grid_n);
