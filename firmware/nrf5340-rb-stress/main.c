@@ -134,7 +134,9 @@
 #define IRQ_CAP_PER_BYTE 60u
 #endif
 #define PHASE_LEN 4096u
-#if defined(WITH_DQ)  /* DQ=1: deaod spsc_queue as library 47 (below); 40-46 empty slots */
+#if defined(WITH_MI)  /* MI=1: micoring's three further SPSC modes as libraries 48-50 (below); 40-47 empty slots */
+#define NLIBS 51u
+#elif defined(WITH_DQ)  /* DQ=1: deaod spsc_queue as library 47 (below); 40-46 empty slots */
 #define NLIBS 48u
 #elif defined(WITH_BIP)  /* BIP=1 (tools-v1.9): the bipartite buffers as libraries 45-46 (below); 40-44 empty or OWN's */
 #define NLIBS 47u
@@ -205,11 +207,11 @@ extern const rb_adapter adapter_mut_count_nolock, adapter_mut_count_poplock,
     X(adapter_heapless) X(adapter_bbqueue) X(adapter_embassy_pipe) \
     X(adapter_broken) \
     X(adapter_mut_count_nolock) X(adapter_mut_count_poplock) X(adapter_mut_full_nowrap) \
-    X(adapter_mut_drain_reread) LIB_TABLE_NORDIC(X) LIB_TABLE_OWN(X) LIB_TABLE_BIP(X) LIB_TABLE_DQ(X)
+    X(adapter_mut_drain_reread) LIB_TABLE_NORDIC(X) LIB_TABLE_OWN(X) LIB_TABLE_BIP(X) LIB_TABLE_DQ(X) LIB_TABLE_MI(X)
 #ifdef WITH_NORDIC
 extern const rb_adapter adapter_nrf_ringbuf;
 #define LIB_TABLE_NORDIC(X) X(adapter_nrf_ringbuf)
-#elif defined(WITH_OWN) || defined(WITH_BIP) || defined(WITH_DQ)
+#elif defined(WITH_OWN) || defined(WITH_BIP) || defined(WITH_DQ) || defined(WITH_MI)
 #define LIB_TABLE_NORDIC(X) X(adapter_slot_empty)
 #else
 #define LIB_TABLE_NORDIC(X)
@@ -222,7 +224,7 @@ extern const rb_adapter adapter_nrf_ringbuf;
 extern const rb_adapter adapter_lwrb_lock, adapter_freertos_sb_crit, adapter_etl_lockable;
 extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never defined: a null entry */
 #define LIB_TABLE_OWN(X) X(adapter_slot_empty) X(adapter_lwrb_lock) X(adapter_freertos_sb_crit) X(adapter_etl_lockable)
-#elif defined(WITH_BIP) || defined(WITH_DQ)
+#elif defined(WITH_BIP) || defined(WITH_DQ) || defined(WITH_MI)
 extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never defined: a null entry */
 #define LIB_TABLE_OWN(X) X(adapter_slot_empty) X(adapter_slot_empty) X(adapter_slot_empty) X(adapter_slot_empty)
 #else
@@ -236,7 +238,7 @@ extern const rb_adapter adapter_slot_empty __attribute__((weak));   /* never def
 #ifdef WITH_BIP
 extern const rb_adapter adapter_lockfree_bip, adapter_etl_bip;
 #define LIB_TABLE_BIP(X) X(adapter_lockfree_bip) X(adapter_etl_bip)
-#elif defined(WITH_DQ)
+#elif defined(WITH_DQ) || defined(WITH_MI)
 #define LIB_TABLE_BIP(X) X(adapter_slot_empty) X(adapter_slot_empty)
 #else
 #define LIB_TABLE_BIP(X)
@@ -248,8 +250,21 @@ extern const rb_adapter adapter_lockfree_bip, adapter_etl_bip;
 #ifdef WITH_DQ
 extern const rb_adapter adapter_deaod;
 #define LIB_TABLE_DQ(X) X(adapter_deaod)
+#elif defined(WITH_MI)
+#define LIB_TABLE_DQ(X) X(adapter_slot_empty)
 #else
 #define LIB_TABLE_DQ(X)
+#endif
+/* MI=1 (Makefile; derived by ../common/use_modes.py from the configurations' slots, never typed): micoring's padded,
+ * shadow and padded + shadow SPSC modes, with the bench's adapters (../nrf5340-rb-bench/adapters_own/
+ * adapter_micoring_modes.c, one source for the three), as libraries 48-50 (decode.py LIBS); 40-47 are then empty slots.
+ * Its SPSC mode stays library 9: one bundle may hold the four. Only per-library images are built with it; without MI=1
+ * nothing here is compiled, and every other image stays as it was. */
+#ifdef WITH_MI
+extern const rb_adapter adapter_micoring_padded, adapter_micoring_shadow, adapter_micoring_both;
+#define LIB_TABLE_MI(X) X(adapter_micoring_padded) X(adapter_micoring_shadow) X(adapter_micoring_both)
+#else
+#define LIB_TABLE_MI(X)
 #endif
 #define LIB_ENTRY(a) &a,
 /* One firmware per library (ONLY_LIB=n, Makefile ONLY=n): only library n's
