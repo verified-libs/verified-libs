@@ -156,7 +156,7 @@ def main():
                 if board == "rp2350" and man["flash_pages_written"] > rp.PART_UNITS:
                     rp.write_parts(elf, pr, outdir, name, say)
                 else:
-                    out = v2.must(["download"] + pr + ["--preverify", elf], f"{name}: flash write", limit=900)
+                    out = v2.download(board, pr, elf, name, ["--preverify"], f"{name}: flash write", limit=900)
                 rc, out2 = v2.probe(["verify"] + pr + [elf], limit=600)
                 if rc != 0 or "Verification successful" not in out2:
                     raise v2.ProbeError(f"{name}: written, but the flash is not the bundle: {out2.strip()[-200:]}")

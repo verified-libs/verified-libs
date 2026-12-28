@@ -39,7 +39,9 @@ LIBS = ["pxq RingBuffer_PackedState (C++)", "lwrb (C)", "AndersKaloer Ring-Buffe
         # 45-46: only in the BIP=1 firmware (tools-v1.9, the bipartite buffers of 2026-12-10), by their bench names
         "DNedic lockfree spsc::BipartiteBuf (C++)", "ETL bip_buffer_spsc_atomic (C++)",
         # 47: only in the DQ=1 firmware, by its bench name
-        "deaod spsc_queue (C++)"]
+        "deaod spsc_queue (C++)",
+        # 48-50: only in the MI=1 firmware, by their bench names
+        "micoring SPSC padded mode (C)", "micoring SPSC shadow mode (C)", "micoring SPSC padded + shadow mode (C)"]
 # Mutants (mutants.c): other bug classes, reported per direction as caught or
 # not; they do not decide whether a run counts (the control does).
 MUTANTS = {n for n in LIBS if n.startswith("mutant: ")}
