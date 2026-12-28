@@ -10,7 +10,7 @@
  """Decode the nrf5340-rb-stress result block into a table and a JSON record.
  
  Usage: decode.py WORDS_FILE META_JSON OUT_JSON [FW_LST FW_MAP]
-@@ -31,13 +36,10 @@
+@@ -31,17 +36,10 @@
          "mutant: full test misses the wrap", "mutant: drain re-reads head",
          # 40: only in the NORDIC=1 firmware (nRF5340 only, Nordic's licence)
          "Nordic nrf_ringbuf (C)",
@@ -20,7 +20,11 @@
 -        "lwrb + PRIMASK lock (C)", "FreeRTOS stream buffer in critical sections (C)",
 -        "ETL queue_lockable + PRIMASK lock (C++)",
 -        # 45-46: only in the BIP=1 firmware (tools-v1.9, the bipartite buffers of 2026-12-10), by their bench names
--        "DNedic lockfree spsc::BipartiteBuf (C++)", "ETL bip_buffer_spsc_atomic (C++)"]
+-        "DNedic lockfree spsc::BipartiteBuf (C++)", "ETL bip_buffer_spsc_atomic (C++)",
+-        # 47: only in the DQ=1 firmware, by its bench name
+-        "deaod spsc_queue (C++)",
+-        # 48-50: only in the MI=1 firmware, by their bench names
+-        "micoring SPSC padded mode (C)", "micoring SPSC shadow mode (C)", "micoring SPSC padded + shadow mode (C)"]
 +        # 41: the RP2350 only, in its own image (run.sh XCORE=1, main.c LIB_XCORE; 2026-12-02): pxq's documented
 +        # two-core form, Topology::CrossCore<Topology::SPSC<>>; library 0 is its plain (single-core) SPSC
 +        "pxq RingBuffer_PackedState, CrossCore (C++)"]
@@ -28,7 +32,7 @@
  # Mutants (mutants.c): other bug classes, reported per direction as caught or
  # not; they do not decide whether a run counts (the control does).
  MUTANTS = {n for n in LIBS if n.startswith("mutant: ")}
-@@ -52,8 +54,8 @@
+@@ -56,8 +54,8 @@
  # skipped by the firmware and reported as n/a.
  ZERO_COPY = {"pxq RingBuffer_PackedState (C++)", "lwrb (C)", "ece-mohammad RingBuffer (C)",
               "TinyUSB tu_fifo (C)", "Zephyr ring_buf (C)", "Zephyr ring_buf, CONFIG_SMP (C)",
@@ -39,7 +43,7 @@
  BOARDS = {1: "nRF5340 DK, application core (Cortex-M33)",
            2: "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
            3: "NUCLEO-G474RE (STM32G474RET6, Cortex-M4F)",
-@@ -72,7 +74,9 @@
+@@ -76,7 +74,9 @@
                          "DNedic lockfree spsc::RingBuf (C++)", "moodycamel ReaderWriterQueue (C++)",
                          # Rust: Send/Sync types on atomics (bbqueue: its atomic flavour,
                          # chosen where the core has compare-and-swap, as on the RP2350)
@@ -50,7 +54,7 @@
  DIRS = ["isr_to_main", "main_to_isr"]
  FIELDS = ["transferred", "errors", "first_error_at", "first_error_got", "first_error_want",
            "full_events", "empty_events", "irqs"]
-@@ -342,11 +346,13 @@
+@@ -346,11 +346,13 @@
              for k in ("coverage_base", "pcs_outside_bitmap", "pcs_interrupted", "bitmap_hex"):
                  sw.pop(k)
              sw["per_library"], sw["functions"] = [], []
@@ -67,7 +71,7 @@
                  bits = bw[c0:c0 + cw]
                  sw["per_library"].append({"library": LIBS[l], "coverage_base": f"{base:#010x}",
                                            "pcs_outside_bitmap": outside,
-@@ -375,7 +381,20 @@
+@@ -379,7 +381,20 @@
              lib["not_run"] = True
      if form == 2:
          keep = in_image(meta, len(libs))

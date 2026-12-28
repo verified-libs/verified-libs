@@ -55,7 +55,7 @@ for key in $(printf '%s\n' "${!group[@]}" | sort | tr ' ' '|'); do
     IFS='|' read -r commit board img <<<"$key"
     recs=${group["$commit $board $img"]}
     name() { if [ "$(jq -r .schema "$1")" = timers-sizes/1 ]; then echo "sizes/$(basename "$1" .json)"; else echo "$(basename "$(dirname "$1")")/$(basename "$1" .json)"; fi; }
-    fail() { while read -r r; do [ -z "$r" ] || echo "$(name "$r"): $1"; done <<<"$recs"; note 2; }
+    fail() { while read -r r; do [ -z "$r" ] || { echo "$(name "$r"): $1"; ! declare -F ground_note >/dev/null || ground_note "$r"; }; done <<<"$recs"; note 2; }
     podman image exists "$img" || { fail "toolchain image $img not present (see toolchain/README.md)"; continue; }
     tree=$(mktemp -d "$TMPROOT/vl-costverify.XXXXXX")
     src=$commit
@@ -117,6 +117,12 @@ if bj["toolchain"] != rec["toolchain"]:
     bad.append("the toolchain image is not the record's (toolchain.json)")
 have, want = set(bj["libs_pinned"]) - {""}, set(rec["libs_pinned"]) - {""}
 copy = "member_copy" in rec   # a configuration's copy of a sizes record (lab/tools/model/shared_copies.py)
+# (tools-v1.21.26) a configuration's own sizes record, written per configuration from the start (step 2:
+# configs/<id>/records/timers-sizes-<date>/<board>.json; one row, its own pins, no reference): checked as a copy is,
+# its reference not (it has none)
+own_rec = (not copy and rec.get("schema") == "timers-sizes/1" and "reference" not in rec and len(rec.get("rows") or {}) == 1
+           and "/configs/" in sys.argv[1])
+copy = copy or own_rec
 if "adapter" not in rec and not copy:
     # a sizes record (every configuration's numbers in one record): every pin this tree builds with must be one of the
     # record's (tools-v1.1, the owner's yes of 2026-12-07), the record's other pins reported
@@ -137,7 +143,7 @@ else:
                       [os.path.join(sys.argv[4], "kinds/timers/libs.lock")]) if ad else None
     b_, n_ = ownpins.decide(have, want, own)
     bad += b_
-    note += "".join("; " + x for x in n_)
+    note += "".join("\n  note: " + x for x in n_)
 if s["fixed_sha256"] != rec["fixed_sha256"]:
     bad.append("the fixed part differs")
 NUM = ("flash_bytes", "code_bytes", "const_bytes", "ram_static_bytes", "ram_per_alarm_bytes", "adapter_per_alarm_bytes",
@@ -154,7 +160,10 @@ if rec["schema"] == "timers-sizes/1":
         else:
             bad.append("the null image differs")
     ref = s["null"]["ref"]
-    if any(ref[k] != rec["reference"][k] for k in NUM) or ref["sections"] != rec["reference"]["sections"]:
+    if own_rec:   # named by its own directory, so that a copy of the same configuration and board is not its line
+        base = sys.argv[1].split("/configs/")[1].split("/")[0] + "/" + os.path.basename(os.path.dirname(sys.argv[1])) + "/" + rec["board"]
+        what = f"its configuration ({', '.join(rec['rows'])}) (its own record)"
+    elif any(ref[k] != rec["reference"][k] for k in NUM) or ref["sections"] != rec["reference"]["sections"]:
         bad.append("the reference's sizes differ")
     if copy and set(rec["rows"]) - set(s["configurations"]):
         bad.append("its configuration was not built in this tree")
@@ -173,7 +182,10 @@ if rec["schema"] == "timers-sizes/1":
                 or c.get("apart_not_linked", []) != row["apart_not_linked"]):
             bad.append(f"{a}: its sizes differ")
 else:
-    base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + rec["adapter"]
+    # its directory and its file's name (as name() above): "<board>/<adapter>" of a record at records/timers/<board>/
+    # <adapter>.json; "timers-<date>/<board>" of a dated one (tools-v1.21.26: before, "<dir>/<adapter>", which no
+    # dated record's line could be told by)
+    base = os.path.basename(os.path.dirname(sys.argv[1])) + "/" + os.path.basename(sys.argv[1])[:-5]
     what = f"{len(rec['images'])} images"
     ims = {(i["adapter"], i["place"]): i for m in mans for i in m["images"]}
     if {m["boot_image_sha256"] for m in mans} != {rec["boot_image_sha256"]}:
@@ -188,16 +200,17 @@ else:
             bad.append(f"placement {im['place']}: flash bytes differ (record {im['image_sha256'][:16]}, "
                        f"rebuilt {r['image_sha256'][:16]})")
         elif r["sha256"] != im.get("fw_sha256"):
-            note += "" if "ELF" in note else "; ELF file differs (flash bytes the same)"
+            note += "" if "ELF" in note else "\n  note: the ELF file differs; the flash bytes are the same, and they decide"
     c = s["configurations"].get(rec["adapter"])
     if c is None or any(c[k] != rec["sizes"][k] for k in NUM):
         bad.append("the sizes copied into the record are not the rebuilt ones")
 if bad:
-    print(f"{base}: DIFFERS  ({src})\n" + "\n".join("  " + b for b in bad))
+    print(f"{base}: DIFFERS\n" + "\n".join("  " + b for b in bad) + f"\n  ({src})")
     sys.exit(3)   # 3: differs; any other exit but 0 (an error of this program) is "could not be checked"
-print(f"{base}: MATCH  {what}  ({src}){note}")
+print(f"{base}: MATCH\n  {what}  ({src}){note}")
 EOF
         case $? in 0) ;; 3) note 1 ;; *) echo "$(name "$rec"): could not be compared (error above)"; note 2 ;; esac
+        ! declare -F ground_note >/dev/null || ground_note "$rec"
     done <<<"$recs"
     if [ "${VL_KEEP:-0}" = 1 ]; then echo "  kept: $tree"; else rm -rf "${tree:?}"; fi
 done

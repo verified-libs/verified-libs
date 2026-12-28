@@ -5,7 +5,7 @@ everyone's), from the parts of a joined tree alone (no build). Exit 1 when one i
 "allow"; the allowed ones are printed. Ownership by names, the quick half of the check (readinv.py: by reads)."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ownership import Owners
+from ownership import Owners, table_lines
 
 PIN = re.compile(r'(?:\{LIBS\}|\{L\}|\{op\.LIBS\}|\$\(L\)|\$\(LIBS\)|build/libs|/libs|\$L|\$LIBS)/([A-Za-z0-9_.+-]+)')
 FILE = re.compile(r'(?:\{KIND\}/|\{HERE\}/|\$\(W2\)/|\$\(SC\)/|\$\(SHIM\)/|\$\(BENCH\)/|\$\(K\)/|\$K/|(?<![\w/{$.-]))'
@@ -18,7 +18,7 @@ def main(parts):
     table = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ownership.tsv')
     o = Owners(parts, table)
     var, allow = {}, []
-    for l in open(table):
+    for l in table_lines(table):
         f = l.rstrip('\n').split('\t')
         if f[0] == 'var':
             var.setdefault(f[1], []).append((f[2], f[3]))
