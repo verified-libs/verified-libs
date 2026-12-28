@@ -87,7 +87,20 @@
 000910	
 000920	
 000930	def configs_of(board, bundle=300):
-000940	    return [(a, k) for a, k in BUNDLES[bundle] if not (a == "adapter_heapless" and board.cpu == "cortex-m0plus")]
+000931	    """The bundle's configurations on a board: those that slots.txt places in this bundle on this board. A library's
+000932	    configuration may be listed in both bundles and placed in one per board (the SAM D20's 256 KB, where bundle 300 is
+000933	    full: its rows in 301); one listed in the bundle but placed in no bundle of the board is an error. heapless is
+000934	    not built for Cortex-M0+."""
+000935	    t = slots()
+000936	    out = []
+000937	    for a, k in BUNDLES[bundle]:
+000938	        if a == "adapter_heapless" and board.cpu == "cortex-m0plus":
+000939	            continue
+000940	        if (a, board.name, bundle) in t:
+000941	            out.append((a, k))
+000942	        elif not any(x == a and y == board.name for x, y, _n in t):
+000943	            sys.exit(f"{a}: no slot on {board.name} in any bundle (slots.txt)")
+000944	    return out
 000950	
 000960	
 000970	def build(bname, bundle=300):

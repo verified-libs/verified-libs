@@ -68,9 +68,10 @@ def block(faults_off=(), faults_on=(), inside=10, done=1):
     return w
 
 
-configs = ["adapter_ref", "adapter_broken_isr_alloc", "adapter_broken_isr_free", "adapter_ref_primask", "adapter_etl",
-           "adapter_riot", "adapter_threadx", "adapter_cmsis_rtx", "adapter_contiki", "adapter_c_allocator", "adapter_lwip",
-           "adapter_memorypool", "adapter_atomic_pool", "adapter_heapless"]
+# two stand-ins of the test's own for a library's classes, so that no library has to be in the tree
+decode.CLASS.update(stand_in_outside="outside", stand_in_within="within")
+configs = ["adapter_ref", "adapter_broken_isr_alloc", "adapter_broken_isr_free", "adapter_ref_primask", "stand_in_outside",
+           "stand_in_outside", "stand_in_within"]
 cases = [(0, (6,), (), "caught"), (0, (), (), "NOT CAUGHT"), (3, (), (), "pass"), (6, (), (13,), "FAIL"),
          (4, (6, 6), (), f"outside its documentation; observed in 2 of 0 trials: {texts[6]}"),
          (5, (), (), "outside its documentation; nothing observed in 0 trials")]
