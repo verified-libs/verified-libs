@@ -205,7 +205,7 @@ covered by the one-core contract check.
 </details>
 
 <details id="one-core-contract-check" markdown="1">
-<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->38<!-- /v --> configurations; of the <!-- v:contract-verdict -->38<!-- /v --> with a result <!-- v:contract-pass -->35<!-- /v --> pass, <!-- v:contract-fail -->3<!-- /v --> fail; for two of them all the documentation says nothing on concurrency</summary>
+<summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->32<!-- /v --> configurations; of the <!-- v:contract-verdict -->32<!-- /v --> with a result <!-- v:contract-pass -->29<!-- /v --> pass, <!-- v:contract-fail -->3<!-- /v --> fail; for two of them all the documentation says nothing on concurrency</summary>
 
 2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`), and 2026-12-09 for the four producer/consumer
 modes measured on 2026-12-08/09 (commit `934fca3`): each library's own code, compiled for the
@@ -217,13 +217,13 @@ with an ideal FIFO, for single bytes, blocks and zero-copy calls alike
 (since 2026-12-06).
 Method: [contract check](verify/contract/README.md).
 
-<!-- v:contract-configurations -->38<!-- /v --> configurations, <!-- v:contract-trials -->8,096,384<!-- /v --> trials. Of the <!-- v:contract-verdict -->38<!-- /v --> with a result, **<!-- v:contract-pass -->35<!-- /v -->
+<!-- v:contract-configurations -->32<!-- /v --> configurations, <!-- v:contract-trials -->7,109,401<!-- /v --> trials. Of the <!-- v:contract-verdict -->32<!-- /v --> with a result, **<!-- v:contract-pass -->29<!-- /v -->
 pass, <!-- v:contract-fail -->3<!-- /v --> fail**. Two of those that fail are variants their own projects do
 not call interrupt-safe (wizard97 as shipped, Arduino `RingBufferN` as
 shipped); the third is RT-Thread `rt_ringbuffer` without a lock. For two of
 the configurations the documentation says nothing on concurrency, so
 their results are what we observed, not a judgement:
-AndersKaloer, which passes, and RT-Thread without a lock. The <!-- v:contract-pass -->35<!-- /v --> include pxq ⚠ in all four
+AndersKaloer, which passes, and RT-Thread without a lock. The <!-- v:contract-pass -->29<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
 (checked again at 1.7.0 on 2026-12-06), the Rust libraries, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
 SPMC forms with `OneCoreLock`, lwrb with a PRIMASK lock and the FreeRTOS stream buffer in
@@ -459,7 +459,7 @@ The second night on all six boards added three things to the stress test.
   caught in both.
 - **Wave 4**: Arduino RingBufferN as shipped (its maintainers
   call it not interrupt-safe; reported, not counted) and Arduino
-  SafeRingBufferN: <!-- v:wave4-total -->22<!-- /v --> libraries and variants in all.
+  SafeRingBufferN: <!-- v:wave4-total -->17<!-- /v --> libraries and variants in all.
 
 422 valid runs of 427: **no errors in any real library on any board**. The
 errors are where they are expected: the two variants their own projects call
@@ -519,7 +519,7 @@ library configurations' block numbers move by more than 5 %:
   buffer, bbqueue) need about 155–310 there, because one
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
-- **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->RT-Thread, DNedic lockfree, lwrb, the
+- **Blocks:** the libraries that copy with `memcpy` (<!-- v:blocks -->RT-Thread, lwrb, the
   FreeRTOS stream buffer, Mbed CE, bbqueue<!-- /v -->) need 2.5–6
   cycles per byte at 64 bytes on the M4, M7 and M33, about 10–15 on the
   M0+; the ones that copy element by element 6–130.
@@ -551,7 +551,7 @@ with overwrite, blocking calls, element types and zero-copy too: the
 | FreeRTOS stream buffer | yes | no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0; timed and stress-tested so on one core, as its MPSC, SPMC and MPMC modes, in the comparison page's views of them; not measured on two cores |
 | lwrb | yes | no; its documentation: only with the application's own lock (`docs/user-manual/thread-safety.rst:37-48`); timed so (a PRIMASK lock around every write and read, one core) as its MPSC, SPMC and MPMC modes, in the comparison page's views of them |
 | heapless | yes | another type, `mpmc::Queue`: in the table below |
-| <!-- v:spsc-only -->QP LFRB, micoring, diffstorm, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
+| <!-- v:spsc-only -->QP LFRB, micoring, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
 | Embedded Artistry | threadsafe: yes; basic: not stated | threadsafe: no (one producer and one consumer); basic: not stated |
 | Contiki-NG ringbuf | put and get "safe to call ... from an interrupt" | not stated |
 | Mbed CE CircularBuffer | "Interrupt safe" (every call in a critical section) | not stated |

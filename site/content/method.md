@@ -311,7 +311,7 @@ users can pick it.
 
 The last three; all are in the [change log](changes.md).
 
-- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Fewer rows in the tables, the comparison and the counts.** No other number changes.
+- <span id="log-2026-12-28-not-shown"></span>**2026-12-28, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-27-shorter-texts"></span>**2026-12-27, Shorter texts on the site**, and the change log on a
   [page of its own](changes.md). No result changed.
 - <span id="log-2026-12-27-records-that-do-not-rebuild"></span>**2026-12-27, Records that do not rebuild with the plain

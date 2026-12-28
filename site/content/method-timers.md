@@ -159,7 +159,7 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
-- <span id="log-PUBDAY-not-shown"></span>**PUBDAY**: fewer rows in the tables, the comparison and the counts. No other number changes.
+- <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-23-versions"></span>**2026-12-23**: the table's version of ThreadX corrected: 6.5.2.202603b (not
   6.5.2.202603). No number moved.
