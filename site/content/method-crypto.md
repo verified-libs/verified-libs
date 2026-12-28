@@ -277,6 +277,8 @@ For SHA-256, quoted as the libraries say it, with the place; none of it was test
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-tiny-crypto-c"></span>**PUBDAY**: tiny-crypto-c 3.0.1 to 4.0.0, the same code in what we build: every image is the same byte for byte, so
+  its records stand. Every known answer is given again on the host.
 - <span id="log-2026-12-27-aes-ccm"></span>**2026-12-27**: [AES-CCM](#aes-ccm) beside the three others: one configuration of each of seven libraries. TinyCrypt,
   from Zephyr's fork, is new in this kind. Five options of the libraries' AES are "supported, not tested". Every known answer
   is given, on the boards measured and on the host. No number of the three other jobs moved because of it.
