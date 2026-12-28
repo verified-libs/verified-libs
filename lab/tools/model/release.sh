@@ -23,13 +23,16 @@
 #     (exit 1, nothing committed); the files it changed are named;
 #   - the commit, and the tag RELEASE_TAG (e.g. release-4; optional) on it, are made as the project (verified-libs
 #     <contact@verified-libs.org>) whatever git's own identity is; the tag's tagger is checked, and on any fault neither
-#     the tag nor BRANCH_REF is set. Environment: TMPDIR (default OUT/tmp), RELEASE_TAG.
+#     the tag nor BRANCH_REF is set. Environment: TMPDIR (default OUT/tmp), RELEASE_TAG;
+#     RELEASE_TOOLS (a tools-v* tag to take instead of the newest one; a library whose check passed on a newer tag than
+#     it stops the release, exit 4: its commits would bring that tag's in).
 set -u
 PROJ_NAME=verified-libs PROJ_EMAIL=contact@verified-libs.org
 export GIT_AUTHOR_NAME=$PROJ_NAME GIT_AUTHOR_EMAIL=$PROJ_EMAIL GIT_COMMITTER_NAME=$PROJ_NAME GIT_COMMITTER_EMAIL=$PROJ_EMAIL
 # Test trees (tag.sh's, never a release): TREE_ONLY=1 stops after regenerate.sh (no commit, ref or tag; RELEASE_TAG is
 #   refused); with it, TOOLS_REF (a tools commit instead of the newest tools-v* tag) and TIPS=1 (every library branch at
-#   its tip instead of its last passed check). Without TREE_ONLY both are refused (tools-v1.20.0).
+#   its tip instead of its last passed check; TIPS_MAP "lib/<lib>:<ref> ..." takes that library at another commit
+#   under its own name, update.sh's measuring tree). Without TREE_ONLY they are refused (tools-v1.20.0, v1.21).
 [ $# -ge 4 ] || { sed -n '2,21p' "$0" >&2; exit 2; }
 if [ -z "${TREE_ONLY:-}" ] && [ -n "${TOOLS_REF:-}${TIPS:-}" ]; then echo "release: TOOLS_REF and TIPS only with TREE_ONLY=1" >&2; exit 2; fi
 [ -z "${TREE_ONLY:-}" ] || [ -z "${RELEASE_TAG:-}" ] || { echo "release: TREE_ONLY makes no tag" >&2; exit 2; }
@@ -42,7 +45,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); t0=$SECONDS
 g() { git -C "$repo" "$@"; }
 libs=("$@"); [ ${#libs[@]} -gt 0 ] || mapfile -t libs < <(grep '^lib/' "$pushable")
 for b in "${libs[@]}"; do grep -qx "$b" "$pushable" || { echo "release: $b is not pushable; never in a release" >&2; exit 3; }; done
-if [ -n "${TOOLS_REF:-}" ]; then tag=$TOOLS_REF; else tag=$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1); fi
+if [ -n "${TOOLS_REF:-}" ]; then tag=$TOOLS_REF; else tag=${RELEASE_TOOLS:-$(g tag -l 'tools-v*' --sort=-v:refname | head -n 1)}; fi
+[ -z "${RELEASE_TOOLS:-}" ] || { [[ $tag == tools-v* ]] && g rev-parse -q --verify "refs/tags/$tag" >/dev/null; } || { echo "release: RELEASE_TOOLS $tag is no tools tag" >&2; exit 2; }
 tc=$(g rev-parse "$tag^{commit}")
 mkdir -p "$out/parts"
 x() { mkdir -p "$out/parts/$1"; g archive "$2" ${3:-} | tar -x -C "$out/parts/$1"; }
@@ -69,7 +73,10 @@ ledgercommit() { g log --first-parent --format='%H %P%x09%s' "refs/heads/$1" | w
 # the commit released: the ledger commit, or the tip when every first-parent commit after it changes page fragments or
 # configuration directories only (configs/<id>/use.json and results/, written from records; use-read.tsv)
 # (each against its first parent; a merge counts by its first parent too, so a tools merge is never page-only)
-releasable() { local l c f; [ -z "${TIPS:-}" ] || { g rev-parse "refs/heads/$1"; return 0; }
+releasable() { local l c f m; if [ -n "${TIPS:-}" ]; then
+        # TIPS_MAP "lib/<lib>:<ref> ...": that library at another commit under its own name (update.sh's measuring tree)
+        for m in ${TIPS_MAP:-}; do [ "${m%%:*}" = "$1" ] && { g rev-parse "${m#*:}"; return 0; }; done
+        g rev-parse "refs/heads/$1"; return 0; fi
     l=$(ledgercommit "$1"); [ -n "$l" ] || return 0
     for c in $(g rev-list --first-parent "$l..refs/heads/$1"); do
         f=$(g diff-tree --no-commit-id --name-only -r "$c^1" "$c" | grep -cvE '^libs/[^/]+/[^/]+/[^/]+/(page/|configs/|use-read\.tsv$|unit\.tsv$)')
@@ -82,7 +89,7 @@ mv="$out/parts/tools/lab/tools/model/moves/$tag.txt"
 # part below (carry.py), so the tree is the one the rolls will give; no wait
 overlay=()
 if [ -n "${TREE_ONLY:-}" ] && [ -n "${MOVES_TAG:-}" ] && [ -f "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv" ]; then
-    for b in $(grep -v '^#' "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv" | cut -f1 | sort -u); do
+    for b in $({ grep -v '^#' "$out/parts/tools/lab/tools/model/moves/$MOVES_TAG.carry.tsv"; git -C "$repo" show "refs/heads/lab:lab/model/moves/$MOVES_TAG.carry.tsv" 2>/dev/null | grep -v '^#'; } | cut -f1 | sort -u); do
         g merge-base --is-ancestor "$tc" "refs/heads/$b" 2>/dev/null || overlay+=("$b")
     done
     mv=/nonexistent
@@ -101,6 +108,8 @@ for b in "${libs[@]}"; do
     [ "$ref" = "$(g rev-parse "refs/heads/$b")" ] || echo "release: $b at its last passed check ${ref:0:12}, not its tip"
     l=$(ledgercommit "$b"); [ "$ref" = "$l" ] || echo "release: $b at its tip ${ref:0:12}: page fragments only since its ledger commit ${l:0:12}"
     d=$(g describe --tags --abbrev=0 --match 'tools-v*' "$ref")
+    [ -z "${RELEASE_TOOLS:-}" ] || [ "$(printf '%s\n' "$d" "$tag" | sort -V | tail -n 1)" = "$tag" ] \
+        || { echo "release: $b passed on $d, newer than the named $tag: it would bring that version in" >&2; exit 4; }
     x "${b//\//_}" "$ref" libs; dirs+=("$out/parts/${b//\//_}"); parents+=(-p "$ref")
     if printf '%s\n' "${overlay[@]}" | grep -qx "$b"; then
         cy=$(mktemp -d "$out/carry.XXXXXX")

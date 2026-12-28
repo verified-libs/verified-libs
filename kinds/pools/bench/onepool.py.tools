@@ -229,6 +229,8 @@
 002640	    common = board.arch.split() + [OPT, "-g", "-MD", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
 002650	                                   "-Wno-unused-function", "-DNDEBUG", "-ffunction-sections", "-fdata-sections"] + inc
 002660	    cflags = common + ["-ffreestanding", "-std=c11"]
+002664	    # the libraries' sources and the adapters without it, as a user builds them (objects(); 2026-12-25): it also takes the
+002665	    # compiler's own memcpy and memset away, and a copy of one word is then a call. Our own files keep it
 002670	    # C++ without -ffreestanding, as the bench builds its C++ adapters
 002680	    cxxflags = common + ["-std=c++20", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics"]
 002690	    return cflags, cxxflags
@@ -243,6 +245,7 @@
 002730	    """Everything an image links but main.o, once per board: startup.o,
 002740	    ref_pool.o (the reference), the archive of adapters (the PRIMASK row too) and libraries, the Rust library."""
 002750	    cflags, cxxflags = flags(board)
+002755	    libflags = [x for x in cflags if x != "-ffreestanding"]
 002760	    o = f"{work}/o"
 002770	    os.makedirs(o, exist_ok=True)
 002780	    jobs = [
@@ -260,7 +263,7 @@
 002920	    for f in OWN_C + LIB_C:
 002930	        src = f if f.startswith("/") else f"{KIND}/{f}"
 002940	        dst = f"{o}/{os.path.basename(f)[:-2]}.o" if f in OWN_C else f"{o}/lib_{os.path.basename(os.path.dirname(f))}_{os.path.basename(f)[:-2]}.o"
-002950	        jobs.append(["arm-none-eabi-gcc"] + cflags + (["-w"] if f in LIB_C else []) + ["-c", src, "-o", dst])
+002950	        jobs.append(["arm-none-eabi-gcc"] + libflags + (["-w"] if f in LIB_C else []) + ["-c", src, "-o", dst])
 002960	        arch.append(dst)
 002970	    for f in OWN_CXX + LIB_CXX:
 002980	        src = f if f.startswith("/") else f"{KIND}/{f}"
