@@ -1,0 +1,5 @@
+000010	# The rules of the stress images for the libraries' objects that ../nrf5340-rb-bench/libs.mk does not build: the bench's
+000020	# first adapters, its own rows' adapters (adapters_own) and the two-interrupt test's own. Every rule is its library's own
+000030	# line, so a tree without a library has none of its rules. Included after libs.mk by nrf5340-rb-stress (Makefile and
+000040	# Makefile_xcore) and rb-mp-stress, which set BENCH, LIBS, CC_LIB, CXX_LIB, CFLAGS and CXXFLAGS and have a "build"
+000050	# order-only target. An image uses the rules of the objects it links, no other.
