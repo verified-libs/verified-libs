@@ -12,7 +12,14 @@ import filecmp, os, subprocess, sys
 
 
 def read_list(p):
-    return [l.split('\t')[0].strip() for l in open(p) if l.strip() and not l.startswith('#')]
+    """LIST's paths and the kinds' own rows of it (kinds/<kind>/host-side.txt beside its descriptor; tools-v1.21.28)"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    lines = list(open(p))
+    if os.path.isfile(os.path.join(here, "kinds.py")):   # (a copy of this file alone, a test's: LIST only)
+        sys.path.insert(0, here)
+        import kinds
+        lines += [l for f in kinds.own_files(os.path.basename(p)) for l in open(f)]
+    return [l.split('\t')[0].strip() for l in lines if l.strip() and not l.startswith('#')]
 
 
 def changed_git(repo, prev, ref, paths):

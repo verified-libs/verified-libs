@@ -41,6 +41,10 @@ with tempfile.TemporaryDirectory() as t:
              "y": ("pxq Topology::CrossCore MPMC, SIO spinlock (C++)", ["SPSC", "MPSC", "SPMC", "MPMC"], ["2"], False, True),
              "p": ("DNedic lockfree spsc::BipartiteBuf (C++)", ["SPSC"], ["1"], True, True),
              "q": ("ETL bip_buffer_spsc_atomic (C++)", ["SPSC"], ["1"], True, True),
+             "mi": ("micoring SPSC mode (C)", ["SPSC"], ["1"], True, True),
+             "mp": ("micoring SPSC padded mode (C)", ["SPSC"], ["1"], True, True),
+             "mh": ("micoring SPSC shadow mode (C)", ["SPSC"], ["1"], True, True),
+             "mb": ("micoring SPSC padded + shadow mode (C)", ["SPSC"], ["1"], True, True),
              "z": ("pxq Topology::MPMC (C++)", ["MPSC", "SPMC", "MPMC"], ["1"], False, True),
              "zz": ("pxq Topology::MPMC (C++)", ["MPSC", "SPMC"], ["1"], False, True),
              "l": ("lwrb + PRIMASK lock (C)", ["SPSC", "MPSC", "SPMC", "MPMC"], ["1"], False, True)})
@@ -58,6 +62,11 @@ with tempfile.TemporaryDirectory() as t:
           and v["ISR_ZERO_COPY"] == "'1'")
     rc, v = run(t, "isr", "a")
     check("isr: an earlier slot: BIP=0", rc == 0 and v["BIP"] == "'0'")
+    rc, v = run(t, "isr", "mb,mh,mi,mp")
+    check("isr: micoring's four SPSC modes in one bundle: slots 9 and 48-50, MI=1 derived, DQ=0, zero-copy",
+          rc == 0 and v["LIBS"] == "'9,48,49,50'" and v["BUNDLE_LIBS"] == "'9,35,48,49,50'" and v["MI"] == "'1'"
+          and v["DQ"] == "'0'" and v["ISR_ZERO_COPY"] == "'1'")
+    check("isr: micoring's SPSC mode alone: MI=0", run(t, "isr", "mi")[1]["MI"] == "'0'")
     rc, v = run(t, "mp", "r")
     check("mp: the modes declared (MPSC, SPMC); the control runs (LIBS) and is in the bundle", rc == 0 and v["MP_MODES"] == "'mpsc spmc'" and v["LIBS"] == "'2,7'" and v["BUNDLE_LIBS"] == "'2,7'")
     check("mp: no several producers or consumers declared: refused", run(t, "mp", "w")[0] == 2)
