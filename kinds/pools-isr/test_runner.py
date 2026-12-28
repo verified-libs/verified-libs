@@ -168,7 +168,7 @@ with tempfile.TemporaryDirectory() as t:
     built["bench_commit"] = "0123456789ab"
     json.dump(built, open(os.path.join(b, "build.json"), "w"))
     man = json.load(open(os.path.join(b, "bundle300.json")))
-    env = dict(os.environ, PATH=fake + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_BOARD_LOCKED="1",
+    env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=fake + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_BOARD_LOCKED="1",
                VL_TEST_STATE=os.path.join(t, "state.json"), VL_TEST_SEL=man["select_addr"],
                VL_TEST_MAN=os.path.join(b, "bundle300.json"), VL_TEST_BUILD=b)
     opts = {"schema": "board-options/1", "board": BOARD, "time": "2026-11-27T00:00:00Z", "probe_rs": "test",
@@ -220,7 +220,17 @@ with tempfile.TemporaryDirectory() as t:
     q = run([sys.executable, "-I", os.path.join(HERE, "isrrecords.py"), "--check", "--images", os.path.join(HERE, "build", "v1"), out3], env)
     check(q.returncode == 1 and "0 records" in q.stdout and "not caught" in q.stdout, "refused: no record of a board whose control was not caught")
     # the progress watch
-    modes = {"adapter_etl": "stall", "adapter_contiki": "stall_nofault", "adapter_lwip": "slow", "adapter_ref_primask": "late"}
+    # the libraries by their class, the first ones the bundle holds: two outside their documentation, one within it
+    bundled = [im["adapter"] for im in man["images"]]
+    outside = [a for a in bundled if decode.CLASS[a] == "outside"][:2]
+    within = [a for a in bundled if decode.CLASS[a] == "within"][:1]
+    check(len(outside) == 2 and len(within) == 1,
+          f"the bundle holds two libraries outside their documentation and one within it ({outside}, {within})")
+    if len(outside) != 2 or len(within) != 1:
+        print(f"{len(fails)} failed")
+        sys.exit(1)
+    (stalls, silent), (slow,) = outside, within
+    modes = {stalls: "stall", silent: "stall_nofault", slow: "slow", "adapter_ref_primask": "late"}
     out4 = os.path.join(t, "runs-watch")
     p = runner(out4, {"VL_TEST_MODES": json.dumps(modes)}, ["--adapter", ",".join(modes)])
     got = {a: json.load(open(os.path.join(out4, a + ".json"))) for a in modes if os.path.exists(os.path.join(out4, a + ".json"))}
@@ -228,9 +238,9 @@ with tempfile.TemporaryDirectory() as t:
     if len(got) == 4:
         check(got["adapter_ref_primask"]["verdict"] == "pass" and "stopped" not in got["adapter_ref_primask"]["result"],
               "done set late: judged, not stopped")
-        check(got["adapter_lwip"]["verdict"] == "pass" and "stopped" not in got["adapter_lwip"]["result"]
-              and got["adapter_lwip"]["result"]["c"][0]["trials"] >= 12, "slow but moving: not stopped, judged when done")
-        e = got["adapter_etl"]
+        check(got[slow]["verdict"] == "pass" and "stopped" not in got[slow]["result"]
+              and got[slow]["result"]["c"][0]["trials"] >= 12, "slow but moving: not stopped, judged when done")
+        e = got[stalls]
         st_ = e["result"].get("stopped", {})
         v = e["verdict"]
         arm6 = BOARD in ("stm32g0b1", "samd20")
@@ -243,7 +253,7 @@ with tempfile.TemporaryDirectory() as t:
         check(st_.get("pc_symbol") and st_.get("pc_symbol") in v and st_.get("frames") and len(st_["frames"]) == 2
               and st_.get("pc") == st_["frames"][-1]["pc"], f"the frame at the handler's SP, named from nm.txt ({st_.get('pc_symbol')})")
         check(("cfsr" not in st_) if arm6 else st_.get("bfar") == "0xc6c5c4c3", "the fault registers (none on the Cortex-M0+)")
-        c = got["adapter_contiki"]["verdict"]
+        c = got[silent]["verdict"]
         check(c.startswith("outside its documentation; observed in 1 of ") and "a call did not return" in c and "no fault" in c,
               f"a stall without a fault: {c}")
     check("2 stopped before done" in p.stdout, "run.log counts the stopped runs")

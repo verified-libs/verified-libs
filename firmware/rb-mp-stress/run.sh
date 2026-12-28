@@ -268,7 +268,7 @@ read -r RES_ADDR RES_SIZE < <(podman run --rm -v "$PWD/..":/work:Z -w /work/rb-m
     arm-none-eabi-nm -S $ELF | awk '$4 == "results" {print $1, $2}')
 PRM_ADDR=$(printf '0x%08x' $((16#$RES_ADDR + 16#$RES_SIZE - 32)))
 
-timeout 180 probe-rs download $PR --allow-erase-all --preverify $ELF 2>&1 | strip | tail -n 1 \
+timeout 180 python3 -I ../common/flashlog.py download "mp-stress $(basename $ELF)" $PR --allow-erase-all --preverify $ELF 2>&1 | strip | tail -n 1 \
     || { echo "probe failure: flashing failed" >&2; exit 2; }
 # a reset in any case (--preverify may have skipped the flashing and its reset)
 if [ "$BOARD" = rp2350 ]; then

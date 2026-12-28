@@ -12,7 +12,7 @@ strip() { sed 's/\x1b\[[0-9;]*m//g'; }
 podman run --rm -v "$PWD":/work:Z "$IMG" sh -c 'make clean >/dev/null; make' >/dev/null
 
 # Erase-all is allowed only here: a blank or foreign chip is locked.
-probe-rs download --chip $CHIP --allow-erase-all --preverify build/fw.elf 2>&1 | strip | tail -n 1
+python3 -I ../common/flashlog.py download "cyccnt fw.elf" --chip $CHIP --allow-erase-all --preverify build/fw.elf 2>&1 | strip | tail -n 1
 probe-rs reset --chip $CHIP 2>&1 | strip
 sleep 2   # first boot writes UICR and resets itself
 
