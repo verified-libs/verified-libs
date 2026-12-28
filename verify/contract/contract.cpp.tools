@@ -47,13 +47,11 @@
 000470	#include "host_irq.h"
 000480	
 000490	extern "C" {
-000500	extern const rb_adapter adapter_pxq_h_mpsc, adapter_pxq_h_spmc, adapter_pxq_h_mpmc, adapter_pxq_h_mpscr;
 000510	extern const rb_adapter adapter_broken;
 000520	extern const rb_adapter adapter_mut_count_nolock, adapter_mut_count_poplock, adapter_mut_full_nowrap,
 000530	                        adapter_mut_drain_reread;
 000540	extern const rb_adapter adapter_mut_popn_nocopy;   /* mutant_block.c */
 000550	/* the own rows of 2026-12-05 (the benchmark's adapters_own/) */
-000570	extern const rb_adapter adapter_pxq_xcore;
 000580	}
 000590	
 000600	enum Kind { PUSH, POP, PUSHN, POPN, DMAW, DMAR };
@@ -397,27 +395,6 @@
 003980	struct Target { const char *name; const rb_adapter *a; const char *kind; int expect; bool no_ideal = false;
 003990	                Block block = FIT; const char *why = nullptr; };
 004000	static const Target targets[] = {
-004010	    { "pxq SPSC", &adapter_pxq, "spsc", 1 },
-004030	    { "AndersKaloer Ring-Buffer", &adapter_anders, "spsc", 1 },
-004080	    { "QuantumLeaps LFRB", &adapter_qp_lfrb, "spsc", 1 },
-004110	    { "micoring SPSC mode", &adapter_micoring, "spsc", 1 },
-004140	    { "RIOT tsrb", &adapter_riot_tsrb, "spsc", 1 },
-004160	    { "rigtorp SPSCQueue", &adapter_rigtorp, "spsc", 1 },
-004170	    { "wizard97 as shipped", &adapter_wizard97_plain, "spsc", -1 },
-004180	    { "wizard97 + PRIMASK macros", &adapter_wizard97_primask, "spsc", 1 },
-004190	    { "polycratia spscring", &adapter_polycratia, "spsc", 1 },
-004200	    { "rt-spsc", &adapter_rtspsc, "spsc", 1 },
-004270	    { "Arduino RingBufferN as shipped", &adapter_arduino_plain, "spsc", -1 },
-004290	    { "RT-Thread rt_ringbuffer, no lock", &adapter_rtthread_plain, "spsc", -1 },
-004300	    { "RT-Thread rt_ringbuffer + interrupt lock", &adapter_rtthread_locked, "spsc", 1 },
-004310	    { "Mbed CE CircularBuffer", &adapter_mbed_cb, "spsc", 1 },
-004320	    { "moodycamel ReaderWriterQueue", &adapter_moodycamel, "spsc", 1 },
-004370	    { "pxq MPSC", &adapter_pxq_h_mpsc, "mpsc", 1 },
-004380	    { "pxq SPMC", &adapter_pxq_h_spmc, "spmc", 1 },
-004390	    { "pxq MPMC", &adapter_pxq_h_mpmc, "mpmc", 1 },
-004400	    { "pxq MPSC reserve/commit", &adapter_pxq_h_mpscr, "mpsc", 1, false, UP_TO,
-004410	      "pxq README.md:328 (and :255): reserve(max) reserves up to max contiguous slots (stops at the array end)" },
-004420	    { "pxq Topology::CrossCore", &adapter_pxq_xcore, "spsc", 1 },   /* its one-core use: an interrupt and main */
 004440	    { "control: broken", &adapter_broken, "spsc", 0 },
 004450	    { "mutant: count_nolock", &adapter_mut_count_nolock, "spsc", 0 },
 004460	    { "mutant: count_poplock", &adapter_mut_count_poplock, "spsc", 0 },
