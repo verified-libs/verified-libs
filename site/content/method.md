@@ -311,13 +311,13 @@ users can pick it.
 
 The last three; all are in the [change log](changes.md).
 
+- <span id="log-PUBDAY-ranges"></span>**PUBDAY, Ranges in the notes of the results page counted again.** They had not followed the
+  tables. No measurement changed.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-27-shorter-texts"></span>**2026-12-27, Shorter texts on the site**, and the change log on a
   [page of its own](changes.md). No result changed.
-- <span id="log-2026-12-27-records-that-do-not-rebuild"></span>**2026-12-27, Records that do not rebuild with the plain
-  command.** For 88 speed records the reproduce page now says
-  [how to rebuild them](reproduce.md#records-that-do-not-rebuild-from-a-release-tree). No number changed.
 
+<span id="log-2026-12-27-records-that-do-not-rebuild"></span>
 <span id="log-2026-12-27-not-shown"></span>
 <span id="log-2026-12-26-lfrb-4-1-0"></span>
 <span id="log-2026-12-26-measured-again"></span>

@@ -514,15 +514,14 @@ library configurations' block numbers move by more than 5 %:
 <details id="what-the-numbers-say" markdown="1">
 <summary><strong>What the numbers say</strong>: single bytes, blocks, zero-copy, correctness</summary>
 
-- **Single bytes:** on the nRF5340 one push or pop takes 17 to 364 cycles,
-  depending on the library. The general stream APIs (FreeRTOS stream
-  buffer, bbqueue) need about 155–310 there, because one
+- **Single bytes:** the general stream APIs (FreeRTOS stream buffer,
+  bbqueue) need about 155–310 cycles on the nRF5340, because one
   byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
 - **Blocks:** the libraries that copy with `memcpy` (among them <!-- v:blocks -->RT-Thread, lwrb, micoring, the
   FreeRTOS stream buffer, Mbed CE, bbqueue<!-- /v -->) need 2.7–9
   cycles per byte at 64 bytes on the M4, M7 and M33, about 12–15 on the
-  M0+; over all libraries it is 2.5–75 and 9–140.
+  M0+.
 - **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb, micoring, Nordic nrf_ringbuf and bbqueue<!-- /v --> have such an API for both sides. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
