@@ -28,7 +28,8 @@
 000280	# mutants.c and broken.c as on the boards, PRIMASK likewise
 000290	python3 -I hostify.py $S build/host/nrf5340-rb-stress >> build/hostify.txt
 000300	H=build/host/nrf5340-rb-bench
-000310	echo "RB_SLOTS=$SL${CONTRACT_DEFS:+; $CONTRACT_DEFS}; pxq $(git -C $H/build/libs/pxq-ringbuffer-cortex log --oneline -1 | cut -c1-60); image $IMG ($(podman image inspect --format '{{.Id}}' "$IMG" | cut -c1-12))"
+000305	V=   # the libraries' commits, each from its own line
+000310	echo "RB_SLOTS=$SL${CONTRACT_DEFS:+; $CONTRACT_DEFS}$V; image $IMG ($(podman image inspect --format '{{.Id}}' "$IMG" | cut -c1-12))"
 000320	# the tree read only, build/ writable; the Rust adapters' critical section on
 000330	# the same flag (rust-adapters/src/cs.rs, --cfg vl_host), cargo offline on
 000340	# the crates fetch-libs.sh checked out
@@ -36,12 +37,10 @@
 000360	    -v "$R:/work:ro,z" -v "$PWD/build:/work/verify/contract/build:Z" -w /work/verify/contract "$IMG" bash -c "
 000370	set -e
 000380	make -s -f Makefile.host RB_SLOTS=$SL CONTRACT_DEFS='${CONTRACT_DEFS:-}' libs
-000390	F='-O2 -g -mno-red-zone ${CONTRACT_DEFS:-} -DRB_SLOTS=$SL -DBENCH_NO_ALIGN -I. -I$H -I$H/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState -include host_irq.h'
+000390	F='-O2 -g -mno-red-zone ${CONTRACT_DEFS:-} -DRB_SLOTS=$SL -DBENCH_NO_ALIGN -I. -I$H -include host_irq.h'
 000400	gcc \$F -std=c11 -c build/host/nrf5340-rb-stress/mutants.c -o build/mutants.o
 000410	gcc \$F -std=c11 -c build/host/nrf5340-rb-stress/broken.c -o build/broken.o
 000420	gcc \$F -std=c11 -c mutant_block.c -o build/mutant_block.o
-000430	g++ \$F -std=c++20 -c pxq_host.cpp -o build/pxq_host.o
-000440	g++ \$F -std=c++20 -fno-exceptions -fno-rtti -I$H/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState -c $H/adapters_own/adapter_pxq_crosscore.cpp -o build/adapter_pxq_xcore.o
 000460	g++ \$F -std=c++20 -c contract.cpp -o build/contract.o
 000470	# one crate per library (firmware/rust-adapters/<crate>, as common/rust.mk builds them for the boards), each with its
 000480	# own C table (adapters.c)
