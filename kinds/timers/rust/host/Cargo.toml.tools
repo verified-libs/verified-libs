@@ -1,0 +1,25 @@
+000010	# The host test's one static library of the Rust timers (Makefile, `make test`): both crates by path (tools; the
+000020	# boards' images link each crate alone).
+000030	[package]
+000040	name = "vl-timers-host"
+000050	version = "0.0.0"
+000060	edition = "2021"
+000070	publish = false
+000080	
+000090	[lib]
+000100	crate-type = ["staticlib"]
+000110	path = "src/lib.rs"
+000120	
+000130	[dependencies]
+000160	
+000170	[profile.release]
+000180	panic = "abort"
+000190	codegen-units = 1
+000200	debug = true
+000210	lto = false
+000220	
+000230	[patch.crates-io]
+000240	heapless = { path = "/libs/heapless" }
+000250	hash32 = { path = "/libs/rs-hash32" }
+000260	byteorder = { path = "/libs/rs-byteorder" }
+000270	stable_deref_trait = { path = "/libs/rs-stable-deref-trait" }

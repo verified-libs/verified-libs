@@ -39,17 +39,11 @@
 000390	
 000400	extern const pool_adapter adapter_ref, adapter_ref_primask, adapter_broken_double, adapter_broken_lost,
 000410	    adapter_broken_overrun, adapter_broken_misaligned;
-000420	extern const pool_adapter adapter_etl, adapter_riot, adapter_threadx, adapter_cmsis_rtx, adapter_contiki,
-000430	    adapter_c_allocator, adapter_memorypool;
 000440	#ifdef POOL_WITH_RUST
-000450	extern pool_adapter adapter_heapless, adapter_atomic_pool;   /* filled in by their init (rust/<crate>/adapter_<name>.c) */
 000460	#endif
 000470	#ifdef POOL_WITH_ZEPHYR
 000480	extern const pool_adapter adapter_zephyr;
 000490	#endif
-000500	#ifdef POOL_WITH_LWIP
-000510	extern const pool_adapter adapter_lwip;
-000520	#endif
 000530	
 000540	static const struct { const pool_adapter *ad; int expect_pass; } CASES[] = {
 000550	    { &adapter_ref, 1 },
@@ -58,23 +52,11 @@
 000580	    { &adapter_broken_lost, 0 },
 000590	    { &adapter_broken_overrun, 0 },
 000600	    { &adapter_broken_misaligned, 0 },
-000610	    { &adapter_etl, 1 },
-000620	    { &adapter_riot, 1 },
-000630	    { &adapter_threadx, 1 },
-000640	    { &adapter_cmsis_rtx, 1 },
-000650	    { &adapter_contiki, 1 },
-000660	    { &adapter_c_allocator, 1 },
-000670	    { &adapter_memorypool, 1 },
 000680	#ifdef POOL_WITH_RUST
-000690	    { &adapter_heapless, 1 },
-000700	    { &adapter_atomic_pool, 1 },
 000710	#endif
 000720	#ifdef POOL_WITH_ZEPHYR
 000730	    { &adapter_zephyr, 1 },
 000740	#endif
-000750	#ifdef POOL_WITH_LWIP
-000760	    { &adapter_lwip, 1 },
-000770	#endif
 000780	};
 000790	
 000800	/* "Interrupts off" on the host (pool.h): a flag, counted. */

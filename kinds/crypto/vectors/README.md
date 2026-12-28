@@ -28,21 +28,32 @@ to encrypt and one to decrypt per key of 128, 192 and 256 bits, 7,875 cases each
 4 to 16 bytes, messages of up to 51 bytes and additional data of up to 90; 11,908 of the cases to decrypt must be refused. The terms are
 the ones above. The host test runs them all.
 
-## Wycheproof, ChaCha20-Poly1305 and AES-GCM
+## NIST CAVP, AES-CCM
 
-wycheproof/chacha20_poly1305_test.json, wycheproof/chacha20_counter_test.json, wycheproof/aes_gcm_test.json and wycheproof/LICENSE, unchanged, from
-Project Wycheproof (https://github.com/C2SP/wycheproof, testvectors_v1/, commit
-cb2308fa39a7451e03405ef4796d62dc9924d82d, fetched 2026-12-22). Apache License 2.0, wycheproof/LICENSE.
+nist/ccmtestvectors.zip is fetched in the same way, from the same program, fetched 2026-12-26 from
+https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/ccmtestvectors.zip
+(sha256 0e3c96761bd8f1a0b4dfe666146c32f7d367a49968375ff091b8da9ecaa673aa). "CAVS 11.0", generated 2011. Used: the .rsp files of its five
+tests (VADT, VNT, VPT and VTT to encrypt, DVPT to decrypt) for keys of 128, 192 and 256 bits, 2,880 cases: nonces of 7 to 13
+bytes, tags of 4 to 16, messages of up to 24 bytes and additional data of up to 32; 480 of the 720 cases to decrypt must be
+refused. The terms are the ones above. The host test runs them all.
+
+## Wycheproof, ChaCha20-Poly1305, AES-GCM and AES-CCM
+
+wycheproof/chacha20_poly1305_test.json, wycheproof/chacha20_counter_test.json, wycheproof/aes_gcm_test.json, wycheproof/aes_ccm_test.json and
+wycheproof/LICENSE, unchanged, from Project Wycheproof (https://github.com/C2SP/wycheproof, testvectors_v1/, commit
+cb2308fa39a7451e03405ef4796d62dc9924d82d, fetched 2026-12-22, aes_ccm_test.json 2026-12-26). Apache License 2.0, wycheproof/LICENSE.
 
 | File | sha256 | Cases |
 |---|---|---|
 | chacha20_poly1305_test.json | fe61d25f90e1bde4461d00eafe61049e5f29bd999f36b766df9cda90906ad53d | 325: 256 valid, 60 with a changed tag, 9 with a nonce length the algorithm does not have |
 | chacha20_counter_test.json | 9d6f49de8bbcd75f97c41911f8132a44b8b968fcf50129ee7fada261b6f75f01 | 42 of the bare cipher near the end of its block counter; used: the 14 with the 96-bit nonce |
 | aes_gcm_test.json | 985e5ecc172e181eaf49e89508b9470dcf478002eb7e8559c707eb42dc97dfe7 | 316: 229 valid, 81 with a changed tag, 6 with a nonce without a byte, which AES-GCM does not have |
+| aes_ccm_test.json | e713a981df1f261098245f4a1031a34a611df93e0d83f4a6a2c1a13e9ba62d7b | 552: 405 valid, 81 with a changed tag, 66 with a nonce or tag length AES-CCM does not have |
 | LICENSE | 58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd | |
 
 The boards run ChaCha20-Poly1305's 135 valid cases that Wycheproof marks as edge cases, and AES-GCM's 75 valid ones with
-a 128- or 256-bit key that are not in its Pseudorandom group (bench/gen-aead.py); the host test runs all of them.
+a 128- or 256-bit key that are not in its Pseudorandom group, and of AES-CCM's one case for each of the 26 combinations of key
+(128, 256 bits), nonce and tag length (bench/gen-aead.py); the host test runs all of them.
 
 ## RFC 8439
 

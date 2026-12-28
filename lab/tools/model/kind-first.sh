@@ -29,9 +29,10 @@
 #   kind-first.sh take   KIND LIB
 #       LIB's records out of the joint run into its own update.sh add, whose host stage must be done (add LIB PIN --to
 #       compare). Refused, with nothing copied, unless both trees hold the same tools commit and, for every image of
-#       LIB in its own tree on every board, exactly one record is there (the joint run's, or its own from add
-#       --boards) and names exactly those image checksums. Only then is the boards stage marked done: without that
-#       marker, add would go on into the boards stage and write flash. Then add LIB PIN goes on with place.
+#       LIB in its own tree on every board that the joint run measured, exactly one record is there (the joint run's,
+#       or its own from add --boards) and names exactly those image checksums; what the joint run did not measure (a
+#       configuration that has its record already) needs a stored record with a MATCH line in the ledger. Only then is the
+#       boards stage marked done: without that marker, add would go on into the boards stage and write flash. Then add LIB PIN goes on with place.
 #
 #   kind-first.sh host KIND --again FB[,FB...] LIB... ; boards KIND --again ... ; take KIND --again LIB
 #       the boards run once more for several libraries whose images a new tools version changed (the reviewer,
@@ -47,7 +48,7 @@
 # failure of its own; 3 a board stopped (W/STOP).
 set -u
 export LC_ALL=C
-[ $# -ge 2 ] || { sed -n '2,44p' "$0" >&2; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,48p' "$0" >&2; exit 2; }
 cmd=$1 KIND=$2; shift 2
 AGAIN=; AFB=
 if [ "${1:-}" = --again ]; then AGAIN=1; shift; [ "$cmd" != host ] || { AFB=${1:-}; shift; }; fi
@@ -236,15 +237,15 @@ take)
     [ -n "$lt" ] && [ "$lt" = "$jt" ] || die "$LIB's tree holds the tools at ${lt:-?}, the joint run's at ${jt:-?}: nothing taken"
     [ "$(cut -d' ' -f1 "$U/host/kinds-differ.txt")" = "$KIND" ] || die "$LIB's update does not measure $KIND alone ($U/host/kinds-differ.txt)"
     ADS=$(cut -d' ' -f2 "$U/host/kinds-differ.txt")
-    AF=; if [ -n "$AGAIN" ]; then   # the ledger of the library's own branch, as check-lib.sh gives it to stays.py
-        mkdir -p "$U/host/take-parts"; ln -sfn "$U/wt" "$U/host/take-parts/own"; AF=$W/host/$KIND-carry.txt; [ -s "$AF" ] || die "no $AF"; fi
-    python3 -I - "$HERE" "$W" "$U" "$KIND" "$ADS" "$LIB" "$AF" > "$U/first-take.txt" <<'PY' || { cat "$U/first-take.txt"; die "$LIB: nothing taken"; }
+    # the ledger of the library's own branch, as check-lib.sh gives it to stays.py; what the joint run measured
+    mkdir -p "$U/host/take-parts"; ln -sfn "$U/wt" "$U/host/take-parts/own"; AF=$W/host/$KIND-carry.txt; [ -s "$AF" ] || die "no $AF"
+    python3 -I - "$HERE" "$W" "$U" "$KIND" "$ADS" "$LIB" "$AF" "$AGAIN" > "$U/first-take.txt" <<'PY' || { cat "$U/first-take.txt"; die "$LIB: nothing taken"; }
 import glob, json, os, re, shutil, sys
-here, w, u, kind, ads, lib, af = sys.argv[1:]
+here, w, u, kind, ads, lib, af, again = sys.argv[1:]
 sys.path.insert(0, here)
 import kinds, stays
-again = {tuple(l.split(":")[0].split()[::2]) for l in open(af) if l.rstrip().endswith("DIFFERS")} if af else None
-named = open(os.path.join(w, "again.boards")).read().strip().split(",") if af else []
+measured = {tuple(l.split(":")[0].split()[::2]) for l in open(af) if l.rstrip().endswith("DIFFERS")}
+named = open(os.path.join(w, "again.boards")).read().strip().split(",") if again else []
 v = lambda d: dict(re.findall(r"^(\w+)=(\S+)$", open(os.path.join(d, "vars.sh")).read(), re.M))
 jmc, own = v(w)["MC"], v(u)["T"]
 d = kinds.descriptor(own, kind)
@@ -261,12 +262,12 @@ for ad in ads.split(","):
             if not want:
                 continue
             images += 1
-            if again is not None and (ad, fb) not in again:   # not measured again: its stored record, and what it rests on
+            if (ad, fb) not in measured:   # not measured in the joint run: its stored record, and what it rests on
                 f = kinds.records_of(own, recs, fb, ad)[-1:]
                 rel_ = os.path.relpath(f[0], own) if f else ""
                 at = stays.last_match(os.path.join(u, "host", "take-parts"), rel_) if f else None
                 if not f or not at:
-                    bad.append(f"{ad} {name} {fb}: {'its stored record has no MATCH line in the ledger' if f else 'no stored record'}, and it was not measured again")
+                    bad.append(f"{ad} {name} {fb}: {'its stored record has no MATCH line in the ledger' if f else 'no stored record'}, and the joint run did not measure it")
                 elif fb in named and kinds.shas(json.load(open(f[0])), set()) != want:
                     bad.append(f"{ad} {name} {fb}: a named board, its stored record is not of these images, and the joint run did not measure it")
                 else:
@@ -295,7 +296,7 @@ for ad in ads.split(","):
         bad.append(f"{ad}: no image in the library's own tree")
 shared = os.path.join(w, f"kind-{kind}-shared")
 sz = [kinds.out_pattern([x.split("\t")[0]]) for x in d.get("sizes_record", [])]
-for f in sorted(glob.glob(os.path.join(shared, "records", "**", "*.json"), recursive=True)) if again is None else []:
+for f in sorted(glob.glob(os.path.join(shared, "records", "**", "*.json"), recursive=True)) if not again else []:
     m = next((m for p in sz for m in [p.match(os.path.relpath(f, shared))] if m), None)
     if m and m.group("a") in ads.split(","):
         take.append((f, os.path.join(u, f"kind-{kind}-shared", os.path.relpath(f, shared))))

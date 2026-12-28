@@ -70,7 +70,7 @@ for sg in $(cut -f1,2 <<<"$listing" | sort -u | tr '\t' '|'); do
     # the libraries' copies a series' script may take (as lab/tools/image-ledger.py gave them), when there
     rlv=${libsvar[$series]:-VL_LIBS_FROM}; from=${!rlv:-${libsdef[$series]:-}}
     [ -d "$from" ] || from=""
-    keep=1; case $series in stress|stress-campaigns) keep=0 ;; esac   # no read inventory for the stress tests
+    keep=1; case $series in stress|stress-campaigns|crypto-host) keep=0 ;; esac   # no read inventory for the stress tests and the crypto kind's host test
     # VL_UNITS: the parts' libs/<lib>/<kind>/<unit>/unit.tsv, for the configurations' own pins (lab/tools/ownpins.py)
     VL_UNITS="$W/parts" VL_KEEP=$keep VL_LIBS_FROM=$from VL_TIMERS_LIBS_FROM=$from VL_PROTOBUF_LIBS_FROM=$from VL_TREE=1 VL_REPO="$W/tree" bash "$s" $(for r in $mine; do src_of "$r"; done) > "$log" 2>&1
     for r in $mine; do

@@ -26,7 +26,7 @@ Usage (on lib-lab1):
   --only     the first K images of each bundle only (a smoke test)
   --wait     seconds off the probe after the reset (default 5): an attach
              stops the cycle counter. A run not finished at the first look
-             is thrown away and repeated with twice the wait, as run-one.py;
+             is thrown away and repeated with a longer wait (longer());
              each configuration begins at --wait and keeps its own.
   --from     where the bundles are (default ../build/v2/BOARD)
 
@@ -156,7 +156,13 @@ SEEN = {1: "untouched", 2: "zeroed", 4: "plaintext", 8: "other"}
 # the images built with main_aead.c's AEAD_LONG (family "aead-long", version 2): a sum's high word in each result, and at the
 # end the operations not timed, a bit each, per cache
 LONG_VERSION, LONG_NWORDS = 2, AEAD_NWORDS + 2 * len(AEAD_OPS) + 2 * len(AEAD_BASE) + 2
-LONG_MAX_WAIT = 700.0   # seconds: a slow library's image (the slowest needs more than 320 and at most 450 on the SAM D20, and the waits double: 640)
+LONG_MAX_WAIT = 1700.0   # seconds: a slow library's image. With AES-GCM the slowest needs 320 to 450 on the SAM D20, and AES-CCM takes two block encryptions
+# where AES-GCM takes one; on the Pico 2, whose waits are 30, 60 and so on, the last step below this is 1,620
+
+
+def longer(w, long_image):
+    """the wait after one of w seconds that was too short: twice as long; for a slow library's image from 320 on half as long again"""
+    return w * (1.5 if long_image and w >= 320 else 2)
 
 
 def aead(man):
@@ -223,6 +229,10 @@ def key_lens(f):
     return [8 * i for i in (2, 3, 4) if f["key_lens"] >> i & 1]
 
 
+def tag_lens(f):
+    return [i for i in range(1, 17) if f["tag_lens"] >> i & 1]
+
+
 def nonce_lens(f):
     return [i for i in range(1, 32) if f["nonce_lens"] >> i & 1] + (["longer"] if f["nonce_lens"] & 1 else [])
 
@@ -239,7 +249,7 @@ def differs_aead(head, ops, exp, board="samd20"):
         return "THE VECTOR BLOCK is not on the board, or not the one built (nothing is said of the library)"
     f, why = head["fields"], []
     bad = []
-    owed = aeadsets.sets(e, key_lens(f), nonce_lens(f))
+    owed = aeadsets.sets(e, key_lens(f), nonce_lens(f), tag_lens(f))
     timed = aeadsets.timed(e, key_lens(f), head["ctx_bytes"], head["stream_bytes"])
     for i, (x, k) in enumerate(zip(owed, head["kat"])):
         none = (i == 2 and f["buffers"] != 0) or (i == 3 and not head["stream_bytes"])
@@ -442,7 +452,7 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, exp):
             why, failures = str(e), failures + 1
         else:
             if head["done"] != 1:
-                why, waits[im["adapter"]] = "not finished", w * 2
+                why, waits[im["adapter"]] = "not finished", longer(w, limit == LONG_MAX_WAIT)
             elif head["image_base"] != base or head["nonce"] != nonce:
                 why, failures = f"not this start: image {head['image_base']:#x}, run number {head['nonce']:#x}", failures + 1
             else:
@@ -553,7 +563,7 @@ def record_aead(board, head, ops, base, im, man, built, nonce, took, wait, attem
                ops=[op for op in AEAD_OPS if any(ops[i] for i in range(len(ops)) if AEAD_OPS[i % len(AEAD_OPS)] == op)],
                key_lens=key_lens(f), nonce_len=13 if head["primitive"] == "aes-ccm" else 12,
                nonce_lens=nonce_lens(f),
-               tag_len=16, tag_lens=[i for i in range(1, 17) if f["tag_lens"] >> i & 1], aad_len=12, stream_bytes=head["stream_bytes"],
+               tag_len=16, tag_lens=tag_lens(f), aad_len=12, stream_bytes=head["stream_bytes"],
                key_setup=head["ctx_bytes"] > 0, buffers=BUFFERS[f["buffers"]], tag_check=TAG_CHECK[f["tag_check"]], after_refusal=AFTER_REFUSAL[f["after_refusal"]],
                refused_output=[n for b, n in SEEN.items() if head["refused"] & b], vectors_sha256=head["vectors_sha256"],
                first_setup=head["first_setup"], results={n: r for n, r in zip(names, ops) if r},
