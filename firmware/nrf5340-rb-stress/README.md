@@ -452,11 +452,6 @@ Interrupts per run: 0.7–1.4 million (block), 5–11 million (single).
   without protection. With the macros implemented (PRIMASK), 0 errors. The
   test confirms both the warning and the documented fix. Reported as a
   documented limitation, not as a defect.
-- **diffstorm cb passes here but has two defects** found by GenMC and a host
-  reproducer (see [../../verify/findings](../../verify/findings/)): its
-  overwrite flag can turn on by itself when the object was not in zeroed
-  memory (here it is a zeroed static, so it does not show), and its consumer
-  lacks acquire ordering (irrelevant on one core).
 - **The test catches both kinds of ordering bug** in the control: head
   published before the data (caught whenever the buggy producer is the
   preemptible main loop), and slots released before they are read (caught
