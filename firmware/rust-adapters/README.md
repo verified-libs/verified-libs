@@ -12,7 +12,6 @@ adapters (`adapters_rust.c`), so the timing and the stress code are the same.
 | heapless spsc::Queue (Rust) | heapless 0.9.4 | `spsc::Queue<u8, 128>` split into `Producer` / `Consumer`; no block call, so push_n/pop_n loop over push/pop |
 | heapless mpmc::Queue (Rust) | heapless 0.9.4 | `mpmc::Queue<u8, 128>` (size a power of two, capacity 128); on Cortex-M0+ with `portable-atomic-critical-section`, as heapless documents for cores without compare-and-swap |
 | bbqueue (Rust) | bbqueue 0.6.1 | stream producer/consumer, inline storage, polling; `Churrasco` (atomics) where the core has compare-and-swap, `Jerk` (critical sections) on Cortex-M0+; zero-copy API = its grants |
-| embassy-sync Pipe (Rust) | embassy-sync 0.9.0 | `Pipe<CriticalSectionRawMutex, 127>`, `try_write` / `try_read` |
 
 Capacity: 127 bytes usable, as the other adapters (RB_SLOTS - 1), except
 heapless's mpmc::Queue (128, a power of two).
@@ -41,10 +40,7 @@ bytes, as `BENCH_ALIGN` does for the C adapters. Release profile:
   build needs no further crates. RP2350 (two cores, `--cfg vl_two_cores` from
   `rust.mk`): PRIMASK plus a spin lock between the cores (an atomic swap in
   SRAM, like the Pico SDK's default spin locks on the RP2350), as a
-  multi-core critical-section implementation for the chip provides. With the
-  single-core version, embassy-sync's Pipe panicked when both cores used it
-  at once (its state is in a RefCell: "already borrowed"), and the SMP stress
-  test stalled (2026-11-13).
+  multi-core critical-section implementation for the chip provides.
 - **Offline:** every crate comes from the checkouts that `fetch-libs.sh` makes
   (projects' repositories, at the tag of the version cargo would pick; const-init
   is on tangled.sh, the others on GitHub). Cargo resolves optional
