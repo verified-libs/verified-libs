@@ -10,13 +10,12 @@
 000100	cd "$(dirname "$0")"
 000110	LIBS=${LIBS:-/libs}
 000120	GEN=build/gen/src
-000130	CONFIGS="ref32 ref16 ref8 rust_crc32_table1"   # and each library's, by its own lines
+000130	CONFIGS="ref32 ref16 ref8"   # and each library's, by its own lines
 000180	INC="-I."
 000200	OWN_C="ref_crc.c"
 000210	OWN_CXX=""
 000220	LIB_C=""
 000225	LIB_CXX=""
-000234	OWN_C="$OWN_C adapter_rust.c"
 000260	
 000270	for core in m0plus m4 m7 m33; do
 000280	    case $core in
@@ -43,18 +42,12 @@
 000490	            arm-none-eabi-g++ ${COMMONF/-ffreestanding/} -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics -w -c "$f" -o "$o"
 000500	            objs="$objs $o"
 000510	        done
-000520	        # The Rust configuration: the crate for the core's soft-float target,
-000530	        # opt-level from the C build's (-Os -> s, -O2 -> 2), as common/rust.mk.
-000540	        ( cd rust && CARGO_PROFILE_RELEASE_OPT_LEVEL=${opt#-O} RUSTFLAGS="-C target-cpu=$cpu" \
-000550	            cargo build -q --offline --locked --release --target $rt --target-dir "$OLDPWD/$d/rust" )
-000560	        rlib=$d/rust/$rt/release/libvl_crc_rust.a
 000570	        LD="arm-none-eabi-g++ $ARCH $opt --specs=nano.specs --specs=nosys.specs -Wl,--gc-sections"
 000580	        arm-none-eabi-gcc $COMMONF -std=c11 -c cross_main.c -o "$d/o/main_none.o"
 000590	        $LD -Wl,-Map="$d/none.map" -o "$d/none.elf" "$d/o/main_none.o"
 000600	        for c in $CONFIGS; do
 000610	            arm-none-eabi-gcc $COMMONF -std=c11 -DONE="adapter_$c" -c cross_main.c -o "$d/o/main_$c.o"
 000620	            extra=""
-000630	            [ "$c" = rust_crc32_table1 ] && extra="$rlib"
 000640	            $LD -Wl,-Map="$d/$c.map" -o "$d/$c.elf" "$d/o/main_$c.o" $objs $extra
 000650	        done
 000660	        echo "built $core $opt"

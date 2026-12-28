@@ -23,10 +23,10 @@
 000410	LIBOBJ :=
 000470	
 000480	OWN_C   := ref_crc.c adapters_broken.c
-000530	OWN_C   += adapter_rust.c
 000540	OWN_C   += test_crc.c
 000550	OWN_CXX :=
 000585	HOST_OBJ :=   # more objects of the host test, a library's own
+000586	RUST_LIB :=   # the Rust library of the host test, from its library's own line
 000590	HDRS    := crc.h adapters.h ref_crc.h $(GEN_OK)
 000600	
 000700	
@@ -42,16 +42,13 @@
 000880	build/$(1)/lib_%.o: $(GEN_OK) | build/$(1)
 000890		$$(if $$(filter %.cpp,$$(LIBSRC_$$*)),g++ -std=c++17,gcc) $(FLAGS_$(1)) -w $(INC) -c $$(LIBSRC_$$*) -o $$@
 000940	build/$(1)/test_crc: $(addprefix build/$(1)/,$(OWN_C:.c=.o) $(OWN_CXX:.cpp=.o)) \
-000950	                     $(addprefix build/$(1)/lib_,$(addsuffix .o,$(LIBOBJ))) build/rust/release/libvl_crc_rust.a \
+000950	                     $(addprefix build/$(1)/lib_,$(addsuffix .o,$(LIBOBJ))) $(RUST_LIB) \
 000960	                     $(addprefix build/$(1)/,$(HOST_OBJ))
 000970		g++ $(FLAGS_$(1)) -o $$@ $$^ -lpthread -ldl
 000980	endef
 000990	$(eval $(call host_variant,host))
 001000	$(eval $(call host_variant,asan))
 001010	
-001020	# The Rust configuration, for the host (x86_64) as a static library.
-001030	build/rust/release/libvl_crc_rust.a: rust/Cargo.toml rust/Cargo.lock rust/src/lib.rs
-001040		cd rust && cargo build -q --offline --locked --release --target-dir $(CURDIR)/build/rust
 001050	
 001060	test: build/host/test_crc build/asan/test_crc
 001110		@echo "== plain build (-O2)"
@@ -69,7 +66,6 @@
 001230		LIBS=$(LIBS) bash proof/run.sh
 001240	
 001250	miri:
-001260		cd rust && MIRI_SYSROOT=/root/.cache/miri cargo +nightly-2026-11-05 miri test -q --offline --locked --target-dir $(CURDIR)/build/miri
 001270	
 001280	build/host/ref_check: ref_check.c ref_crc.c ref_crc.h crc.h | build/host
 001290		gcc -O2 -g $(WARN) -I. -o $@ ref_check.c ref_crc.c
