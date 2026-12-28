@@ -73,16 +73,16 @@
 #       A ring buffer (tools-v1.21.31): rb-plan.py's standard plan (MODE add; its ISR and MP stress slots by a tools tag
 #       first, RUNBOOK 4.7); an MP configuration outside the one standard form is refused. update keeps every stop.
 #
-#   update.sh hold LIB --until YYYY-MM-DD --pointer PATH [--word WORD...]
+#   update.sh hold LIB --until YYYY-MM-DD --pointer PATH
 #       the library held (LAYOUT.md; RUNBOOK 4.2): its units held in units/status.tsv (until, pointer), its branch out
-#       of lab/model/pushable.txt, its words into lab/held/held-tokens.tsv; one lab commit, pushed by name. Nothing
+#       of lab/model/pushable.txt; one lab commit, pushed by name (the finding's words by hand: RUNBOOK 4.2). Nothing
 #       else changes: no other branch, no record. The next release leaves it out (release.sh refuses an unpushable
 #       branch); the site's held lists follow from units/status.tsv at that release (lab/tools/units.py write).
 #
 #   update.sh show LIB
 #       the hold undone (RUNBOOK 4.3): the branch must have a passed check at its tip (release.sh's releasable), and
 #       every findings entry its configurations name must be on the branch; its units shown, its branch back in
-#       pushable.txt, its words out of held-tokens.tsv; one lab commit, pushed by name.
+#       pushable.txt; one lab commit, pushed by name (its words out of the held lists by hand: RUNBOOK 4.3).
 #
 #   update.sh status LIB      the stages done, and the last stop.
 #   update.sh abandon LIB     the update given up: its worktrees, its work ref and its work directory removed (lib/LIB,
@@ -142,10 +142,10 @@ status)
     [ -f "$W/stops.log" ] && tail -n 1 "$W/stops.log"; exit 0 ;;
 
 hold|show)
-    until= pointer= words=()
+    until= pointer=
     while [ $# -gt 0 ]; do case $1 in
         --until) until=$2; shift 2 ;; --pointer) pointer=$2; shift 2 ;;
-        --word) words+=("$2"); shift 2 ;; *) die "unknown argument $1" ;; esac; done
+        *) die "unknown argument $1" ;; esac; done
     labtree
     # the branch's units, as units/status.tsv names them: <kind>/<unit> of libs/<lib>/<kind>/<unit>/
     UNITS=$(git -C "$REPO" ls-tree -r --name-only "refs/heads/$BR" -- "libs/$LIB" | awk -F/ 'NF > 4 && $3 != "common" {print $3"/"$4}' | sort -u | tr '\n' ' ')
@@ -153,7 +153,7 @@ hold|show)
     if [ "$cmd" = hold ]; then
         [ -n "$until" ] && [ -n "$pointer" ] || die "hold needs --until and --pointer"
         # a branch that was pushable (in a release, or about to be): "held, was shown", so that only the finding's words
-        # (--word) are held, never the names already public (history.py, the output lock); a unit held before it was
+        # are held, never the names already public (history.py, the output lock); a unit held before it was
         # ever shown stays "held" (the reviewer, 2026-12-16)
         hs=held; grep -qx "$BR" "$LW/lab/model/pushable.txt" && hs="held, was shown"
         python3 -I - "$LW/units/status.tsv" "$UNITS" "$hs" "$until" "$pointer" <<'PY' || die "units/status.tsv"
@@ -170,8 +170,7 @@ if n != len(units): sys.exit(f"units/status.tsv: {n} of the units {units} found"
 open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units held")
 PY
         grep -vx "$BR" "$LW/lab/model/pushable.txt" > "$W/pushable.new" && mv "$W/pushable.new" "$LW/lab/model/pushable.txt"
-        for w in "${words[@]}"; do printf '%s\t%s\n' "$w" "$LIB" >> "$LW/lab/held/held-tokens.tsv"; done
-        labcommit "lab: $LIB held until $until ($pointer): its units $hs, its branch out of the pushable list, its words held (update.sh hold)"
+        labcommit "lab: $LIB held until $until ($pointer): its units $hs, its branch out of the pushable list (update.sh hold)"
         echo "held: $LIB; the next release leaves it out" ;
     else
         # a passed check at the tip, and every findings entry its configurations name on the branch
@@ -200,8 +199,7 @@ if n != len(units): sys.exit(f"units/status.tsv: {n} of the units {units} found"
 open(p, "w").write("\n".join(rows)); print(f"units/status.tsv: {n} units shown")
 PY
         grep -qx "$BR" "$LW/lab/model/pushable.txt" || echo "$BR" >> "$LW/lab/model/pushable.txt"
-        awk -F'\t' -v l="$LIB" '$2 != l' "$LW/lab/held/held-tokens.tsv" > "$W/tokens.new" && mv "$W/tokens.new" "$LW/lab/held/held-tokens.tsv"
-        labcommit "lab: $LIB shown again: its units shown, its branch back in the pushable list, its words no longer held (update.sh show)"
+        labcommit "lab: $LIB shown again: its units shown, its branch back in the pushable list (update.sh show)"
         echo "shown: $LIB; the next release takes it at its tip ($(git -C "$REPO" rev-parse --short "refs/heads/$BR"))"
     fi
     exit 0 ;;
@@ -226,6 +224,7 @@ STAGES=(pin read host compare boards place writers roll)
                     for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && break
                         [ -f "$W/$s.done" ] || die "--from $FROM: the stage before it, $s, is not done (no $W/$s.done): nothing run; without --from, update.sh goes on after the last stage done"; done
                     rm -f "$W/$FROM.done"; seen=0; for s in "${STAGES[@]}"; do [ "$s" = "$FROM" ] && seen=1; [ $seen = 1 ] && rm -f "$W/$s.done"; done; }
+[ -z "$TO" ] || [ ! -f "$W/$TO.done" ] || { log "stage $TO is done already: nothing run (--to; --from $TO does it again)"; exit 0; }
 WT=$W/wt; UB=refs/work/update/$LIB
 # the work ref follows its worktree's commit (a stage's commit, or one made by hand in the worktree between runs)
 ubsync() { [ -d "$WT" ] || return 0; local h o; o=$(git -C "$REPO" rev-parse -q --verify "$UB") || return 0
@@ -357,13 +356,13 @@ for root, _, fs in os.walk(os.path.join(wt, "libs", lib)):
             for n, line in enumerate(open(p, errors="replace"), 1):
                 for m in re.finditer(r"([\w./-]+\.(?:md|h|hpp|c|cpp|rs|txt)):(\d+)(?:-(\d+))?", line):
                     quotes.append((os.path.relpath(p, wt), n, m.group(1), int(m.group(2)), int(m.group(3) or m.group(2))))
-moved = []
+moved, skipped = [], []
 for src, n, path, a, b in sorted(set(quotes)):
     o, w = show(old, path), show(new, path)
     if mode == "add":                            # add: the quoted range is there at the pin (old is the pin)
         if w is not None and b > len(w): moved.append(f"{src}:{n}: {path}:{a}-{b} beyond its {len(w)} lines at the pin")
         continue
-    if o is None: continue                       # not a file of this repository (a quote of another source)
+    if o is None: skipped.append(f"{src}:{n}: {path}:{a}-{b}"); continue     # no such file at the old pin: another source's, or a path that is not exact
     if w is None: moved.append(f"{src}:{n}: {path} is gone at the new pin"); continue
     if o[a - 1:b] != w[a - 1:b]: moved.append(f"{src}:{n}: {path}:{a}-{b} changed at the new pin")
 def syms(rev):
@@ -372,11 +371,12 @@ def syms(rev):
     for f in files:
         if not re.search(r"\.(h|hpp)$", f) or re.search(r"(^|/)(test|tests|example|examples|benchmark)s?/", f): continue
         for l in show(rev, f) or []:
-            m = re.match(r"^\s*(?:static\s+)?(?:inline\s+)?(?:[A-Za-z_][\w:<>,* ]*\s+\**)([a-z_][\w]*)\s*\(", l)
+            m = re.match(r"^\s*(?:static\s+)?(?:inline\s+)?(?:[A-Za-z_][\w:<>,* ]*\s+\**)([A-Za-z_][\w]*)\s*\(", l)
             if m and not l.strip().startswith(("#", "//", "*", "return")): out.add(m.group(1))
     return out
 newsyms = [] if mode == "add" else sorted(syms(new) - syms(old))
 for m in moved: print("quote:", m)
+for m in skipped: print("not looked up, no such file at the old pin:", m)
 for s in newsyms: print("symbol:", s)
 sys.exit(3 if moved or newsyms else 0)
 PY
@@ -453,33 +453,25 @@ if [ ! -f "$W/host.done" ]; then
     done
     [ -z "$SPEED" ] || log "host: --speed $SPEED: no wrap, GenMC or contract run (their results stay)"
     if [ -z "$SPEED" ]; then
-    if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then
-        for af in x86_64:plain i386:plain x86_64:asan; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
-            (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$LIB")
-            grep -q 'gate met' "$H/wrap-$a-$f/$LIB.log" 2>/dev/null || { grep -qiE 'error:|failed' "$H/wrap-$a-$f/$LIB.log" && stop a "the wrap unit does not build at $P8 ($H/wrap-$a-$f/$LIB.log)"; die "wrap $a $f: no gate line ($H/wrap-$a-$f/$LIB.log)"; }
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/$LIB.log" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" "$H/wrap-$a-$f.held.tsv" > /dev/null || die "results.py $a $f"
-        done
-    elif grep -qs '^# wrap check results, machine-written by verify/wrap/results.py from rust.log' "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-*-plain.tsv; then
-        # a Rust library: its rows come from the tools' one "rust" unit (plain only, x86_64 and i386); the run split
-        # (results.py split=), this library's file kept. A stored file measured at this pin (its commit's lock) is the
-        # result already (compare says so), so the unit is not run again for it.
-        own=$(grep -hv '^#' "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-*-plain.tsv | cut -f1 | grep -vx 'control\|library' | sort -u | paste -sd,)
-        [ -n "$own" ] || die "no library rows in $LIB's stored Rust wrap files"
-        for a in x86_64 i386; do f=plain
+    # the library's wrap unit, from the tree: its compile lines (verify/wrap/units/<lib>.sh), or a Rust library's crate
+    # (verify/wrap/rust/<lib>/, plain only). A Rust library's stored file measured at this pin (its commit's lock) is the
+    # result already (compare says so), so its unit is not run again for it.
+    WU=; WAF="x86_64:plain i386:plain x86_64:asan"
+    if [ -f "$T/verify/wrap/units/$LIB.sh" ]; then WU=$LIB
+    elif [ -f "$T/verify/wrap/rust/$LIB/Cargo.toml" ]; then WU=rust-$LIB WAF="x86_64:plain i386:plain"; fi
+    for af in ${WU:+$WAF}; do a=${af%:*} f=${af#*:}; fast=; [ $f = asan ] && fast=1
+        if [ "$WU" != "$LIB" ]; then
             s=$(ls "$WT"/libs/"$LIB"/*/*/files/verify/wrap/results/*-"$LIB"-$a-$f.tsv 2>/dev/null | sort | tail -n 1)
-            c=$(grep -v '^#' "$s" 2>/dev/null | awk -F'\t' 'NR==1{for(i=1;i<=NF;i++) if($i=="commit") k=i; next} k{print $k; exit}'); c=${c%+dirty}
+            c=; [ -z "$s" ] || c=$(grep -v '^#' "$s" | awk -F'\t' 'NR==1{for(i=1;i<=NF;i++) if($i=="commit") k=i; next} k{print $k; exit}'); c=${c%+dirty}
             if [ -n "$c" ] && git -C "$REPO" show "$c:firmware/nrf5340-rb-bench/libs.lock" 2>/dev/null | awk -v n="$NAME" -v p="$PINFULL" '$1==n && index(p, substr($3,1,12))==1 {f=1} END{exit !f}'; then
-                echo "wrap rust $a $f: $(basename "$s") was measured at this pin: not run again" >> "$H/wrap-rust.txt"; continue
+                echo "wrap $WU $a $f: $(basename "$s") was measured at this pin: not run again" >> "$H/wrap-rust.txt"; continue
             fi
-            (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh rust)
-            grep -q 'gate met' "$H/wrap-$a-$f/rust.log" 2>/dev/null || { grep -qiE 'error:|failed' "$H/wrap-$a-$f/rust.log" && stop a "the Rust wrap unit does not build at $P8 ($H/wrap-$a-$f/rust.log)"; die "wrap rust $a $f: no gate line ($H/wrap-$a-$f/rust.log)"; }
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/rust.log" "$H/wrap-$a-$f/all.tsv" "$H/wrap-$a-$f/all.held.tsv" > /dev/null || die "results.py rust $a $f"
-            sp=$(grep -v '^#' "$H/wrap-$a-$f/all.tsv" | tail -n +2 | cut -f1 | grep -vx control | sort -u | while read -r n; do
-                case ",$own," in *",$n,"*) echo "$n:$LIB" ;; *) echo "$n:other" ;; esac; done | paste -sd,)
-            python3 -I "$T/verify/wrap/results.py" "$H/wrap-$a-$f/rust.log" "$H/wrap-$a-$f/{lib}.tsv" "$H/wrap-$a-$f.held.tsv" "split=$sp" > /dev/null || die "results.py rust split $a $f"
-            cp "$H/wrap-$a-$f/$LIB.tsv" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" || die "no $LIB rows in the Rust unit's run ($a $f)"
-        done
-    fi
+        fi
+        l=$H/wrap-$a-$f/$WU.log
+        (cd "$T/verify/wrap" && J 21600 "$H/wrap-$a-$f.out" env ARCH=$a FLAVOUR=$f ${fast:+WRAP_FAST=1} BUILD=$H/wb-$a-$f OUT=$H/wrap-$a-$f bash run.sh "$WU")
+        grep -q 'gate met' "$l" 2>/dev/null || { grep -qiE 'error:|failed' "$l" && stop a "the wrap unit does not build at $P8 ($l)"; die "wrap $a $f: no gate line ($l)"; }
+        python3 -I "$T/verify/wrap/results.py" "$l" "$H/$(date -u +%F)-$LIB-$a-$f.tsv" "$H/wrap-$a-$f.held.tsv" > /dev/null || die "results.py $a $f"
+    done
     if grep -rqs . "$WT/libs/$LIB"/*/*/frag/verify/genmc/run.sh; then
         # in a tree of the tools and this library alone (its own checks and the tools' controls only)
         TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$H/one" "$H/pushable.txt" refs/scratch/unused "$BR" > "$H/one.log" 2>&1
@@ -673,7 +665,8 @@ if os.path.exists(gl):
     for l in open(gl, errors="replace"):
         m = re.match(r"^(.+?)\s+expect (\S+)\s+got (\S+)", l)
         if m:
-            got[strip(m.group(1).strip())] = (m.group(2), m.group(3))
+            # a label that names its scenario, "NAME {...}" (write_configs.py), is stored as NAME
+            got[strip(re.sub(r" \{[^{}]*\}$", "", m.group(1).strip()))] = (m.group(2), m.group(3))
             if m.group(2) != m.group(3): bad.append(f"GenMC: {m.group(1).strip()}: expected {m.group(2)}, got {m.group(3)}")
 for f in glob.glob(os.path.join(U, "*", "*", "configs", "*", "results", "genmc-*.json")):
     v = json.load(open(f))["values"]; k = strip(v.get("check", ""))
@@ -813,6 +806,7 @@ if [ ! -f "$W/place.done" ]; then
     WHAT=
     for KIND in $(git -C "$WT" diff --cached --name-only -- libs | cut -d/ -f3 | sort -u); do
         km=$(python3 -I "$HERE/kinds.py" get "$WT" "$KIND" measured) || die "kinds.py get $KIND measured"
+        [ -z "$SPK" ] || km="$KIND: speed and size alone"   # --speed: no other test was run
         WHAT="$WHAT; ${km:-$KIND}"
     done
     git -C "$WT" "${PROJ[@]}" commit -q -m "libs/$LIB: records at ${P8} (${WHAT#; }; measuring commit ${MC:0:8})" || die "records commit"
@@ -845,9 +839,10 @@ if [ ! -f "$W/writers.done" ]; then
     TREE_ONLY=1 TIPS=1 TIPS_MAP="$BR:$UB" bash "$HERE/release.sh" "$REPO" "$WTREE" "$W/host/pushable.txt" refs/scratch/unused > "$W/wtree.log" 2>&1 \
         || die "the writers' tree ($W/wtree.log)"
     python3 -I "$WTREE/tree/lab/tools/model/write_configs.py" "$WTREE/tree" "$W/wout" "${CA[@]}" "${GA[@]}" > "$W/writers.log" 2>&1 || die "write_configs ($W/writers.log)"
-    # the kinds with a descriptor whose images differed (host/kinds-differ.txt): each one's writer too (--kind, the
-    # descriptor's writers field) into W/wout-<kind>; its results are taken as the ring buffers' (tools-v1.21.26: until
-    # then only the ring buffers' writer ran here)
+    # the library's kinds with a descriptor (host/kinds.txt), also one whose images all carried, since its notes may have
+    # changed (until tools-v1.21.46 only those whose images differed): each one's writer too (--kind, the descriptor's
+    # writers field) into W/wout-<kind>; its results are taken as the ring buffers' (tools-v1.21.26: until then only the
+    # ring buffers' writer ran here)
     WOUTS=("$W/wout")
     while read -r KIND KADS; do
         [ -n "$KIND" ] || continue
@@ -856,7 +851,7 @@ if [ ! -f "$W/writers.done" ]; then
         python3 -I "$WTREE/tree/lab/tools/model/write_configs.py" "$WTREE/tree" "$W/wout-$KIND" --kind "$wk" > "$W/writers-$KIND.log" 2>&1 \
             || die "write_configs --kind $wk ($W/writers-$KIND.log)"
         WOUTS+=("$W/wout-$KIND")
-    done < <(cat "$W/host/kinds-differ.txt" 2>/dev/null)
+    done < <(cat "$W/host/kinds.txt" 2>/dev/null)
     # a byte-identical image measured again must give the same shown numbers (the reviewer, 2026-12-15): each new speed
     # result against the same board's previous one, where every image its records name has the same sha256
     python3 -I - "$W/wout" "$WT" "$WTREE/tree" "$LIB" > "$W/same-image.txt" <<'PY'; src=$?
@@ -892,15 +887,8 @@ PY
     [ $src = 0 ] || { [ $src = 3 ] && stop c "the same images measured again give other numbers ($W/same-image.txt): nothing committed, not rolled"; die "the same-image compare failed"; }
     # only result files the branch does not have, and use.json where the writers changed it; an existing result file
     # is never rewritten (a record keeps its tools version: no restamping; the reviewer, 2026-12-15)
-    : > "$W/writers-taken.txt"
-    for WO in "${WOUTS[@]}"; do
-    (cd "$WO" && find "libs/$LIB" -type f 2>/dev/null) | while read -r f; do
-        case $f in
-            */results/*) [ -e "$WT/$f" ] || { mkdir -p "$(dirname "$WT/$f")"; cp "$WO/$f" "$WT/$f"; echo "new $f" >> "$W/writers-taken.txt"; } ;;
-            */use.json) cmp -s "$WO/$f" "$WT/$f" || { cp "$WO/$f" "$WT/$f"; echo "changed $f" >> "$W/writers-taken.txt"; } ;;
-        esac
-    done
-    done
+    # and a copy that fails stops here (take_written.py)
+    python3 -I "$HERE/take_written.py" "$WT" "$LIB" "$W/writers-taken.txt" "${WOUTS[@]}" || die "take_written.py"
     # the fixed-path kinds (timers, pools, CRC, protobuf): a result whose record was replaced at its path by a newer
     # one goes (drop_replaced.py: an older result of the same test, board, mode, cores and source paths; RUNBOOK 4.1)
     python3 -I "$HERE/drop_replaced.py" "$WT" "$LIB" > "$W/writers-dropped.txt" || die "drop_replaced.py"
@@ -932,7 +920,9 @@ if [ ! -f "$W/roll.done" ]; then
     git -C "$REPO" update-ref "refs/heads/$BR" "$(git -C "$WT" rev-parse HEAD)" "$(git -C "$REPO" rev-parse "refs/heads/$BR")" || die "$BR moved"
     git -C "$rw" checkout -q -f "$BR" 2>/dev/null; git -C "$rw" reset -q --hard "refs/heads/$BR"
     tag=$TOOLS_TAG; git -C "$rw" merge-base --is-ancestor "$tag" HEAD && tag=-
-    WORK=$W/roll bash "$HERE/roll.sh" "$REPO" "$rw" "$tag" > "$W/roll.log" 2>&1 || die "the roll ($W/roll.log)"
+    # the libraries from the mirror, as in the host stage, also where the roll is started by itself (--from roll, a stopped run going on)
+    ME=$(python3 -I "$T/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || die "lib-mirror env (the mirror lacks a pin: lib-mirror.py fill)"
+    ( eval "$ME"; WORK=$W/roll bash "$HERE/roll.sh" "$REPO" "$rw" "$tag" ) > "$W/roll.log" 2>&1 || die "the roll ($W/roll.log)"
     # the push without the host stage's library mirror environment (lib-mirror.py env: GIT_ALLOW_PROTOCOL=file, which
     # refused the remote's ssh in a run from host to roll in one go, 2026-12-20)
     env -u GIT_ALLOW_PROTOCOL git -C "$REPO" push -q private "refs/heads/$BR:refs/heads/$BR" "refs/measure/*:refs/measure/*" || die "push"

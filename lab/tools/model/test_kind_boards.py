@@ -4,10 +4,11 @@ tree of its own (kind-boards.sh and kinds.py beside a made-up kind "fake" whose 
 records scripts), a git repository with one commit (the measuring commit), and an update's work directory (vars.sh,
 host/kinds-differ.txt, kinds-plan.txt). The stand-in board script logs its start and end, waits a little, writes what
 its environment says and ends with the last line "fake-board <labboard>: done, N writes"; it stops (W/STOP, exit 2) on
-the board FAIL_BOARD names. Checks: (1) the nRF5340 runs alone and first, the other five after it and side by side;
+the board FAIL_BOARD names. Checks: (1) the nRF5340 runs alone and first, the other four after it and side by side, the
+Pico 2 last and alone;
 each board's records under W/boards/<labboard>/records-fake; every board done, exit 0; (2) a second start runs nothing
 (done markers); (3) a board that writes more than its plan stops every board (exit 3); (4) a board's fault stops the
-others (W/STOP, the kind's STOP), exit 3, no done marker on the failed board; (5) the nRF5340's fault: no other board
+others (W/STOP, the kind's STOP), exit 3, no done marker on the failed board, the Pico 2 never started; (5) the nRF5340's fault: no other board
 starts; (6) KB_BOARDS chooses boards; (7) two kinds of one library run in work directories of their own.
 Usage: python3 -I test_kind_boards.py   exit 0: as expected"""
 import os
@@ -112,10 +113,11 @@ with tempfile.TemporaryDirectory(dir=os.path.expanduser("~/vl-scratch") if os.pa
     check(r.returncode == 0, f"every board done: exit 0 ({r.stdout.strip().splitlines()[-1:] if r.stdout else r.stderr[-200:]})")
     starts = {e[1]: float(e[2]) for e in ev if e[0] == "start"}
     ends = {e[1]: float(e[2]) for e in ev if e[0] == "end"}
-    others = [lb for lb, _ in PAIRS[1:]]
+    others = [lb for lb, _ in PAIRS[1:] if lb != "pico2"]
     check(set(starts) == {lb for lb, _ in PAIRS}, "all six boards ran")
     check(all(starts[o] > ends["nrf5340dk"] for o in others), "the nRF5340 first, alone: every other board starts after it ended")
-    check(max(starts[o] for o in others) < min(ends[o] for o in others), "the other five side by side")
+    check(max(starts[o] for o in others) < min(ends[o] for o in others), "the other four side by side")
+    check(starts["pico2"] > max(ends[lb] for lb, _ in PAIRS if lb != "pico2"), "the Pico 2 last, alone: it starts after every other board ended")
     check(all(os.path.isfile(os.path.join(w, "boards", lb, "records-fake", "records", "fake", fb, "adapter_x.json")) for lb, fb in PAIRS),
           "each board's records in W/boards/<labboard>/records-fake")
     check(all(open(os.path.join(w, "boards", lb, "kinds.done")).read().strip() == mc for lb, _ in PAIRS), "each board's done marker names the measuring commit")
@@ -137,6 +139,7 @@ with tempfile.TemporaryDirectory(dir=os.path.expanduser("~/vl-scratch") if os.pa
     w = work(t, mc)
     r, ev = run(tools, repo, w, log, FAIL_BOARD="nucleo-g474re", SLEEP="1")
     check(r.returncode == 3, "a board's fault: exit 3")
+    check(not any(e[1] == "pico2" for e in ev if e[0] == "start"), "  the Pico 2 is not started after another board's fault")
     check(os.path.exists(os.path.join(w, "STOP")) and os.path.exists(os.path.join(w, "k-fake", "STOP")), "  W/STOP and the kind's STOP written")
     check(not os.path.exists(os.path.join(w, "boards", "nucleo-g474re", "kinds.done")), "  the failed board has no done marker")
     undone = {lb for lb, _ in PAIRS if not os.path.exists(os.path.join(w, "boards", lb, "kinds.done"))}

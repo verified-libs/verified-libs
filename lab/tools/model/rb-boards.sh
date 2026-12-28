@@ -3,12 +3,13 @@
 # tools-v1.21.25, moved verbatim from update.sh's boards stage, its variables now arguments): over W/boards.plan (the
 # planner's), the bench carry (an adapter whose images are byte-identical to its newest stored record's leaves the plan;
 # W/host/bench-carried.txt, W/host/bundles-run.txt; BENCHALL: measure them anyway), the write budget (W/writes.txt,
-# refused above MAXW), then every chosen board's update-board.sh side by side, 30 s between their starts (BOARDS: --boards;
+# refused above MAXW), then every chosen board's update-board.sh side by side, 30 s between their starts, and the Pico 2's
+# last and alone, when the others are through: a write to it can stop a short probe read on another board (BOARDS: --boards;
 # SKIPISR: --skip-isr). Exit 0 every board done; 4 boards left to run (said, update.sh exits 0); 3 a board stopped
 # (W/STOP; update.sh: stop c); 2 a failure of its own ("update: ..." as update.sh's die).
 set -u
 export LC_ALL=C
-[ $# = 10 ] || { sed -n '2,8p' "$0" >&2; exit 2; }
+[ $# = 10 ] || { sed -n '2,9p' "$0" >&2; exit 2; }
 W=$1 WT=$2 LIB=$3 T=$4 REPO=$5 MC=$6 MAXW=$7 BOARDS=$8 SKIPISR=$9 BENCHALL=${10}
 HERE=$(cd "$(dirname "$0")" && pwd)
 die() { echo "update: $*" >&2; exit 2; }
@@ -76,6 +77,7 @@ PY
     pids=()
     while IFS=$'\t' read -r LB FB BADS CFGS CODES MPCFGS MPCODES; do
         bsel "$LB" || continue; bdone "$LB" && continue
+        if [ "$FB" = rp2350 ]; then for p in "${pids[@]}"; do wait "$p"; done; [ -e "$W/STOP" ] && break; fi
         BW=$W/boards/$LB; mkdir -p "$BW"   # update-board.sh empties only the steps it reruns (its step markers)
         git -C "$REPO" worktree add -q --detach "$W/m-$LB" "$MC" 2>/dev/null || git -C "$W/m-$LB" checkout -q --detach "$MC" || die "worktree m-$LB"
         # only the library checkout and this board's bench bundles: no other board's build state (item 54)
@@ -85,11 +87,11 @@ PY
         [ -d "$T/firmware/nrf5340-rb-bench/build/v2/$FB" ] && cp -a "$T/firmware/nrf5340-rb-bench/build/v2/$FB" "$BB/v2/"
         # 30 s between the boards' starts: their probes do not all open in the same second (the G474's option read
         # timed out once with five starting together, 2026-12-16)
-        [ ${#pids[@]} -gt 0 ] && sleep 30
+        [ ${#pids[@]} -gt 0 ] && [ "$FB" != rp2350 ] && sleep 30
         # --skip-isr B:group,...: these boards' ISR groups stay at their stored dates (the reviewer, lwrb 2026-12-16)
         VL_SKIP_ISR="${SKIPISR//,/ }" setsid bash "$HERE/update-board.sh" "$W" "$LB" "$FB" "$BADS" "$CFGS" "$CODES" "$MPCFGS" "$MPCODES" > "$BW/run.out" 2>&1 &
         pids+=($!)
-    done < "$W/boards.plan"
+    done < <(awk -F'\t' '$2 != "rp2350"' "$W/boards.plan"; awk -F'\t' '$2 == "rp2350"' "$W/boards.plan")
     for p in "${pids[@]}"; do wait "$p"; done
     [ -e "$W/STOP" ] && exit 3
     left=$(while IFS=$'\t' read -r LB _; do bdone "$LB" || echo "$LB"; done < "$W/boards.plan" | paste -sd,)

@@ -3,7 +3,7 @@
 # host.json, crypto-host/1; the roll's check, update.tsv "verify crypto-host"): each record's configuration's host test
 # run again from this joined tree (make test and make large, bench/hostbuild.py, in the record's toolchain image), the
 # record made again from its output (bench/hostrecords.py), and its sets, builds and verdict compared with the
-# record's: the same sets with the same counts MATCH. No board is needed and none is touched.
+# record's: the same sets with the same counts MATCH (but for cases the test has had since, its LATER lines). No board is needed and none is touched.
 #
 # Usage: bash cryptohostverify.sh RECORD.json [RECORD.json ...]
 # Environment: VL_REPO (default: the tree this script is in), VL_LIBS_FROM (fetched libraries to copy instead of
@@ -42,6 +42,8 @@ KB_ADAPTERS=$(IFS=,; echo "${ads[*]}") python3 -I "$tree/kinds/crypto/bench/host
 python3 -I - "$tree" "$rc" "${abs[@]}" <<'EOF'
 import json, os, sys
 tree, rc, recs = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
+f = os.path.join(tree, "kinds/crypto/build/host/host-kat.json")
+kat = json.load(open(f)) if os.path.isfile(f) else {}
 worst = 0
 for p in recs:
     rec = json.load(open(p))
@@ -52,6 +54,12 @@ for p in recs:
         worst = max(worst, 2)
         continue
     new = json.load(open(r))
+    # cases a set got after this record was made have run and passed (else there is no record): the record counts without them
+    have, runs = {s["name"]: s["vectors"] for s in rec["sets"]}, [v for v in kat[rec["adapter"]].values() if isinstance(v, dict)]
+    for s in new["sets"]:
+        later = {v.get("later", {}).get(s["name"], 0) for v in runs if "sets" in v}
+        if len(later) == 1 and have.get(s["name"]) == s["vectors"] - min(later):
+            s["vectors"], s["passed"] = (s[k] - min(later) for k in ("vectors", "passed"))
     key = lambda x: (x["sets"], x["host_builds"], x["pass"], x.get("board_sets_on_host"), x.get("not_taken"), x.get("refused_output"), x.get("not_defined_by_c"))
     if key(new) == key(rec):
         n = sum(s["vectors"] for s in rec["sets"])

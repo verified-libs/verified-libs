@@ -21,7 +21,6 @@
 000220	INC += -I$(LIBS)/etl/include
 000230	INC += -I$(LIBS)/zlib
 000240	INC += -I$(LIBS)/libcrc/include
-000250	INC += -Ishims/zephyr -I$(LIBS)/zephyr/include
 000260	INC += -Ishims/acecrc -I$(LIBS)/acecrc/src
 000270	INC += -I$(LIBS)/crcpp/inc
 000280	INC += -Ibuild/gen/src
@@ -30,9 +29,6 @@
 000310	LIBSRC_zlib_crc32      := $(LIBS)/zlib/crc32.c
 000320	LIBSRC_libcrc_crc32    := $(LIBS)/libcrc/src/crc32.c
 000330	LIBSRC_libcrc_crcccitt := $(LIBS)/libcrc/src/crcccitt.c
-000340	LIBSRC_zephyr_crc32    := $(LIBS)/zephyr/subsys/crc/crc32_sw.c
-000350	LIBSRC_zephyr_crc16    := $(LIBS)/zephyr/subsys/crc/crc16_sw.c
-000360	LIBSRC_zephyr_crc8     := $(LIBS)/zephyr/subsys/crc/crc8_sw.c
 000370	LIBSRC_crcany_crc32    := build/gen/src/crc32iso_hdlc.c
 000380	LIBSRC_crcany_crc16    := build/gen/src/crc16ibm_3740.c
 000390	LIBSRC_crcany_crc8     := build/gen/src/crc8smbus.c
@@ -40,14 +36,12 @@
 000410	LIBOBJ :=
 000420	LIBOBJ += zlib_crc32
 000430	LIBOBJ += libcrc_crc32 libcrc_crcccitt
-000440	LIBOBJ += zephyr_crc32 zephyr_crc16 zephyr_crc8
 000450	LIBOBJ += crcany_crc32 crcany_crc16 crcany_crc8
 000460	LIBOBJ += acecrc_crc8
 000470	
 000480	OWN_C   := ref_crc.c adapters_broken.c
 000490	OWN_C   += adapter_zlib.c
 000500	OWN_C   += adapter_libcrc.c
-000510	OWN_C   += adapter_zephyr.c
 000520	OWN_C   += adapter_crcany.c
 000530	OWN_C   += adapter_rust.c
 000540	OWN_C   += test_crc.c

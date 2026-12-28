@@ -19,6 +19,7 @@
 #     pushable, its unit shown); then add again is refused (the library has stored records)
 #   3 update.sh update skel-lib PIN2 (update-pin.tsv; the runs dated 2000-01-02), every stage: the pin moved, carry
 #     DIFFERS against the stored records, the boards, the new dated records beside the first, the writers, the roll
+#   3b the same pin with a changed note alone, to the writers: no image differs, the note is in use.json, nothing else
 #   4 the pages' part on the results the writers just wrote: site-part/lay.sh on a tree joined after the update, then
 #     site/gate/release-gate.sh --only join-pages,contract,generators,page-build,mcp-tests,site-tests
 # The made-up URL of the stand-in is served by the library mirror (git's url.<mirror>.insteadOf, this run only). No
@@ -28,7 +29,7 @@
 # when a step could not run.
 set -u
 export LC_ALL=C
-[ $# = 1 ] || { sed -n '2,27p' "$0" >&2; exit 2; }
+[ $# = 1 ] || { sed -n '2,28p' "$0" >&2; exit 2; }
 SRC=$(cd "$1" && pwd)
 SK=refs/heads/kind-skeleton
 fails=0
@@ -139,6 +140,19 @@ grep -q "$PIN2" <(git -C "$R" show "refs/heads/lib/skel-lib:libs/skel-lib/skel/s
 grep -qE '^check lib/skel-lib: 6 of 12 MATCH, 6 stay at their earlier tag' "$U/roll/summary.txt" 2>/dev/null \
     && ok "update's roll: the check, the new 6 MATCH, the first 6 stay at their earlier tag (a record keeps its tools version)" \
     || bad "update's roll: $(tail -n 1 "$U/roll/summary.txt" 2>/dev/null | cut -c1-120)"
+
+# 3b a changed note alone, at the same pin: no image differs, no board, and the writers stage has it in use.json; the branch goes back after it
+"${UE[@]}" bash "$TL/update.sh" abandon skel-lib > "$W/abandon3.log" 2>&1 || die "abandon after update ($W/abandon3.log)"
+L0=$(git -C "$R" rev-parse refs/heads/lib/skel-lib)
+git -C "$W/tw" checkout -q --detach "$L0" && printf 'adapter_skel_sum\tnote\tA note of the test.\ttest_skeleton.sh\n' >> "$W/tw/libs/skel-lib/skel/skel-lib/use-read.tsv" \
+    && git -C "$W/tw" "${P[@]}" commit -q -am "skel-lib: a note" && git -C "$R" update-ref refs/heads/lib/skel-lib "$(git -C "$W/tw" rev-parse HEAD)" "$L0" || die "the note's commit"
+git -C "$W/tw" checkout -q --detach "$TC" || die "the tools worktree back"
+"${UE[@]}" bash "$TL/update.sh" update skel-lib "$PIN2" --to writers --max-writes 0 > "$W/note.log" 2>&1; rc=$?
+[ $rc = 0 ] && [ ! -s "$U/host/kinds-differ.txt" ] && git -C "$R" show refs/work/update/skel-lib:libs/skel-lib/skel/skel-lib/configs/skel-sum/use.json | grep -q 'A note of the test' \
+    && [ "$(cat "$U/writers-taken.txt")" = "changed libs/skel-lib/skel/skel-lib/configs/skel-sum/use.json" ] && ok "a changed note, no image: the writers stage has it in use.json, nothing else" \
+    || bad "a changed note, no image: exit $rc ($(tail -n 1 "$W/note.log" | cut -c1-160); $U/writers-taken.txt)"
+"${UE[@]}" bash "$TL/update.sh" abandon skel-lib > "$W/abandon4.log" 2>&1 || die "abandon after the note ($W/abandon4.log)"
+git -C "$R" update-ref refs/heads/lib/skel-lib "$L0" || die "the branch back"
 
 # 4 the pages, on the results the writers just wrote
 git -C "$R" show refs/heads/lab:lab/model/pushable.txt > "$W/pushable.txt"

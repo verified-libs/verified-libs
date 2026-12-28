@@ -10,5 +10,5 @@ IMG=$(sed -n 's/^IMG=//p' "$H/../../../kinds/crypto/bench/hostkat.sh"); [ -n "$I
 python3 -I "$H/join.py" "$T/tree" "$H/../../.." > "$T/join.log" 2>&1 || { tail -n 3 "$T/join.log"; exit 1; }
 bash "$T/tree/kinds/crypto/fetch.sh" --vectors all > "$T/vectors.log" 2>&1 || { tail -n 3 "$T/vectors.log"; exit 1; }
 timeout 1800 podman run --rm --network none -v "$T/tree":/work:Z -w /work/kinds/crypto "$IMG" \
-    bash -c 'python3 -I bench/gen-aead.py build/gen > /dev/null && python3 -I bench/gen-aead.py --nist build/gen > /dev/null && python3 -I bench/test_aead_control.py && python3 -I bench/test_main_aead.py'
+    bash -c 'python3 -I bench/gen-aead.py build/gen > /dev/null && python3 -I bench/gen-aead.py --nist aes-gcm build/gen > /dev/null && python3 -I bench/gen-aead.py --nist aes-ccm build/gen > /dev/null && python3 -I bench/test_aead_control.py && python3 -I bench/test_main_aead.py'
 rc=$?; echo "test_aead: exit $rc"; exit $rc

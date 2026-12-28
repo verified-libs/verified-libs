@@ -126,8 +126,8 @@ with the result it got and the results that were allowed.
 Full run with two interrupts per call and the zero-copy calls (2026-11-16,
 about 8.0 million trials, `build/full-double.txt`): every verdict as
 expected (exit 0). All 37 configurations that document interrupt safety
-pass, the four Rust
-ones included (heapless spsc and mpmc, bbqueue, embassy-sync Pipe), and pxq
+pass, the Rust
+ones included (among them heapless spsc and mpmc, and bbqueue), and pxq
 in SPSC, MPSC, SPMC, MPMC and MPSC with reserve/commit (508 309 trials); the
 control, the four mutants and the three configurations that are not
 interrupt-safe by their own documentation fail.
