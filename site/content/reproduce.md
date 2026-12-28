@@ -322,30 +322,32 @@ The note under the record says what to do:
 | tools-v1.2 | `56303ef785ba` | bbqueue, rtic-time, atomic-pool |
 | tools-v1.18.1 | `7ae97bab1d30` | bbqueue, rtic-time, atomic-pool, heapless, embassy |
 | tools-v1.19.0 | `c0ab5766c421` | ThreadX, CRC++ |
-| tools-v1.20.0 | `11cdbf8c6d8b` | micoring, QuantumLeaps LFRB, RIOT |
+| tools-v1.20.0 | `11cdbf8c6d8b` | micoring, QuantumLeaps LFRB, RIOT, pxq, RT-Thread |
+| tools-v1.21.2 | `9e3f94880919` | lwrb |
+| tools-v1.21.7 | `7efdc3c1d5eb` | ThreadX |
 | tools-v1.21.34 | `2b15ffd4e93e` | amosnier's sha-2, WjCryptLib |
 | tools-v1.21.36 | `6e1a23e849f6` | micoring |
 | tools-v1.21.37 | `762a6cfa02c4` | chachapoly, Monocypher |
 | tools-v1.21.38 | `cb29c2f749b2` | ChaChaSlide |
 | tools-v1.21.40 | `569541fe9361` | tiny-crypto-c, BearSSL, microcrypt, wolfCrypt, Cifra, Mbed TLS, aes_dust |
 
-In a clone of the public repository, for bbqueue's record of 2026-12-13 on the NUCLEO-G474RE:
+In a clone of the public repository, for micoring's record of 2026-12-22 on the NUCLEO-G474RE:
 
 ```sh
-tools=7ae97bab1d30 lib=bbqueue commit=82e30dc3b57e
+tools=6e1a23e849f6 lib=micoring commit=810e3d384520
 mkdir -p ../old/tools ../old/lib
 git archive $tools | tar -x -C ../old/tools
 git archive $commit libs/$lib | tar -x -C ../old/lib
 python3 -I ../old/tools/lab/tools/model/join.py ../old/tree ../old/tools ../old/lib
 cd ../old/tree
 VL_TREE=1 bash firmware/nrf5340-rb-bench/oneverify.sh \
-    "$PWD"/../lib/libs/bbqueue/rb/bbqueue/configs/bbqueue/records/bench-v2-2026-12-13/stm32g474.json
+    "$PWD"/../lib/libs/micoring/rb/micoring/configs/micoring-default-single-context/records/bench-v2-2026-12-22/stm32g474.json
 ```
 
 It prints, all on one line as the scripts of that version did:
 
 ```
-bench-v2-2026-12-13/stm32g474: MATCH  8 images  (this tree, records made at fbe87f85304d, verified-libs/toolchain:2026-11-13); ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28] (flash bytes the same)
+bench-v2-2026-12-22/stm32g474: MATCH  8 images  (this tree, records made at 37da5e081418, verified-libs/toolchain:2026-11-13); ELF file differs at placements [0, 4, 8, 12, 16, 20, 24, 28] (flash bytes the same)
 ```
 
 For the other kinds the script is the one its section names. A record whose ledger path begins with `records/` lies in the
@@ -370,8 +372,8 @@ Where the last `MATCH` line of a stress test's record names an older version of 
 and put it into the first line, and the record's path into the second. `../older` must not be there from another row:
 
 ```sh
-lib=heapless tools=7ae97bab1d30 commit=fd834ddbfaad
-record=libs/heapless/rb/heapless/configs/heapless-spsc-queue/records/overnight-20261213T083829Z/stm32g474-rb-stress-block-20261213T084240Z.json
+lib=lwrb tools=9564d15baa17 commit=c35e8c83370a
+record=libs/lwrb/rb/lwrb/configs/lwrb-primask-lock/records/mp-campaign-20261211T163223Z/samd20-rb-mp-stress-mpmc-perlib-cov-aim0w160-norec-20261211T164751Z.json
 mkdir -p ../older/tools ../older/lib
 git archive $tools | tar -x -C ../older/tools
 git archive $commit libs/$lib | tar -x -C ../older/lib
