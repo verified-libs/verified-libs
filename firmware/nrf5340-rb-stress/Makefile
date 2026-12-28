@@ -11,11 +11,6 @@ CODE   ?= flash
 COMMON  = ../common/$(BOARD)
 BENCH   = ../nrf5340-rb-bench
 LIBS    = $(BENCH)/build/libs
-PXQ     = $(LIBS)/pxq-ringbuffer-cortex/RingBuffer_PackedState
-LWRB    = $(LIBS)/lwrb/lwrb/src
-ANDERS  = $(LIBS)/anders-ringbuffer
-JNK0LE  = $(LIBS)/jnk0le-ringbuffer
-ETL     = $(LIBS)/etl/include
 
 include $(COMMON)/board.mk
 # Optimisation: OPT (default -O2), LTO=1 for link-time optimisation; the
@@ -28,8 +23,8 @@ endif
 # -DNDEBUG: release build; assert() would pull in fprintf and the heap.
 COMMONF  = $(ARCH) $(OPT) $(LTOF) -g -Wall -Wextra -Wno-missing-field-initializers -DNDEBUG -ffreestanding -ffunction-sections -fdata-sections \
            -I. -I$(BENCH) -I$(COMMON) $(EXTRA)
-CFLAGS   = $(COMMONF) -std=c11 -I$(LWRB)/include
-CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics -I$(PXQ)
+CFLAGS   = $(COMMONF) -std=c11
+CXXFLAGS = $(COMMONF) -std=c++20 -fno-exceptions -fno-rtti -fno-threadsafe-statics
 LD_flash = $(LD_FLASH)
 LD_sram  = $(LD_SRAM)
 ifneq ($(VAR3),)
@@ -48,6 +43,8 @@ OBJS = build/main.o build/startup.o build/broken.o build/mutants.o build/adapter
 .DEFAULT_GOAL := build/fw.elf
 include $(COMMON)/../compiler.mk
 include $(BENCH)/libs.mk
+include ../common/libobjs.mk
+include ../common/stress-libs.mk
 # NORDIC=1 (BOARD=nrf5340 only, Nordic's licence): Nordic's nrf_ringbuf as
 # library 40 (main.c WITH_NORDIC; run.sh NORDIC=1). Without it the firmware
 # is the one every board runs, unchanged.
@@ -66,14 +63,8 @@ endif
 ifeq ($(OWN),1)
 COMMONF += -DWITH_OWN
 LIB_42 = build/own_lwrb_lock.o build/lwrb.o
-LIB_43 = build/own_freertos_sb_crit.o build/freertos_stream_buffer.o build/freertos_shim.o
+LIB_43 = build/own_freertos_sb_crit.o $(filter-out build/w2_%,$(LIB_24))
 LIB_44 = build/own_etl_mp.o
-build/own_lwrb_lock.o: $(BENCH)/adapters_own/adapter_lwrb_lock.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/own_freertos_sb_crit.o: $(BENCH)/adapters_own/adapter_freertos_sb_crit.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) $(FRS_I) -c $< -o $@
-build/own_etl_mp.o: $(BENCH)/adapters_own/adapter_etl_mp.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 endif
 # BIP=1 (main.c WITH_BIP; derived by ../common/use_modes.py from the configurations' slots, never typed; tools-v1.9):
 # the bipartite buffers as libraries 45-46, with the bench's adapters (adapters_own, compiled as the bench compiles
@@ -82,10 +73,6 @@ ifeq ($(BIP),1)
 COMMONF += -DWITH_BIP
 LIB_45 = build/own_lockfree_bip.o
 LIB_46 = build/own_etl_bip.o
-build/own_lockfree_bip.o: $(BENCH)/adapters_own/adapter_lockfree_bip.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXW2) $(LF_D) -I$(L)/lockfree-dnedic -c $< -o $@
-build/own_etl_bip.o: $(BENCH)/adapters_own/adapter_etl_bip.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXW2) -I$(L)/etl/include -c $< -o $@
 endif
 # DQ=1 (main.c WITH_DQ; derived by ../common/use_modes.py from the configuration's slot, never typed): deaod
 # spsc_queue as library 47, with the bench's adapter (adapters_own, compiled as the bench compiles it). Per-library
@@ -93,8 +80,15 @@ endif
 ifeq ($(DQ),1)
 COMMONF += -DWITH_DQ
 LIB_47 = build/own_deaod.o
-build/own_deaod.o: $(BENCH)/adapters_own/adapter_deaod.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXW2) -I$(L)/deaod-spsc-queue/include -c $< -o $@
+endif
+# MI=1 (main.c WITH_MI; derived by ../common/use_modes.py from the configurations' slots, never typed): micoring's three
+# further SPSC modes as libraries 48-50, with the bench's adapters and objects (their rules are the library's own lines
+# of ../nrf5340-rb-bench/libs.mk). Per-library images only (ONLY=n). Without it the firmware of every board is unchanged.
+ifeq ($(MI),1)
+COMMONF += -DWITH_MI
+LIB_48 = build/own_micoring_padded.o build/micoring_padded_mring.o build/micoring_padded_zc.o
+LIB_49 = build/own_micoring_shadow.o build/micoring_shadow_mring.o build/micoring_shadow_zc.o
+LIB_50 = build/own_micoring_both.o build/micoring_both_mring.o build/micoring_both_zc.o
 endif
 # Rust ring buffers (../rust-adapters): toolchain image 2026-11-13 or later
 # one Rust crate per library (../rust-adapters/<crate>, the reviewer's ruling of 2026-12-14): an image's crate by its index
@@ -114,32 +108,32 @@ LIB_2  = build/adapter_anders.o build/anders_ringbuffer.o
 LIB_3  = build/adapter_jnk0le.o
 LIB_4  = build/adapter_etl.o
 LIB_5  = build/adapter_etl.o
-LIB_6  = build/w2_qp_lfrb.o build/qp_ring_buf.o
-LIB_7  = build/w2_ea_cbuf.o build/ea_circular_buffer.o
-LIB_8  = build/w2_ece.o build/ece_ring_buffer.o
-LIB_9  = build/w2_micoring.o build/micoring_mring.o
-LIB_10 = build/w2_kostyk.o
-LIB_11 = build/w2_diffstorm.o build/diffstorm_cb.o
-LIB_12 = build/w2_riot_tsrb.o build/riot_tsrb.o
-LIB_13 = build/w2_contiki.o build/contiki_ringbuf.o
-LIB_14 = build/w2_rigtorp.o
-LIB_15 = build/w2_wizard97_plain.o
-LIB_16 = build/w2_wizard97_primask.o
-LIB_17 = build/w2_polycratia.o
-LIB_18 = build/w2_rtspsc.o
-LIB_19 = build/w2_tinyusb.o build/tinyusb_fifo.o
-LIB_20 = build/w2_zephyr.o
-LIB_21 = build/w2_zephyr_smp.o
-LIB_22 = build/w2_lockfree.o
-LIB_23 = build/w2_etl_locked.o
-LIB_24 = build/w2_freertos_sb.o build/freertos_stream_buffer.o build/freertos_shim.o
-LIB_25 = build/w2_nuttx_circbuf.o build/nuttx_circbuf.o
-LIB_26 = build/w2_arduino_plain.o
-LIB_27 = build/w2_arduino_safe.o
-LIB_28 = build/w2_rtthread_plain.o build/rtthread_ringbuffer.o
-LIB_29 = build/w2_rtthread_locked.o build/rtthread_ringbuffer.o
-LIB_30 = build/w2_mbed_cb.o
-LIB_31 = build/w2_moodycamel.o
+LIB_6  = $(call lib_objs,w2_qp_lfrb)
+LIB_7  = $(call lib_objs,w2_ea_cbuf)
+LIB_8  = $(call lib_objs,w2_ece)
+LIB_9  = $(call lib_objs,w2_micoring)
+LIB_10 = $(call lib_objs,w2_kostyk)
+LIB_11 = $(call lib_objs,w2_diffstorm)
+LIB_12 = $(call lib_objs,w2_riot_tsrb)
+LIB_13 = $(call lib_objs,w2_contiki)
+LIB_14 = $(call lib_objs,w2_rigtorp)
+LIB_15 = $(call lib_objs,w2_wizard97_plain)
+LIB_16 = $(call lib_objs,w2_wizard97_primask)
+LIB_17 = $(call lib_objs,w2_polycratia)
+LIB_18 = $(call lib_objs,w2_rtspsc)
+LIB_19 = $(call lib_objs,w2_tinyusb)
+LIB_20 = $(call lib_objs,w2_zephyr)
+LIB_21 = $(call lib_objs,w2_zephyr_smp)
+LIB_22 = $(call lib_objs,w2_lockfree)
+LIB_23 = $(call lib_objs,w2_etl_locked)
+LIB_24 = $(call lib_objs,w2_freertos_sb)
+LIB_25 = $(call lib_objs,w2_nuttx_circbuf)
+LIB_26 = $(call lib_objs,w2_arduino_plain)
+LIB_27 = $(call lib_objs,w2_arduino_safe)
+LIB_28 = $(call lib_objs,w2_rtthread_plain)
+LIB_29 = $(call lib_objs,w2_rtthread_locked)
+LIB_30 = $(call lib_objs,w2_mbed_cb)
+LIB_31 = $(call lib_objs,w2_moodycamel)
 LIB_32 = build/rust_heapless.o
 LIB_33 = build/rust_bbqueue.o
 LIB_34 = build/rust_embassy.o
@@ -154,7 +148,7 @@ LINK_RUST = $(RUST_LINK)
 ELF = build/fw.elf
 else
 ifeq ($(LIB_$(ONLY)),)
-$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1; 47 with DQ=1))
+$(error ONLY=$(ONLY) is not a library index (0..39; 40 with NORDIC=1; 42-44 with OWN=1; 45-46 with BIP=1; 47 with DQ=1; 48-50 with MI=1))
 endif
 # Output per library: build/lib<n>/ (fw.elf, fw.map, fw.lst). SLOT_BASE and
 # SLOT_LEN: the flash region the image is linked for (bundle.sh: several
@@ -194,21 +188,6 @@ build/mutants.o: mutants.c $(BENCH)/bench.h | build
 	arm-none-eabi-gcc $(CFLAGS) -c $< -o $@
 build/startup.o: $(COMMON)/startup.c | build
 	arm-none-eabi-gcc $(CFLAGS) -fno-lto -fno-tree-loop-distribute-patterns -c $< -o $@
-build/adapter_pxq.o: $(BENCH)/adapter_pxq.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -c $< -o $@
-build/adapter_lwrb.o: $(BENCH)/adapter_lwrb.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/lwrb.o: $(LWRB)/lwrb/lwrb.c | build
-	$(CC_LIB) $(CFLAGS) -c $< -o $@
-build/adapter_anders.o: $(BENCH)/adapter_anders.c $(BENCH)/bench.h | build
-	$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
-build/anders_ringbuffer.o: $(ANDERS)/ringbuffer.c | build
-	$(CC_LIB) $(CFLAGS) -I$(ANDERS) -c $< -o $@
-build/adapter_jnk0le.o: $(BENCH)/adapter_jnk0le.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(CXXFLAGS) -I$(JNK0LE) -c $< -o $@
-# ETL pulls in hosted STL headers (<cmath> etc.), so no -ffreestanding here.
-build/adapter_etl.o: $(BENCH)/adapter_etl.cpp $(BENCH)/bench.h | build
-	$(CXX_LIB) $(filter-out -ffreestanding,$(CXXFLAGS)) -I$(ETL) -c $< -o $@
 
 build:
 	mkdir -p build

@@ -46,6 +46,16 @@ import serial
 
 STATE_DIR = os.path.expanduser("~/.cache/verified-libs/flash")
 
+# the flash wear store (flashlog.py beside this file): each write's erase units; a failure never stops a campaign
+try:
+    import importlib.util
+    _fl = importlib.util.spec_from_file_location("flashlog", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flashlog.py"))
+    flashlog = importlib.util.module_from_spec(_fl)
+    _fl.loader.exec_module(flashlog)
+except Exception as _e:  # noqa: BLE001
+    flashlog = None
+    print(f"flashlog: not loaded ({_e!r}); flash writes are not in the wear store", file=sys.stderr)
+
 
 def fail(msg):
     print(f"probe failure: {msg}", file=sys.stderr)
@@ -94,15 +104,38 @@ def main():
         return subprocess.run(["probe-rs", cmd, *pr, *args], capture_output=True, text=True, timeout=timeout)
 
     def download(elf, *extra):
+        """True when it wrote: --preverify writes nothing if the board holds the file. Every download is said in one
+        line (stderr, the campaign's log): a write as "FLASH WRITE <file>: <how much>", as run-one.py does (probe-rs's
+        flashing log names each erase, "Erase sector addr" or "Doing chip erase"; the SAM D20's OpenOCD stand-in says
+        "Programming Started", the whole image), one that wrote nothing as "FLASH CHECKED <file>: on the board, nothing
+        written" (the reviewer, 2026-12-15: a campaign's writes are counted from its log)."""
         dbg(f"download {elf} {' '.join(extra)}")
+        fwl = flashlog.Write(flashlog.board_of_chip(pr), pr, elf, os.path.basename(elf), compare=False) if flashlog else None
         try:
             # the firmware file last: the SAM D20's OpenOCD stand-in takes the last argument
-            r = subprocess.run(["probe-rs", "download", *pr, "--allow-erase-all", "--preverify", *extra, elf],
-                               capture_output=True, text=True, timeout=180)
+            r = subprocess.run(["probe-rs", "download", *pr, "--allow-erase-all", "--preverify", *extra,
+                                *(fwl.args() if fwl else []), elf],
+                               capture_output=True, text=True, timeout=180,
+                               env=dict(os.environ, RUST_LOG="probe_rs::flashing=debug"))
         except subprocess.TimeoutExpired:
             fail(f"flashing {elf} failed (time limit)")
         if r.returncode != 0:
             fail(f"flashing {elf} failed")
+        out = r.stdout + r.stderr
+        # probe-rs's own erase line is "Erasing sector at address" (a flash algorithm's "Erase sector addr" only
+        # where the algorithm says it); its log file (flashlog) decides as well
+        wrote = any(w in out for w in ("Erase sector addr", "Erasing sector at address", "Doing chip erase",
+                                       "Erasing entire chip", "Programming Started"))
+        if fwl:
+            wrote = bool(fwl.done(wrote_by_caller=wrote)) or wrote
+        if wrote:
+            n = max(out.count("Erase sector addr"), out.count("Erasing sector at address"), len(fwl.hits) if fwl else 0)
+            how = ("chip erase" if "Doing chip erase" in out or "Erasing entire chip" in out else f"{n} sector(s) erased" if n
+                   else "the whole image (OpenOCD)")
+            print(f"FLASH WRITE {os.path.basename(elf)}: {how}", file=sys.stderr)
+        else:
+            print(f"FLASH CHECKED {os.path.basename(elf)}: on the board, nothing written", file=sys.stderr)
+        return wrote
 
     bundle = json.load(open(fw)) if fw.endswith(".json") else None
     # paths in bundle.json are relative to the firmware directory it was
@@ -142,17 +175,20 @@ def main():
                 os.remove(state)   # unknown until the bundle is confirmed
             except OSError:
                 pass
+        wrote = False
+        if st.get("sha256") != b["sha256"]:
             if old and len(changed) * 2 <= len(b["libs"]):
                 if st.get("boot_sha256") != b["boot_sha256"]:
-                    download(bpath(b["boot_elf"]), "--restore-unwritten")
+                    wrote |= download(bpath(b["boot_elf"]), "--restore-unwritten")
                 for l in changed:
-                    download(bpath(bundle["libs"][str(l)]["elf"]), "--restore-unwritten")
+                    wrote |= download(bpath(bundle["libs"][str(l)]["elf"]), "--restore-unwritten")
                 print(f"bundle {k}: {len(changed)} of {len(b['libs'])} images written", file=sys.stderr)
-        download(bpath(b["elf"]))
+        wrote |= download(bpath(b["elf"]))
         os.makedirs(STATE_DIR, exist_ok=True)
+        # the time of the last write: a call that wrote nothing keeps the earlier one
         with open(state, "w") as fh:
             json.dump({"sha256": b["sha256"], "boot_sha256": b["boot_sha256"], "slots": slots,
-                       "elf": bpath(b["elf"]), "time": time.time()}, fh)
+                       "elf": bpath(b["elf"]), "time": time.time() if wrote or "time" not in st else st["time"]}, fh)
         cur["k"] = k
 
     def flash():
