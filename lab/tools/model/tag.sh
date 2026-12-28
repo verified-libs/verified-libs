@@ -62,6 +62,7 @@ here=$PWD
 [ "$(git -C "$here" rev-parse HEAD)" = "$(git -C "$repo" rev-parse "$ref")" ] || { echo "tag: the current directory is not a checkout of $ref" >&2; exit 2; }
 git -C "$repo" rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "tag: $tag exists" >&2; exit 2; }
 W=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/tag.XXXXXX")} || exit 2
+own_w=; [ -n "${WORK:-}" ] || own_w=1   # a work directory of its own goes when the tag is made (its results are in the log)
 mkdir -p "$W/parts/tools"; t0=$SECONDS; worst=0; res=()
 pushable=$W/pushable.txt
 git -C "$repo" show refs/heads/lab:lab/model/pushable.txt > "$pushable" || { echo "tag: no lab/model/pushable.txt on the lab branch" >&2; exit 2; }
@@ -114,7 +115,8 @@ if [ $short = 1 ]; then
     echo "${res[-1]}"
 else
     grep -q '^test_ground\.sh' "$M/tag-tests.tsv" || { echo "tag: tag-tests.tsv has no test_ground.sh (the gate's repeat step reads its line from the tag)" >&2; exit 2; }
-    eval "$(python3 -I "$W/tree/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}")" || { echo "tag: lib-mirror env failed"; exit 2; }
+    me=$(python3 -I "$W/tree/lab/tools/lib-mirror.py" env "${VL_LIB_MIRROR:-$HOME/vl-scratch/lib-mirror}") || { echo "tag: lib-mirror env failed"; exit 2; }
+    eval "$me"   # an eval of a failed $(...) would pass
     mk() {   # NAME: one of the test trees, made once
         case $1 in
             RELEASE) [ -d "$W/t/RELEASE/tree" ] || { rt=$(git -C "$repo" tag -l 'release-*' --sort=-v:refname | head -n 1); mkdir -p "$W/t/RELEASE/tree"
@@ -154,4 +156,5 @@ elif [ $worst = 0 ]; then
     [ "$(git -C "$repo" cat-file tag "refs/tags/$tag" | sed -n 's/^tagger \(.*>\) .*/\1/p')" = "$PROJ_NAME <$PROJ_EMAIL>" ] \
         || { git -C "$repo" tag -d "$tag" >/dev/null; echo "tag: $tag's tagger is not the project; tag removed" >&2; exit 2; }
 fi
+[ $worst = 0 ] && [ -n "$own_w" ] && [ -z "${TAG_DRY:-}" ] && rm -rf "${W:?}"
 exit $worst

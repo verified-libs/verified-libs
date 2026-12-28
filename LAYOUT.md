@@ -29,9 +29,10 @@
 - An archive's paths taken over by the tools (an owner move; the owner's yes of 2026-12-09): the tools list the path
   prefixes in lab/tools/model/from-archive.txt, and join.py takes those paths from the tools, never from the archive,
   whose branch keeps its own copy, frozen. tools-v1.4: the stress tests (firmware/nrf5340-rb-stress, rb-mp-stress,
-  rb-xcore-stress), whole files as archive/v1 had them, not split into library lines (a later step; their lines name
-  libraries, so a shown library put on hold takes its stress lines out of the tools in the same step). The stored
-  stress records stay archive/v1's; each tools version's proof rebuilds them from the tools (the flash bytes and
+  rb-xcore-stress), whole files as archive/v1 had them. From tools-v1.21.48 the rules that build one library's objects
+  are that library's own lines of firmware/common/stress-libs.mk, and firmware/rb-xcore-stress (the nRF5340's two cores,
+  one image of every library of November 2026) is in archive/v1 alone; its prefix stays in from-archive.txt, so that no
+  joined tree takes it. The stored stress records stay archive/v1's; each tools version's proof rebuilds them from the tools (the flash bytes and
   addresses decide, the ELF files' sameness is stated) and is their ledger.
 - `archive/size`: the six rb-size records of 2026-11-30 (088f825), today only in ~/lab-runs, come in as a
   size series of their own (records/size/), frozen like archive/v1, the same condition as above.
@@ -124,9 +125,10 @@ tools tag  flash bytes MATCH  ELF same|differs  wall s  date`. A DIFFERS check i
 - No existing record file changes a byte (libs_pinned stays). Commit messages on pushable branches carry no held or
   embargoed words; a hold is one commit "unit leaves this branch", nothing more.
 - Cross-library host checks (the kinds' host tests, contract.c, cross.sh, verify/wrap, verify/contract, verify/genmc)
-  stay tools files in tools-v1.0, as the public export shows them; they come apart per library in a later tools
-  version. Until then contract and wrap run on a joined tree, not from one library's branch alone; their stored
-  results per unit are fragments. Gate 4: on the release tree they give what they give on today's public export.
+  stay tools files in tools-v1.0, as the public export shows them. Since tools-v1.21.47 a library's own lines
+  in them belong to its own part (frag/), as in every shared file; the Rust crate kinds/protobuf/rust is still a whole
+  file of the tools. Contract and wrap run on a joined tree, not from one library's branch alone; their stored results
+  per unit are fragments. Gate 4: on the release tree they give what they give on today's public export.
 - Known exception to "tools names no held library": prose that is public today stays byte for byte in tools-v1.0
   (firmware/nrf5340-rb-bench/README.md, verify/genmc/README.md, firmware/rp2350-excl-check/README.md); the output
   lock's allow rows cover it as today; cleaned in a later tools version the owner sees. tools-v1.4 adds the stress
