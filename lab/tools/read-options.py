@@ -107,6 +107,8 @@ def main():
     doc = {"schema": "board-options/1", "board": board, "chip": CHIP[board],
            "time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "probe_rs": version, "regions": res}
+    # under its final name only when every region was read: the board scripts take a file that is there as read
+    out += "" if ok else ".failed"
     with open(out, "w") as fh:
         json.dump(doc, fh, indent=1)
         fh.write("\n")
