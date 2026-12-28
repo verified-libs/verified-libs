@@ -137,8 +137,7 @@ headers, no kernel, `-D__PROGRAM_START=_start`; bundle 301). That build is not t
 - on the Pico 2 with the cache off, the later part of a call longer than about 2,900 cycles: the sweep reaches
   4,096 cycles, about 1,200 of them before the call. It leaves
   out the end of at least 177 of the 244 cases of pool-allocator with interrupts off (the build that passed
-  there), of at least 174 of the build without a lock (its calls take a mean of up to 11,902 cycles),
-  and of at least 60 of Contiki-NG's (up to 7,436). With the cache on, and on the other boards, every sweep
+  there), and of at least 174 of the build without a lock (its calls take a mean of up to 11,902 cycles). With the cache on, and on the other boards, every sweep
   went on past the end of the call.
 
 Each record lists the instructions that no interrupt landed on (`unreached`).
@@ -178,6 +177,7 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-PUBDAY-long-calls"></span>**PUBDAY**: the limit of the interrupt sweep on the Pico 2 with the cache off names pool-allocator, whose
   calls it does not cover to the end in most of its cases ([above](#use-from-interrupts)). No number changed.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
@@ -192,7 +192,7 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.
 - <span id="log-2026-12-14-heapless-094"></span>**2026-12-14**: heapless pool 0.9.1 to 0.9.4. Our adapter needs no table any more: alloc and free 13 to 41 %
   faster, init from 8 % faster to 68 % slower, flash 404 → 262 bytes (H723 412 → 262), RAM 136 → 132. The
   pool's own code costs the same.
-- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: the interrupt results of RIOT memarray, Contiki-NG memb, C_Allocator without its lock and
+- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: the interrupt results of RIOT memarray, C_Allocator without its lock and
   MemoryPool, which document no use from interrupts, are no longer shown. No number changes.
 - <span id="log-2026-11-28-cal-lock"></span>**2026-11-28**: C_Allocator with its interrupt-masking lock in the interrupt series
   ([above](#use-from-interrupts)).

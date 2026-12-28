@@ -77,7 +77,7 @@ measured again. We built every configuration both ways:
 
 - Most images are the same byte for byte. In the others the code is from 24 bytes
   smaller to 12 bytes larger without the flag. What differs is the set-up, which
-  is not timed, or a read: the FreeRTOS stream buffer's, pxq's block read and, on
+  is not timed, or a read: pxq's block read and, on
   the Cortex-M0+ only, the block read of RT-Thread and micoring.
 - For these reads we estimate at most about 2 %, from an emulator, for one
   Cortex-M4 and one Cortex-M0+ build. We have no estimate for the Cortex-M7 and
@@ -127,13 +127,11 @@ that configuration alone and with no library, and the difference is taken.
 
 - It is for our use of the library: the benchmark's calls, our small adapter, a
   buffer of 127 or 128 bytes, and what the library pulls in (division or atomic
-  helpers, a critical section, for the FreeRTOS stream buffer our minimal kernel
-  stand-in). Another use, element type or size will differ.
+  helpers, a critical section). Another use, element type or size will differ.
 - `memcpy`, `memmove` and `memset` are not counted: every firmware has them.
 - The flags are the speeds', without the 32-byte alignment of the timed functions.
 - Zero-copy calls are included where a row has zero-copy numbers, except for
   micoring, whose zero-copy interface is a ring type of its own.
-- bbqueue brings Rust's panic and formatting code, several kilobytes.
 
 ## The comparison page's score
 
@@ -313,10 +311,10 @@ The last three; all are in the [change log](changes.md).
 
 - <span id="log-PUBDAY-ranges"></span>**PUBDAY, Ranges in the notes of the results page counted again.** They had not followed the
   tables. No measurement changed.
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28, Fewer rows in the tables, the comparison and the counts.** No other number changes.
-- <span id="log-2026-12-27-shorter-texts"></span>**2026-12-27, Shorter texts on the site**, and the change log on a
-  [page of its own](changes.md). No result changed.
 
+<span id="log-2026-12-27-shorter-texts"></span>
 <span id="log-2026-12-27-records-that-do-not-rebuild"></span>
 <span id="log-2026-12-27-not-shown"></span>
 <span id="log-2026-12-26-lfrb-4-1-0"></span>

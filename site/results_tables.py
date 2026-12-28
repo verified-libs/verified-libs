@@ -45,7 +45,7 @@ SKIP = re.compile(r"^(baseline|mutant|control|broken)|\(broken\)|negative contro
 MODES = re.compile(r"_(mpsc|spmc|mpmc)$|^adapter_nrf_ringbuf$")
 # nor a configuration that is a producer/consumer mode of a row (libs-meta "mp" speed_from, or a row's "two_cores_form"),
 # as on the comparison page (gen_libdata.py): its speeds are that row's mode, by its name rather than its adapter's
-# (lwrb + PRIMASK lock, the FreeRTOS stream buffer in critical sections; the reviewer, 2026-12-09)
+# (lwrb + PRIMASK lock; the reviewer, 2026-12-09)
 MODE_NAMES = {v for m in META.values() if isinstance(m, dict) for v in
               list((m.get("mp") or {}).get("speed_from", {}).values()) + [(m.get("two_cores_form") or {}).get("speed_from")]
               if v}

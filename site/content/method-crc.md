@@ -68,13 +68,12 @@ does](method.md#toolchain)). On 2026-12-24 we compiled every C file both ways, a
 |---|---|---|
 | the reference (`kinds/crc/ref_crc.c`) | itself against the catalogue's check value and residue, and Python's `zlib.crc32` and `binascii.crc_hqx` (CRC-32, CRC-16) | four builds with one parameter wrong |
 | every configuration on the host, plain and with address and undefined-behaviour sanitizers; the Rust adapter also under Miri | the check value; lengths 0 to 300 at start alignments 0 to 7, in one call and cut in two at every point; one step for every input (CRC-32: every last byte after 65536 random states) | five broken adapters |
-| CRC-32, one configuration per class, by CBMC | every previous CRC value and every message of the length given | one wrong value per proof |
+| CRC-32 of crcany (its three forms) and of zlib, by CBMC, parts of it computed for all 2<sup>32</sup> values | every previous CRC value and every message of the length given | one wrong value per proof |
 | every configuration on the boards | every timed call | |
 
 A pass says that all of these agreed, in every call of every run. It says nothing about what is not in the
-table. The proofs do not cover other lengths of zlib's braided loop than 24, 40 and 60 bytes, the C++ and
-Rust configurations, or libcrc's table, built at run time. For 40 and 60 bytes one part is argued, not
-machine-checked ([step 3b](../../kinds/crc/README.md)).
+table. The proofs do not cover any other library, nor other lengths of zlib's braided loop than 24, 40 and
+60 bytes. For 40 and 60 bytes one part is argued, not machine-checked ([step 3b](../../kinds/crc/README.md)).
 
 ## What differs per board
 
@@ -170,6 +169,7 @@ configuration you chose, are judged on the numbers as shown.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the CRC kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-not-shown"></span>**PUBDAY**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-27-crcpp"></span>**2026-12-27**: CRC++ 1.2.3.0 to commit `62d4791`. Its images are the same byte for byte. No number
   changed.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22**: a value exactly halfway between two shown numbers is rounded up on every page.

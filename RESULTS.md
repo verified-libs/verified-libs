@@ -124,11 +124,8 @@ The method version and the clock of each board's records ([method version 3](sit
 - The Cortex-M33 and M7 issue some instruction pairs together, so they can
   need fewer cycles than instructions (`firmware/counter-check`).
 - The Rust libraries are linked into the same C firmware and use the C
-  library's `memcpy`; with Rust's own memory functions bbqueue
-  is slower
+  library's `memcpy`
   ([report](reports/2026-11-13-memcpy-rust.md)).
-- The FreeRTOS stream buffer is measured without the scheduler; its cycles
-  include the FromISR / task API choice the adapter makes (IPSR).
 - "single-context" variants are the libraries' modes for use without an
   interrupt on the other side, measured for comparison; they are not
   interrupt-safe and not counted in the stress results.
@@ -226,8 +223,7 @@ their results are what we observed, not a judgement:
 AndersKaloer, which passes, and RT-Thread without a lock. The <!-- v:contract-pass -->29<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
 (checked again at 1.7.0 on 2026-12-06), the Rust libraries, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
-SPMC forms with `OneCoreLock`, lwrb with a PRIMASK lock and the FreeRTOS stream buffer in
-critical sections (these two checked in MPMC). Per
+SPMC forms with `OneCoreLock` and lwrb with a PRIMASK lock (checked in MPMC). Per
 configuration: the contract-check column of the
 [comparison](site/content/compare.html).
 
@@ -364,20 +360,17 @@ tested 1.7.0, in the ISR and the two-interrupt stress test; in the
 campaigns before it pxq was v1.5.0 (`eec68a93`).
 
 ### Lock forms and configurations new to the test (2026-12-09)
-The lock forms of lwrb (a PRIMASK
-lock around every write and read) and of the FreeRTOS stream buffer (every
-send and receive inside a critical section), on all six boards, each from
+The lock form of lwrb (a PRIMASK
+lock around every write and read), on all six boards, from
 its own image, one pass of the rotation: 13 runs per board in the single,
 block and sweep modes, all valid, **0 errors**, the control caught in every
-run; on the SAM D20 the FreeRTOS form starved in one run at the fastest
-interrupt rate, which is not counted for it. They have no result in the zero-copy modes: each call is locked, and
-a zero-copy transfer spans two calls (acquire, then commit), so these
-forms have no zero-copy path and those runs went without them. Nordic
+run. It has no result in the zero-copy modes: each call is locked, and
+a zero-copy transfer spans two calls (acquire, then commit), so this
+form has no zero-copy path and those runs went without it. Nordic
 `nrf_ringbuf` on the nRF5340: 13 runs in the single, block and sweep
 modes, all valid, 0 errors, observed (its documentation makes no
 statement on concurrency). The comparison page shows Nordic's counts on its
-row, and the two lock forms' in the MPSC and SPMC views of lwrb and the
-FreeRTOS stream buffer, the configurations those views show. The runs'
+row, and the lock form's in the MPSC and SPMC views of lwrb. The runs'
 records are not in this release: the counts per library, board and mode
 are in the test's summaries
 ([records/campaign/2026-12-09](records/campaign/2026-12-09/)).
@@ -386,15 +379,14 @@ are in the test's summaries
 Every library at the pins of
 [`libs.lock`](firmware/nrf5340-rb-bench/libs.lock) at commit
 `3fd09d80f9c2`, among them QuantumLeaps LFRB 4.0.2, rigtorp SPSCQueue
-v2.0.1, polycratia spscring `2cf940c7`, heapless 0.9.4, bbqueue 0.7.0 and
+v2.0.1, polycratia spscring `2cf940c7`, heapless 0.9.4 and
 pxq 1.7.0. One full pass of the ISR stress test's rotation per board, gcc
 -O2: 17 runs on each board. On the Pico 2 the rotation ran twice (34 runs),
 the second pass with the two sides on its two cores. The SAM D20 ran in
 three parts of 17 runs each, every library in one part. All runs valid,
 **no errors in any real library**; the control was caught in every run.
-Two runs at the fastest interrupt rate on the SAM D20 starved one library
-(the FreeRTOS stream buffer in one of them); they are not counted for that
-library.
+Two runs at the fastest interrupt rate on the SAM D20 starved one library;
+they are not counted for that library.
 
 After it, pxq's two-core form (`Topology::CrossCore<Topology::SPSC<>>`,
 1.7.0) ran the same rotation, both passes, on the Pico 2 from its own image, 34
@@ -423,8 +415,8 @@ on the G474, 13 on the H723, 8 on the SAM D20 and 42 on the Pico 2 (13 of
 them with the two sides on its two cores; this line said 15 until
 2026-11-22, a counting error). The sweep caught every mutant
 in every sweep run. Three runs at the fastest interrupt rate starved a
-slow library on the SAM D20 or the G0B1 (among them the FreeRTOS stream
-buffer); such a run is reported and not counted
+slow library on the SAM D20 or the G0B1;
+such a run is reported and not counted
 for that library. The five hours did not reach the zero-copy entries of
 the rotation on the nRF5340, the G0B1 and the SAM D20, so the zero-copy
 API has stress runs at this commit on the G474, the H723 and the Pico 2
@@ -434,8 +426,8 @@ writes: [reports/2026-11-20-publication-rerun.md](reports/2026-11-20-publication
 ### Five flag sets, Rust libraries, new layout (night 2026-11-13/14)
 209 valid runs of 211 on the six boards: **no errors in any real library**,
 with five compiler flag sets (`-Os`, `-O3`, `-O2` + LTO, `-O2` + clang and,
-new, `-Os` + LTO) and Rust libraries (heapless spsc::Queue and
-bbqueue among them; 165 to 209 valid runs each, 0 errors). The one
+new, `-Os` + LTO) and Rust libraries (heapless spsc::Queue
+among them; 165 to 209 valid runs each, 0 errors). The one
 run too slow for the time limit and the one probe failure (retried, passed)
 are explained in
 [reports/2026-11-14-night-flags-placement.md](reports/2026-11-14-night-flags-placement.md),
@@ -514,15 +506,12 @@ library configurations' block numbers move by more than 5 %:
 <details id="what-the-numbers-say" markdown="1">
 <summary><strong>What the numbers say</strong>: single bytes, blocks, zero-copy, correctness</summary>
 
-- **Single bytes:** the general stream APIs (FreeRTOS stream buffer,
-  bbqueue) need about 155–310 cycles on the nRF5340, because one
-  byte goes through several calls and `memcpy`. lwrb needed 218 / 215 there
+- **Single bytes:** lwrb needed 218 / 215 cycles on the nRF5340
   up to v3.3.0; v3.4.0 has functions for one byte (55 / 58).
-- **Blocks:** the libraries that copy with `memcpy` (among them <!-- v:blocks -->RT-Thread, lwrb, micoring, the
-  FreeRTOS stream buffer, Mbed CE, bbqueue<!-- /v -->) need 2.7–9
+- **Blocks:** the libraries that copy with `memcpy` (among them <!-- v:blocks -->RT-Thread, lwrb, micoring, Mbed CE<!-- /v -->) need 2.7–9
   cycles per byte at 64 bytes on the M4, M7 and M33, about 12–15 on the
   M0+.
-- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb, micoring, Nordic nrf_ringbuf and bbqueue<!-- /v --> have such an API for both sides. Its cost is fixed per transfer,
+- **Zero-copy (DMA):** <!-- v:zero-copy -->pxq, lwrb, micoring and Nordic nrf_ringbuf<!-- /v --> have such an API for both sides. Its cost is fixed per transfer,
   independent of the number of bytes.
 - **Correctness:** every library that is interrupt-safe in the configuration
   its documentation asks for showed 0 errors in the ISR stress test. The
@@ -547,12 +536,10 @@ with overwrite, blocking calls, element types and zero-copy too: the
 | pxq ⚠ | yes | `Topology::MPSC`, `SPMC`, `MPMC` (interrupts masked around push and/or pop; one core), producer reservations (1.5.0); for two cores `Topology::CrossCore<...>` with a lock that excludes the other core (1.7.0), its `CrossCore<SPSC<>>` form 0 errors on the Pico 2's two cores (2026-12-04) [N7], timed in benchmark version 2 as a configuration of its own (the speed table above); its MPSC and SPMC forms with `OneCoreLock` (the several producers, or consumers, on one core) timed as modes of that row, in the comparison page's MPSC and SPMC views |
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
-| FreeRTOS stream buffer | yes | no; its documentation: only with the application's own lock, each write or read inside a critical section with a block time of 0; timed and stress-tested so on one core, as its MPSC, SPMC and MPMC modes, in the comparison page's views of them; not measured on two cores |
 | lwrb | yes | no; its documentation: only with the application's own lock (`docs/user-manual/thread-safety.rst:37-48`); timed so (a PRIMASK lock around every write and read, one core) as its MPSC, SPMC and MPMC modes, in the comparison page's views of them |
 | heapless | yes | another type, `mpmc::Queue`: in the table below |
-| <!-- v:spsc-only -->QP LFRB, micoring, rigtorp, polycratia, rt-spsc, moodycamel, bbqueue<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
+| <!-- v:spsc-only -->QP LFRB, micoring, rigtorp, polycratia, rt-spsc, moodycamel<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
 | Embedded Artistry | threadsafe: yes; basic: not stated | threadsafe: no (one producer and one consumer); basic: not stated |
-| Contiki-NG ringbuf | put and get "safe to call ... from an interrupt" | not stated |
 | Mbed CE CircularBuffer | "Interrupt safe" (every call in a critical section) | not stated |
 | Arduino | RingBufferN as shipped: not for an interrupt and a task (ArduinoCore-API #195); SafeRingBufferN: its calls inside `synchronized` | not stated |
 | AndersKaloer, RT-Thread, Nordic nrf_ringbuf | not stated | not stated |
@@ -592,25 +579,20 @@ aimed runs and 540 of 640 random ones; the 100 where it was not caught
 all had random interrupts at the slower rates, which is why those rates
 are aimed now.
 
-On 2026-12-09 the same test ran on all six boards with the lock forms of
-lwrb (a PRIMASK lock around every write and read) and of the FreeRTOS
-stream buffer (every send and receive inside a critical section), and on the Pico 2
+On 2026-12-09 the same test ran on all six boards with the lock form of
+lwrb (a PRIMASK lock around every write and read), and on the Pico 2
 with pxq's `Topology::CrossCore` with `OneCoreLock` (its two producers,
 or two consumers, on one core, the other side on the other core). A run
 is valid by the same rule, with the same order check. The runs' records
 are not in this release:
 the counts per library, board and mode are in the test's summaries
 ([records/campaign/mp-2026-12-09](records/campaign/mp-2026-12-09/)).
-On the nRF5340 the FreeRTOS form had 3 order errors in SPMC in one run
-with its code in SRAM, each a step of more than 127 values by the slower
-consumer, with no value lost or duplicated: false errors of the earlier
-order check, its limit. Run again the same evening under the exact check
-(tools v1.4.1), with lwrb's lock form beside it, it had legal steps of up
-to 237 values and 0 errors
+The earlier order check can call a legal step of more than 127 values an
+error. lwrb's lock form ran again the same evening under the exact check
+(tools v1.4.1): 0 errors
 ([records/campaign/mp-2026-12-09-seq](records/campaign/mp-2026-12-09-seq/));
 the table below and the comparison page count that run. Runs in which a library
-starved at the fastest interrupt rate are not valid by the test's rule
-(the FreeRTOS form: 4 on the SAM D20, 2 on the nRF5340).
+starved at the fastest interrupt rate are not valid by the test's rule.
 
 Each configuration's results, the newest campaign per board and mode, added
 up over the boards (per board on the comparison page):

@@ -15,15 +15,15 @@ import re
 
 # A results row's full name (its library and configuration columns) -> the library as libs.json names it.
 LIBRARY = [
-    ("pxq ", "pxq"), ("RIOT tsrb", "RIOT tsrb"), ("Contiki-NG ringbuf", "Contiki-NG ringbuf"),
+    ("pxq ", "pxq"), ("RIOT tsrb", "RIOT tsrb"),
     ("lwrb", "lwrb"), ("AndersKaloer Ring-Buffer", "AndersKaloer Ring-Buffer"),
     ("QP LFRB", "QuantumLeaps LFRB"), ("rigtorp SPSCQueue", "rigtorp SPSCQueue"),
     ("wizard97 RingBufCPP", "wizard97 RingBufCPP"), ("EmbeddedArtistry circular_buffer", "EmbeddedArtistry circular_buffer"),
     ("micoring", "micoring"), ("polycratia spscring", "polycratia spscring"), ("rt-spsc", "rt-spsc"),
-    ("FreeRTOS stream buffer", "FreeRTOS stream buffer"), ("Arduino RingBufferN", "Arduino RingBufferN"),
+    ("Arduino RingBufferN", "Arduino RingBufferN"),
     ("Arduino SafeRingBufferN", "Arduino SafeRingBufferN"), ("RT-Thread rt_ringbuffer", "RT-Thread rt_ringbuffer"),
     ("Mbed CE CircularBuffer", "Mbed CE CircularBuffer"), ("moodycamel ReaderWriterQueue", "moodycamel ReaderWriterQueue"),
-    ("heapless spsc::Queue", "heapless"), ("bbqueue", "bbqueue"),
+    ("heapless spsc::Queue", "heapless"),
 ]
 # A shown library the check does not run, and why (verify/wrap/configs.tsv has its reading).
 NOT_RUN = {"Nordic nrf_ringbuf": "not run on the host: its licence allows use with a Nordic chip only "
@@ -122,7 +122,7 @@ def line(d, rust=False):
     return f"{len(d['configs'])} configurations, capacities {caps(d['caps'])}; " + "; ".join(parts)
 
 
-RUST = {"heapless", "bbqueue"}
+RUST = {"heapless"}
 
 
 def page(root, shown, repo):
