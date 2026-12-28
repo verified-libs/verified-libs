@@ -1,0 +1,79 @@
+{
+ "aead": {
+  "after_refusal": {
+   "text": "nothing is said of the output after a refused tag; the text is decrypted before the caller can check the tag",
+   "where": "inc/bearssl_aead.h at 7bea48e5"
+  },
+  "buffers": {
+   "text": "the provided data shall be plaintext, and it is encrypted in place. Otherwise, the data shall be ciphertext, and it is decrypted in place.",
+   "where": "inc/bearssl_aead.h:999-1001 at 7bea48e5"
+  },
+  "buffers_note": {
+   "text": "the call works on one buffer only",
+   "where": "inc/bearssl_aead.h at 7bea48e5"
+  },
+  "limits": {
+   "text": "The nonce length (`nonce_len`), in bytes, must be in the 7..13 range (inclusive). ... The tag length (`tag_len`), in bytes, must be in the 4..16 range, and be an even integer.",
+   "where": "inc/bearssl_aead.h:940-944 at 7bea48e5"
+  },
+  "tables": {
+   "text": "in flash",
+   "where": "src/symcipher/aes_common.c:35 at 7bea48e5"
+  },
+  "tag_check": {
+   "text": "When decrypting, the tag value must be recomputed and compared with the received tag ... As an alternative to this function, the `br_ccm_check_tag()` function can be used to compute and check the tag value.",
+   "where": "inc/bearssl_aead.h:1027-1031 at 7bea48e5"
+  }
+ },
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "build": {
+  "is": "one-of",
+  "note": {
+   "text": "Not measured with AES-CCM. Both modes use the same AES: see this library's AES-GCM rows for what the option costs there",
+   "where": "site/content/method-crypto.md, AES-CCM"
+  },
+  "options": [],
+  "why": {
+   "text": "the library has several AES implementations, and the caller names the one to use",
+   "where": "inc/bearssl_aead.h:907-917 at 7bea48e5"
+  }
+ },
+ "config": "adapter_bearssl_ccm_small",
+ "documented_timing": {
+  "quote": "`aes_small` is an AES implementation optimized for code size. It is substantially slower than `aes_big`; it is not constant-time either.",
+  "where": "inc/bearssl_block.h:315-317 at 7bea48e5"
+ },
+ "full_name": "BearSSL br_ccm, aes_small (C)",
+ "host_known_answers": "not tested",
+ "id": "bearssl-ccm-small",
+ "kind": "crypto",
+ "lang": "C",
+ "library": "BearSSL",
+ "licence": "Copyright (c) 2016 Thomas Pornin ... Permission is hereby granted, free of charge, ...",
+ "options": [
+  "-DVL_AES=small"
+ ],
+ "own": false,
+ "primitive": "aes-ccm",
+ "repository": "https://www.bearssl.org/git/BearSSL",
+ "schema": "vl-use/1"
+}

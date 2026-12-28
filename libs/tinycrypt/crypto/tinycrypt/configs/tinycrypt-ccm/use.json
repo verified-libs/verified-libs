@@ -1,0 +1,88 @@
+{
+ "aead": {
+  "added": {
+   "text": "the library keeps the tag right behind the text in one buffer; our program keeps them apart, so the adapter copies the text and the tag once per call, and that time is inside sealing and opening",
+   "where": "kinds/crypto/adapter_tinycrypt_ccm.c"
+  },
+  "after_refusal": {
+   "text": "nothing is said of the output after a refused tag",
+   "where": "lib/include/tinycrypt/ccm_mode.h:161-190 at 1012a3eb"
+  },
+  "buffers": {
+   "text": "nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested",
+   "where": "lib/include/tinycrypt/ccm_mode.h at 1012a3eb"
+  },
+  "limits": {
+   "text": "nonce is 13 bytes long",
+   "where": "lib/include/tinycrypt/ccm_mode.h:139 at 1012a3eb"
+  },
+  "limits_tag": {
+   "text": "TinyCrypt CCM implementation accepts any even integer between 4 and 16, as suggested in SP 800-38C.",
+   "where": "lib/include/tinycrypt/ccm_mode.h:55-57 at 1012a3eb"
+  },
+  "tables": {
+   "text": "in flash",
+   "where": "lib/source/aes_encrypt.c at 1012a3eb"
+  },
+  "tag_check": {
+   "text": "CCM decryption and tag verification procedure",
+   "where": "lib/include/tinycrypt/ccm_mode.h:162 at 1012a3eb"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "config": "adapter_tinycrypt_ccm",
+ "documented_timing": {
+  "note": "said of the comparison of the tags",
+  "quote": "Constant-time algorithm to compare if two sequences of bytes are equal",
+  "where": "lib/include/tinycrypt/utils.h:108 at 1012a3eb"
+ },
+ "full_name": "TinyCrypt (Zephyr's fork) tc_ccm (C)",
+ "id": "tinycrypt-ccm",
+ "key_lens": [
+  16
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "TinyCrypt (Zephyr's fork)",
+ "licence": "Neither the name of Intel Corporation nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.",
+ "nonce_lens": [
+  13
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "aes-ccm",
+ "repository": "https://github.com/zephyrproject-rtos/tinycrypt",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  4,
+  6,
+  8,
+  10,
+  12,
+  14,
+  16
+ ]
+}

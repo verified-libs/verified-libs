@@ -1,0 +1,251 @@
+{
+ "schema": "pools-isr/1",
+ "kind": "pools-isr",
+ "board": "samd20",
+ "board_id": 5,
+ "board_decoded": "SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+)",
+ "adapter": "adapter_aajll",
+ "class": "outside",
+ "bench_commit": "bf674e2f12e9",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "etl 7d604f2e4f7fa79ff49bf675c089656943f9171b",
+  "riot 9c9a6abec901838b1637ef9308427b50ef59ce5c",
+  "threadx b2868c3d2849aab95d04cedcf8885d3f81798c86",
+  "cmsis-rtx b566de42a5bf77d8b080f521cefc38ec7c45a3cc",
+  "cmsis6 af1b110e46a1720349f6f125e386e126767699bd",
+  "cortex-dfp cd38dbb875f7195e70460eee51faa7ab180c24a1",
+  "contiki-ng 4ccd1a3b9e767f168d12ec3df187fe6b7dc736b5",
+  "c-allocator 497b46500e314467d2bc2a3f6623e68d71eab9db",
+  "eccles 02146345a899e29fe53555098848a4584491818c",
+  "memorypool c98ff35f19473b737c4b75817096481327023c02",
+  "atomic-pool ab88f3ccfebd382685bf97239df6828769c5b743",
+  "heapless e1b4a3f3cf37240d30ae497016095f36441289e7",
+  "zephyr 41d10b59730406bbab4ca9f1fbbe9e96aafb4966",
+  "lwip 77dcd25a72509eb83f72b033d219b1d40cd8eb95",
+  "memorypool-head 5073178622c3af7b682060a93c4b38ce386f2d59",
+  "as-slice-01 e21f5bd9e629f2bf5641b97f64e582ed745e3ab6",
+  "as-slice-02 c3687342bc9f3c9c202676a5d2e17288ff979c90",
+  "rs-portable-atomic e4595528211f1d53b7f4d93e528ef84b491fc871",
+  "rs-stable-deref-trait 66f9d8a15b7209c45f58edee6c1b6bb497b7bd31",
+  "rs-hash32 d44eb33a01be4582669d9a1fa3f7c58455a21de9",
+  "rs-byteorder ec068eefa042d494475db125c4b034bd8e9e34dd",
+  "rs-generic-array-012 42843cdb6c24ef3684494617e78745a62a64a29c",
+  "rs-generic-array-013 525f5e7dc3e3e9cab6ee92c2655611c5590675d3",
+  "rs-generic-array-014 a1b3c3cfdf64ad99fd2004c0d8ce81b0e56e5ebe",
+  "rs-typenum b237efbb1da9646435274f63d7290cb7651b031f",
+  "rs-version-check d77ef9f27cc336719b2d839d09ee6635dd22f758",
+  "pool-allocator 54d9610222370eef2ac19de6009a61985b1a8b2a"
+ ],
+ "clock_hz": 48005120,
+ "image_base": "0x00035000",
+ "image_bytes": 5316,
+ "image_sha256": "157acd97ff2f42ba8c97a8d21ab8686db3bec05b55e266a1f3abbd36db730466",
+ "fw_sha256": "6b1f66ee8c13b2a4bc18da004a1a09969d1a6d9fe608690e7332338d728d7c30",
+ "bundle": 300,
+ "bundle_sha256": "2e4965e4ff71d167c6aca97027e09d9d5f6147ad673a1c2fe95375139e0cad47",
+ "boot_image_sha256": "aa22730439b5fee03fabc4e918c36044c4dc0da33d144b6909aa1847d710ce9b",
+ "time": "2026-12-17T13:21:01Z",
+ "host": "lib-lab1",
+ "probe_rs": "openocd 0.12.0 (probe-rs stand-in, common/samd20/bin/probe-rs)",
+ "attempt": 1,
+ "wait_s": 60.0,
+ "seconds": 526.5,
+ "run_number": "0x5cf8b66a",
+ "verdict": "outside its documentation; observed in 1912 of 248565 trials: no order of the calls gives these answers: a block handed out while it is held (a block twice); no order of the calls gives these answers: an alloc gave a block while all 32 were held",
+ "result": {
+  "magic": 1447840049,
+  "version": 1,
+  "done": 1,
+  "clock_hz": 48005120,
+  "board_id": 5,
+  "image_base": 217088,
+  "nonce": 1559803498,
+  "faults_total": 1912,
+  "c": [
+   {
+    "trials": 142039,
+    "inside": 133743,
+    "before": 4392,
+    "after": 3904,
+    "faults": {
+     "no order of the calls gives these answers: a block handed out while it is held (a block twice)": 912,
+     "no order of the calls gives these answers: an alloc gave a block while all 32 were held": 152
+    },
+    "first_fault": 6,
+    "first_case": 256,
+    "first_d": 93,
+    "lat_min": 45,
+    "lat_max": 47,
+    "lat_max_case": 256,
+    "lat_max_d": 21,
+    "lat_n": 133743,
+    "first": {
+     "fault": "no order of the calls gives these answers: a block handed out while it is held (a block twice)",
+     "held": 0,
+     "main": "alloc",
+     "interrupt": 0,
+     "rotation": 0,
+     "d": 93
+    },
+    "irq_wait_cycles": 2
+   },
+   {
+    "trials": 106526,
+    "inside": 98718,
+    "before": 3904,
+    "after": 3904,
+    "faults": {
+     "no order of the calls gives these answers: a block handed out while it is held (a block twice)": 736,
+     "no order of the calls gives these answers: an alloc gave a block while all 32 were held": 112
+    },
+    "first_fault": 6,
+    "first_case": 256,
+    "first_d": 84,
+    "lat_min": 43,
+    "lat_max": 45,
+    "lat_max_case": 256,
+    "lat_max_d": 19,
+    "lat_n": 98718,
+    "first": {
+     "fault": "no order of the calls gives these answers: a block handed out while it is held (a block twice)",
+     "held": 0,
+     "main": "alloc",
+     "interrupt": 0,
+     "rotation": 0,
+     "d": 84
+    },
+    "irq_wait_cycles": 2
+   }
+  ],
+  "cal_lat_min": [
+   45,
+   43
+  ],
+  "cal_lat_n": [
+   57,
+   54
+  ],
+  "cov_outside": 0,
+  "adapter": "adapter_aajll",
+  "class": "outside",
+  "coverage_bits": 156
+ },
+ "option_registers": [
+  {
+   "schema": "board-options/1",
+   "board": "samd20",
+   "chip": "ATSAMD20J18A",
+   "time": "2026-12-17T13:03:25Z",
+   "probe_rs": "openocd 0.12.0 (probe-rs stand-in, common/samd20/bin/probe-rs)",
+   "regions": [
+    {
+     "name": "NVM User Row",
+     "address": "0x00804000",
+     "source": "DS60001504K \u00a79.4: the NVM User Row, read at 0x804000",
+     "words": [
+      "0x48e0c7cf",
+      "0xffffff5d"
+     ]
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "instructions": 182,
+  "reached": 134,
+  "per_function": {
+   "aaj_alloc": {
+    "reached": 35,
+    "instructions": 35,
+    "unreached": []
+   },
+   "aaj_free": {
+    "reached": 49,
+    "instructions": 50,
+    "unreached": [
+     "0x36064"
+    ]
+   },
+   "aaj_init": {
+    "reached": 0,
+    "instructions": 35,
+    "unreached": [
+     "0x35fa4",
+     "0x35fa6",
+     "0x35fa8",
+     "0x35faa",
+     "0x35fac",
+     "0x35fae",
+     "0x35fb0",
+     "0x35fb2",
+     "0x35fb4",
+     "0x35fb6",
+     "0x35fb8",
+     "0x35fba",
+     "0x35fbc",
+     "0x35fbe",
+     "0x35fc2",
+     "0x35fc4",
+     "0x35fc6",
+     "0x35fc8",
+     "0x35fca",
+     "0x35fcc",
+     "0x35fce",
+     "0x35fd0",
+     "0x35fd2",
+     "0x35fd6",
+     "0x35fd8",
+     "0x35fdc",
+     "0x35fde",
+     "0x35fe0",
+     "0x35fe2",
+     "0x35fe4",
+     "0x35fe6",
+     "0x35fe8",
+     "0x35fea",
+     "0x35fec",
+     "0x35fee"
+    ]
+   },
+   "aaj_lin_c11_acquire": {
+    "reached": 50,
+    "instructions": 54,
+    "unreached": [
+     "0x360e0",
+     "0x360e2",
+     "0x360e4",
+     "0x360e6"
+    ]
+   },
+   "aaj_region": {
+    "reached": 0,
+    "instructions": 8,
+    "unreached": [
+     "0x35f90",
+     "0x35f92",
+     "0x35f94",
+     "0x35f96",
+     "0x35f98",
+     "0x35f9a",
+     "0x35f9c",
+     "0x35f9e"
+    ]
+   }
+  }
+ }
+}

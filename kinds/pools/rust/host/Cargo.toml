@@ -1,0 +1,35 @@
+# The host test's one static library of the Rust pools (../../test_pool.c, `make test`): both crates by path, so
+# that the host binary links one Rust library (tools; the boards' images link each crate alone).
+[package]
+name = "vl-pools-host"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+vl-pools-heapless = { path = "../heapless" }
+vl-pools-atomic-pool = { path = "../atomic-pool" }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
+
+[patch.crates-io]
+heapless = { path = "/libs/heapless" }
+hash32 = { path = "/libs/rs-hash32" }
+byteorder = { path = "/libs/rs-byteorder" }
+stable_deref_trait = { path = "/libs/rs-stable-deref-trait" }
+portable-atomic = { path = "/libs/rs-portable-atomic" }
+as-slice-01 = { package = "as-slice", path = "/libs/as-slice-01" }
+as-slice-02 = { package = "as-slice", path = "/libs/as-slice-02" }
+generic-array-012 = { package = "generic-array", path = "/libs/rs-generic-array-012" }
+generic-array-013 = { package = "generic-array", path = "/libs/rs-generic-array-013" }
+generic-array-014 = { package = "generic-array", path = "/libs/rs-generic-array-014" }
+typenum = { path = "/libs/rs-typenum" }
+version_check = { path = "/libs/rs-version-check" }

@@ -1,0 +1,27 @@
+# chacha20poly1305 0.11.0's glue crate of the cryptographic-primitives kind: the crate behind a C interface (src/lib.rs), built as a static
+# library per configuration (bench/hostbuild.py, bench/onecrypto.py), offline and locked, from the crates fetch.sh
+# fetched (libs.lock).
+[package]
+name = "vl-rustcrypto-chacha20poly1305"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "vl_rustcrypto_chacha20poly1305"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+# without the default features (alloc, getrandom), which need a heap and a system's random numbers
+chacha20poly1305 = { version = "=0.11.0", default-features = false }
+
+[target.'cfg(not(target_os = "none"))'.dependencies]
+chacha20 = { version = "=0.10.2", default-features = false, features = ["cipher"] }
+
+[profile.release]
+opt-level = 2
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false

@@ -1,0 +1,94 @@
+{
+ "board": "host",
+ "config": "bearssl-chachapoly-ctmul32",
+ "cores": 1,
+ "date": "2026-12-23",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "host": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/bearssl/crypto/bearssl/configs/bearssl-chachapoly-ctmul32/records/crypto-host-2026-12-23/host.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.37",
+ "values": {
+  "not_taken": [
+   {
+    "name": "Wycheproof, other nonce lengths",
+    "vectors": 9,
+    "why": "a nonce length ChaCha20-Poly1305 does not have"
+   },
+   {
+    "name": "in place",
+    "vectors": 805,
+    "why": "the library takes one form of buffers only"
+   },
+   {
+    "name": "streamed",
+    "vectors": 1407,
+    "why": "the library has no streamed form"
+   },
+   {
+    "name": "block counter",
+    "vectors": 3,
+    "why": "a counter that would wrap, where the library documents no refusal"
+   }
+  ],
+  "pass": true,
+  "refused_output": "plaintext",
+  "sets": [
+   {
+    "name": "Wycheproof, valid",
+    "passed": 256,
+    "source": "chacha20_poly1305_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 256
+   },
+   {
+    "name": "Wycheproof, changed tags",
+    "passed": 60,
+    "source": "chacha20_poly1305_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 60
+   },
+   {
+    "name": "RFC 8439 examples",
+    "passed": 2,
+    "source": "RFC 8439, sections 2.8.2 and A.5; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 2
+   },
+   {
+    "name": "generated lengths",
+    "passed": 805,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 805
+   },
+   {
+    "name": "refusals",
+    "passed": 324,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 324
+   },
+   {
+    "name": "pointer offsets and repeated calls",
+    "passed": 231,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 231
+   },
+   {
+    "name": "block counter",
+    "passed": 11,
+    "source": "chacha20_counter_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 11
+   }
+  ]
+ }
+}

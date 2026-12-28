@@ -1,0 +1,5 @@
+# the declared use read at the pin: configuration, field, quoted words, file:line (read by the reviewer, 2026-12-09)
+rigtorp SPSCQueue (C++)	concurrent_contexts	These two roles may run concurrently.	include/rigtorp/SPSCQueue.h:41-42
+# 2026-12-12: cores-1 and cores-2 read at the pin (the reviewer's ruling of 2026-12-12: a documented statement that the queue may be used from two threads, not limited to one core, is the ground for cores-2, with that sentence as its quote; cores-1 is the concurrent-use statement, so cores 1 is unchanged)
+rigtorp SPSCQueue (C++)	cores-1	These two roles may run concurrently.	include/rigtorp/SPSCQueue.h:41-42
+rigtorp SPSCQueue (C++)	cores-2	Use one producer thread to add items and one consumer thread to remove them. These threads can run at the same time.	README.md:61-62

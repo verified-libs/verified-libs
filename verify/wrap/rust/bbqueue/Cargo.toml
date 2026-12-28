@@ -1,0 +1,30 @@
+# bbqueue in the wrap check (verify/wrap, the unit rust-bbqueue): one static library with one instance per grid row,
+# each with C symbols of its own (wrap_<row>_push and so on). run.sh copies verify/wrap/rust next to the benchmark
+# checkout in the build directory (/b/rust beside /b/bench): the same pinned checkouts, cargo --offline --locked, never
+# crates.io.
+[package]
+name = "vl-wrap-rust-bbqueue"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "vl_wrap_rust"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+bbqueue = { path = "../../bench/build/libs/bbqueue/bbqueue", default-features = false, features = ["critical-section"] }
+critical-section = { path = "../../bench/build/libs/rs-critical-section", features = ["restore-state-bool"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
+
+[patch.crates-io]
+# maitake-sync: an optional dependency no feature here enables: firmware/rust-adapters' placeholder, which fails if ever used
+const-init = { path = "../../bench/build/libs/rs-const-init" }
+critical-section = { path = "../../bench/build/libs/rs-critical-section" }
+maitake-sync = { path = "../../stubs/maitake-sync" }

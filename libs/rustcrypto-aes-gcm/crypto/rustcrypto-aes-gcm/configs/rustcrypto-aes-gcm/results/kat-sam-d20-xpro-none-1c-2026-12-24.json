@@ -1,0 +1,66 @@
+{
+ "board": "sam-d20-xpro",
+ "config": "rustcrypto-aes-gcm",
+ "cores": 1,
+ "date": "2026-12-24",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "3cc1e6d42fdf",
+  "board": "SAM D20 Xplained Pro",
+  "board_decoded": "SAM D20 Xplained Pro (ATSAMD20J18A, Cortex-M0+)",
+  "clock_hz": 48005120,
+  "core": "Cortex-M0+"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/rustcrypto-aes-gcm/crypto/rustcrypto-aes-gcm/configs/rustcrypto-aes-gcm/records/crypto-2026-12-24/samd20.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.40",
+ "values": {
+  "not_taken": [
+   {
+    "name": "streamed",
+    "vectors": 1134,
+    "why": "the library has no streamed form"
+   },
+   {
+    "name": "Wycheproof special cases",
+    "vectors": 66,
+    "why": "not in this build: the crate's types Aes128Gcm and Aes256Gcm, with a 12-byte nonce and a 16-byte tag"
+   }
+  ],
+  "pass": true,
+  "refused_output": "untouched",
+  "sets": [
+   {
+    "name": "Wycheproof special cases",
+    "passed": 9,
+    "source": "aes_gcm_test.json (Wycheproof), 128- and 256-bit keys, all but its Pseudorandom cases",
+    "vectors": 9
+   },
+   {
+    "name": "generated lengths",
+    "passed": 652,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 652
+   },
+   {
+    "name": "in place",
+    "passed": 652,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 652
+   },
+   {
+    "name": "refused tags",
+    "passed": 258,
+    "source": "generated (ours)",
+    "vectors": 258
+   }
+  ]
+ }
+}
