@@ -173,7 +173,7 @@ options, the times and the flash writes:
 |---|---|---|
 | CRC | `kinds/crc/repeat.sh` | up to three configurations of one bundle, two passes; 34 minutes on the Pico 2 |
 | Memory pools | `kinds/pools/repeat.sh` | the same, 48 runs of about 5.6 s; `--bundle 101` takes that bundle's configurations |
-| Software timers | `kinds/timers/repeat.sh` | five images with 1 pending alarm; about a minute, on the Pico 2 about 40 |
+| Software timers | `kinds/timers/repeat.sh` | five images with 1 pending alarm; about a minute, on the Pico 2 about 40 minutes |
 
 Protocol Buffers and the cryptographic primitives have no such script. For Protocol Buffers the bench's
 [README](../../kinds/protobuf/bench/README.md) says how our series builds and runs the images.
