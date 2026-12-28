@@ -7,9 +7,6 @@
 000070	LIBS ?= /libs
 000080	WARN := -Wall -Wextra
 000090	B := build
-000100	MT   := $(LIBS)/multitimer
-000110	LWIP := $(LIBS)/lwip/src
-000120	INC_LWIP := -Ishims/lwip -I$(LWIP)/include
 000320	CFLAGS := -O2 -g $(WARN) -I.
 000330	# the Rust timers (one crate per library: rust/embassy-time-queue, rust/rtic-time), linked here as one static library through
 000335	# rust/host, with a C interface (adapter_embassy.c, adapter_rtic.c); cargo --offline, the crates by path from LIBS.
@@ -34,20 +31,9 @@
 000520		$$(CC) $$(CFLAGS) $(2) $$(DEF_$$*) -c $$< -o $$@
 000530	$(B)/$(1)/test_timers.o: test_timers.c timer.h | $(B)/$(1)
 000540		$$(CC) $$(CFLAGS) $(2) -c $$< -o $$@
-000550	$(B)/$(1)/adapter_multitimer.o: adapter_multitimer.c timer.h | $(B)/$(1)
-000560		$$(CC) $$(CFLAGS) $(2) -I$(MT) -c $$< -o $$@
-000570	$(B)/$(1)/adapter_lwip.o: adapter_lwip.c timer.h | $(B)/$(1)
-000580		$$(CC) $$(CFLAGS) $(2) $(INC_LWIP) -I$(LWIP) -c $$< -o $$@
-000590	$(B)/$(1)/sys_arch.o: shims/lwip/sys_arch.c timer.h | $(B)/$(1)
-000600		$$(CC) $$(CFLAGS) $(2) $(INC_LWIP) -c $$< -o $$@
-000610	$(B)/$(1)/lib_memp.o: | $(B)/$(1)
-000620		$$(CC) -O2 -g -w $(2) $(INC_LWIP) -c $(LWIP)/core/memp.c -o $$@
-000760	$(B)/$(1)/adapter_embassy.o: adapter_embassy.c timer.h | $(B)/$(1)
-000770		$$(CC) $$(CFLAGS) $(2) -c $$< -o $$@
 000800	$(B)/$(1)/contract.o: contract.c trial.h timer.h | $(B)/$(1)
 000810		$$(CC) $$(CFLAGS) $(2) -c $$< -o $$@
-000820	LIBS_$(1) := $(addprefix $(B)/$(1)/,adapter_multitimer.o adapter_lwip.o sys_arch.o lib_memp.o)
-000840	LIBS_$(1) += $(addprefix $(B)/$(1)/,adapter_embassy.o)
+000820	LIBS_$(1) :=
 000845	LIBS_$(1) += $(RUST_LIB)   # after every object that calls it
 000850	$(B)/$(1)/test_timers: $(B)/$(1)/test_timers.o $(addprefix $(B)/$(1)/ref_,$(addsuffix .o,$(REF))) $$(LIBS_$(1))
 000860		$$(CC) $(2) -o $$@ $$^ -lpthread -ldl

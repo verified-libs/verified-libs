@@ -30,12 +30,10 @@
 000300	print(f"contract_own2.cpp: contract.cpp lines {start[0] + 1}-{end + 1} replaced by own2/targets.inc")
 000310	PY
 000320	F="-O2 -g -mno-red-zone ${CONTRACT_DEFS:-} -DRB_SLOTS=$SL -DBENCH_NO_ALIGN -I. -Iown2 -I$H -include host_irq.h"
-000330	P=$H/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState
 000340	gcc $F -std=c11 -c $B/host/nrf5340-rb-stress/mutants.c -o $B/mutants.o
 000350	gcc $F -std=c11 -c $B/host/nrf5340-rb-stress/broken.c -o $B/broken.o
-000360	g++ $F -std=c++20 -fno-exceptions -fno-rtti -I$P -c own2/pxq_xcore_host.cpp -o $B/pxq_xcore_host.o   # the benchmark adapter with HostLock
 000440	g++ $F -std=c++20 -c $B/contract_own2.cpp -o $B/contract_own2.o
 000450	g++ -o $B/contract_own2 $B/*.o
 000450-tools-01	V=   # the other libraries' commits, each from its own line
-000460	echo "RB_SLOTS=$SL${CONTRACT_DEFS:+; $CONTRACT_DEFS}; pxq $(git -C $H/build/libs/pxq-ringbuffer-cortex log --oneline -1 | cut -c1-60)$V"
+000460	echo "RB_SLOTS=$SL${CONTRACT_DEFS:+; $CONTRACT_DEFS}$V"
 000470	$B/contract_own2 "$@"

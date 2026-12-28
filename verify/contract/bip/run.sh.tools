@@ -29,7 +29,6 @@
 000290	print(f"contract_bip.cpp: contract.cpp lines {start[0] + 1}-{end + 1} replaced by bip/targets.inc")
 000300	PY
 000310	F="-O2 -g -mno-red-zone ${CONTRACT_DEFS:-} -DRB_SLOTS=$SL -DBENCH_NO_ALIGN -I. -Ibip -I$H -include host_irq.h"
-000320	P=$H/build/libs/pxq-ringbuffer-cortex/RingBuffer_PackedState
 000330	gcc $F -std=c11 -c $B/host/nrf5340-rb-stress/mutants.c -o $B/mutants.o
 000340	gcc $F -std=c11 -c $B/host/nrf5340-rb-stress/broken.c -o $B/broken.o
 000390	g++ $F -std=c++20 -c $B/contract_bip.cpp -o $B/contract_bip.o
