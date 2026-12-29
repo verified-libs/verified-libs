@@ -5,7 +5,9 @@
 000040-tools-01	# A board whose bundle 400 is full has a second bundle, 401 (the SAM D20 since equeue; the reviewer, 2026-12-17),
 000040-tools-02	# beside it in the same place behind the stub: its configurations and the three controls again, so that a run's
 000040-tools-03	# records have their controls in the same bundle (bench/build.py --bundle 401; one write to change bundles).
-000050	# adapter                   board      bundle  base
+000040-tools-04	# A fifth column, only where an image does not fit the board's slot: that image's own slot bytes, whole units of
+000040-tools-05	# 4 KB (tools-v1.21.50). bench/build.py stops if two slots of a bundle overlap or one runs past the flash.
+000050	# adapter                   board      bundle  base       [slot bytes]
 000060	slot                      nrf5340    -       16384
 000070	slot                      rp2350     -       16384
 000080	slot                      samd20     -       16384
