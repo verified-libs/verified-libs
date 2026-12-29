@@ -55,7 +55,8 @@
 000570	# defined by more than one crate are taken once (made weak in every archive); a double definition in the crates' own
 000580	# code stops the link (rust_shared.py)
 000590	python3 -I rust_shared.py build/rust-shared-syms.txt \$RLIBS
-000600	for a in \$RLIBS; do objcopy --weaken-symbols=build/rust-shared-syms.txt \$a; done
+000595	# (none shared, with one crate or none: nothing to weaken; objcopy --weaken-symbols fails on an empty list)
+000600	[ ! -s build/rust-shared-syms.txt ] || for a in \$RLIBS; do objcopy --weaken-symbols=build/rust-shared-syms.txt \$a; done
 000610	g++ -o build/contract build/*.o \$RLIBS
 000620	build/contract \"\$@\"
 000630	" _ "$@"
