@@ -80,6 +80,16 @@
 000930	    return sum(n * (per if t == "struct cache_res" else 1) for _, n, t in rs)
 000940	
 000950	
+000951	def swept(version):
+000952	    """the step between the places tried per cache state (1: an interrupt at every cycle), from the block's version
+000953	    word (main.c RESULT_VERSION): version 1 every place, the cache off and on; version 2 (the Raspberry Pi Pico 2 from
+000954	    tools-v1.21.52) with the cache off the step in the word's high half"""
+000955	    off = 1 if version == 1 else version >> 16 if version & 0xffff == 2 else 0
+000956	    if version != 1 and off < 2:
+000957	        raise ValueError(f"result version {version:#x}, not 1 or 2 with a step")
+000958	    return {"off": {"step": off}, "on": {"step": 1}}
+000959	
+000959-tools-01	
 000960	def decode(words, adapter):
 000970	    texts, cr, rs = layout()
 000980	    per = sum(n for _, n, _ in cr)
@@ -106,6 +116,7 @@
 001190	    if out["magic"] != 0x564C4931:
 001200	        raise ValueError(f"magic {out['magic']:#x}, not VLI1")
 001210	    out["adapter"] = adapter
+001211	    out["swept"] = swept(out["version"])
 001220	    out["class"] = CLASS.get(adapter)
 001230	    out["cov_bitmap"] = out.pop("cov")
 001240	    out["coverage_bits"] = sum(bin(w).count("1") for w in out["cov_bitmap"])
@@ -164,7 +175,9 @@
 001770	        return "incomplete"
 001780	    k = rec["class"]
 001790	    if k == "control":
-001800	        return "caught" if seen else "NOT CAUGHT"
+001791	        # where a cache state's places are thinned (swept), caught in each cache state by itself
+001792	        apart = any(s["step"] > 1 for s in rec.get("swept", {}).values())
+001800	        return "caught" if (all(sum(c["faults"].values()) for c in rec["c"]) if apart else seen) else "NOT CAUGHT"
 001810	    if k == "outside":
 001820	        return ((f"outside its documentation; observed in {seen} of {trials} trials: "
 001830	                 + "; ".join(sorted({t for c in rec["c"] for t in c["faults"]}))) if seen else

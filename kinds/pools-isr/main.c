@@ -31,6 +31,14 @@
  * whose interrupt came during main's call count, and only figures below
  * 0x10000 (a count that ran out before the reload was set gives a nonsense
  * figure, which is dropped).
+ *
+ * The Raspberry Pi Pico 2 (OFF_STEP; tools-v1.21.52), as kinds/timers/bench/main.c: with the cache off its code
+ * comes from the QSPI flash, some 50 times slower than from the cache, and that half took nearly all of a sweep's
+ * time (27 minutes and more). There the cache-off sweep takes every OFF_STEP-th d; its first d moves on by one
+ * from case to case among the cases of the same call of main's (d_first below), so that together they stop that
+ * call at other cycles. With the cache on every d is swept, as on the other boards. The result block's version word
+ * says it (2, and the step in its high half). The largest latency with the cache off is then the largest over the
+ * d tried.
  */
 #include <stdint.h>
 #include <string.h>
@@ -48,7 +56,12 @@ VL_SELECT_DEFINE
 #define ADAPTER_CONST const
 #endif
 #define RESULT_MAGIC 0x564C4931u   /* "VLI1" */
+#if BOARD_ID == 6u                 /* the Raspberry Pi Pico 2: the thinned sweep with the cache off */
+#define OFF_STEP 19u               /* odd: every 19th d */
+#define RESULT_VERSION (2u | OFF_STEP << 16)
+#else
 #define RESULT_VERSION 1u
+#endif
 #define SWEEP_TAIL 16u
 #define SWEEP_DMAX 4096u
 #define SWEEP_REPS 4u
@@ -167,6 +180,13 @@ static enum fault trial(uint32_t h, uint32_t r, int need_main, int need_isr, con
     return verdict();
 }
 
+#ifdef OFF_STEP
+static uint32_t d_step = 1;       /* the sweep's step: 1 but with the cache off */
+#else
+#define d_first 1u
+#define d_step 1u
+#endif
+
 static void sweep_one(volatile struct cache_res *c)
 {
     c->lat_min = 0xFFFFFFFFu;
@@ -181,7 +201,11 @@ static void sweep_one(volatile struct cache_res *c)
                 main_op = mop;
                 for (uint32_t r = 0; r < SWEEP_REPS; r++) {
                     uint32_t tail = 0;
-                    for (uint32_t d = 1; d <= SWEEP_DMAX && tail < SWEEP_TAIL; d++) {
+#ifdef OFF_STEP
+                    /* up to 20 cases share a call of main's: the interrupt's calls (NSEQ) at each rotation */
+                    uint32_t d_first = 1 + (s + (uint32_t)NSEQ * r) % d_step;
+#endif
+                    for (uint32_t d = d_first; d <= SWEEP_DMAX && tail < SWEEP_TAIL; d += d_step) {
                         enum fault f = trial(h, r, need_main, need_isr, sq, d);
                         c->trials++;
                         uint32_t ph = fired_phase;
@@ -238,7 +262,13 @@ int main(void)
         calibrate(cache);
         ad = (const pool_adapter *)&POOL_ISR_ADAPTER;
         ad->init();
+#ifdef OFF_STEP
+        d_step = cache ? 1 : OFF_STEP;
+#endif
         sweep_one(&results.c[cache]);
+#ifdef OFF_STEP
+        d_step = 1;
+#endif
     }
     results.done = 1;
     board_idle();
