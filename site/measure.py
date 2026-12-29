@@ -5,7 +5,8 @@ list is for the reviewer to rule on). A hash over the fields of a record that de
   toolchain_image      the container image the images were built in (compilers, their versions)
   code_location        flash or SRAM
   clock_hz             the core clock the board ran at (wait states follow from it)
-  runs                 calls timed per number
+  runs                 calls timed per number (timers on the Raspberry Pi Pico 2 since tools-v1.21.51: not in the record, as
+                       the number differs with the cache off and on; fixed_sha256 has both)
   scenarios            ring buffers: the call patterns timed (single, burst, blocks, DMA)
   lens, offsets        CRC: the lengths and offsets timed
   overhead_subtracted  whether the empty call's cost is taken off

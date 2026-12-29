@@ -49,9 +49,10 @@ def series(path, cache={}):
 
 
 def calls(rec):
-    """how many calls each number of a cycles record is the mean of, as (cache off, cache on)"""
-    n = rec["runs"]
-    return (n["off"], n["on"]) if isinstance(n, dict) else (n, n)
+    """how many calls each number of a cycles record is the mean of, as (cache off, cache on): its calls_per_case
+    (records since tools-v1.21.51), else its runs"""
+    n = rec.get("calls_per_case") or {"off": rec["runs"], "on": rec["runs"]}
+    return n["off"], n["on"]
 
 
 def reading(v):
