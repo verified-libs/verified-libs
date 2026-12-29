@@ -16,7 +16,8 @@
 #[cfg(target_os = "none")]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
-    loop {}
+    // a panic is a failed trial, "a crash", as on the host (abort() in bench/main.c); an endless loop in the interrupt's own call would stop the run
+    unsafe { core::arch::asm!("udf #0", options(noreturn, nomem, nostack)) }
 }
 
 use core::mem::MaybeUninit;
