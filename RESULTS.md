@@ -204,7 +204,7 @@ covered by the one-core contract check.
 <details id="one-core-contract-check" markdown="1">
 <summary><strong>One-core contract check</strong>: <!-- v:contract-configurations -->28<!-- /v --> configurations; of the <!-- v:contract-verdict -->28<!-- /v --> with a result <!-- v:contract-pass -->25<!-- /v --> pass, <!-- v:contract-fail -->3<!-- /v --> fail; for two of them all the documentation says nothing on concurrency</summary>
 
-2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`), and 2026-12-09 for the four producer/consumer
+2026-12-06 (commit `e075234`; the first run 2026-11-16, `7ed89e4`), and 2026-12-09 for the producer/consumer
 modes measured on 2026-12-08/09 (commit `934fca3`): each library's own code, compiled for the
 host, with the interrupt's call made at every instruction of the main
 loop's call from every start state of a small buffer, and at every pair
@@ -222,7 +222,7 @@ the configurations the documentation says nothing on concurrency, so
 their results are what we observed, not a judgement:
 AndersKaloer, which passes, and RT-Thread without a lock. The <!-- v:contract-pass -->25<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
-(checked again at 1.7.0 on 2026-12-06), the Rust libraries, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
+(checked again at 1.7.0 on 2026-12-06), heapless, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
 SPMC forms with `OneCoreLock` and lwrb with a PRIMASK lock (checked in MPMC). Per
 configuration: the contract-check column of the
 [comparison](site/content/compare.html).
