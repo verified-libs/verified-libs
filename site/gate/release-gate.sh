@@ -132,8 +132,7 @@ same_as() {   # once, on the full release: the file as the pages had it before t
     python3 -I site/gate/contract_same.py site/data/contract.json "$OUT/contract-same-as.json" "$SAME" \
         ${PREV:+--left "$PREV" RELEASE}
 }
-prose() { VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --write \
-          && VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --check; }
+prose() { VL_TREE="$TREE" VL_LAB="$LAB" python3 -I "$LAB/lab/tools/prose_counts.py" --check; }   # written by regenerate.sh
 public_tree() {   # the reviewer's rule (2026-12-07): nothing public disappears or changes at a release unseen
     [ -n "$PREV" ] || { echo "no --previous: the release tree was not compared with the previous public tree"; return 1; }
     python3 -I site/gate/public_tree.py "$PREV" "$TREE" site/gate/public-tree-changes.tsv \
