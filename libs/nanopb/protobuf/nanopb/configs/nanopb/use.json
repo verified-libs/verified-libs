@@ -1,0 +1,100 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "claims": {
+  "A1": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "its documentation at the pin"
+   }
+  },
+  "C1": {
+   "class": "judged",
+   "note": {
+    "text": "fixed sizes from .options; decode fails past them",
+    "where": "nanopb docs/reference.md (max_size, max_count) at 93550bb52a62"
+   }
+  },
+  "M1": {
+   "class": "judged",
+   "note": {
+    "text": "untrusted data gives \"garbage in, garbage out\", never an overflow",
+    "where": "nanopb docs/security.md:34-40 at 93550bb52a62"
+   },
+   "quote": "Invalid/malicious data in these will cause \"garbage in, garbage out\" behaviour. It will not cause buffer overflows, information disclosure or other security problems",
+   "where": "docs/security.md:34-37 at 93550bb52a62"
+  },
+  "M2": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated beyond the invariants",
+    "where": "nanopb docs/security.md at 93550bb52a62"
+   }
+  },
+  "P1": {
+   "class": "judged",
+   "note": {
+    "text": "proto2 supported",
+    "where": "nanopb docs at 93550bb52a62"
+   }
+  },
+  "U1": {
+   "class": "observed",
+   "note": {
+    "text": "checked only with PB_VALIDATE_UTF8 (not set in our build)",
+    "where": "nanopb docs/reference.md:23 at 93550bb52a62"
+   },
+   "quote": "`PB_VALIDATE_UTF8`: Check whether incoming strings are valid UTF-8 sequences.",
+   "where": "docs/reference.md:23 at 93550bb52a62"
+  },
+  "V1": {
+   "class": "judged",
+   "note": {
+    "text": "a codec of the format: the minimum every codec claims",
+    "where": "nanopb docs at 93550bb52a62"
+   }
+  },
+  "V2": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "its documentation at the pin"
+   }
+  }
+ },
+ "config": "pb_nanopb",
+ "full_name": "nanopb 0.4.9.3 (C)",
+ "id": "nanopb",
+ "kind": "protobuf",
+ "lang": "C",
+ "licence": "Zlib",
+ "method_notes": [
+  {
+   "text": "nanopb checks UTF-8 in strings only with `PB_VALIDATE_UTF8`, which our build does not set (its `docs/reference.md`); its decode does no such check here.",
+   "where": "docs/reference.md:23, :1101 at 93550bb (PB_VALIDATE_UTF8)"
+  }
+ ],
+ "own": false,
+ "read_class": "within",
+ "repository": "https://github.com/nanopb/nanopb",
+ "schema": "vl-use/1"
+}

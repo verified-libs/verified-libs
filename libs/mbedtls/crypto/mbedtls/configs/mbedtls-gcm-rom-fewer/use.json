@@ -1,0 +1,148 @@
+{
+ "aead": {
+  "added": {
+   "text": "in the streamed operation: mbedtls_gcm_init and mbedtls_gcm_setkey, which its start needs; no mbedtls_gcm_free. Opened in the streamed form, which is not timed, the adapter compares the tag",
+   "where": "kinds/crypto/adapter_mbedtls_gcm.c"
+  },
+  "after_refusal": {
+   "text": "nothing is said of the output after a refused tag",
+   "where": "include/mbedtls/gcm.h at v3.6.8"
+  },
+  "buffers": {
+   "text": "The output buffer \\p output can be the same as the input buffer \\p input. If \\p output is greater than \\p input, they cannot overlap.",
+   "where": "include/mbedtls/gcm.h:181-183 at v3.6.8"
+  },
+  "limits": {
+   "text": "The tag can have a maximum length of 16 Bytes. ... This must be at least four.",
+   "where": "include/mbedtls/gcm.h:328-334 at v3.6.8"
+  },
+  "tables": {
+   "text": "in flash",
+   "where": "library/aes.c:134 at v3.6.8"
+  },
+  "tag_check": {
+   "text": "#MBEDTLS_ERR_GCM_AUTH_FAILED if the tag does not match.",
+   "where": "include/mbedtls/gcm.h:207 at v3.6.8"
+  }
+ },
+ "after_refusal": "not stated",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "both",
+ "build": {
+  "is": "own",
+  "note": {
+   "text": "The library on the two options: \"Using precomputed ROM tables reduces RAM usage by ~8kb\" and \"Uncommenting this macro omits 75% of the AES tables from ROM / RAM\"",
+   "where": "include/mbedtls/mbedtls_config.h:553, 580-581 at v3.6.8"
+  },
+  "options": [
+   "-DMBEDTLS_CONFIG_FILE=\"vl_mbedtls_gcm_config.h\"",
+   "-DMBEDTLS_AES_ROM_TABLES",
+   "-DMBEDTLS_AES_FEWER_TABLES"
+  ],
+  "why": {
+   "text": "Built with AES and GCM alone, without MBEDTLS_CIPHER_C: with the library's shipped configuration GCM takes its AES context from the heap at each key setup (library/cipher.c:256, library/cipher_wrap.c:249), and these boards have none in our program. \"In particular, the CCM and GCM modules no longer depend on MBEDTLS_CIPHER_C.\"",
+   "where": "ChangeLog:940-941 at v3.6.8"
+  }
+ },
+ "config": "adapter_mbedtls_gcm_rom_fewer",
+ "documented_timing": {
+  "quote": "The pure software implementation in Mbed TLS implementation uses lookup tables, which are vulnerable to timing attacks. ... The pure software implementation of GCM also uses lookup tables for GHASH multiplication. Its table accesses depend on data derived from the key and processed message, and are vulnerable to timing attacks even if the block cipher implementation itself does not use lookup tables.",
+  "where": "SECURITY.md:127-133 at v3.6.8"
+ },
+ "full_name": "Mbed TLS mbedtls_gcm, MBEDTLS_AES_ROM_TABLES, MBEDTLS_AES_FEWER_TABLES (C)",
+ "id": "mbedtls-gcm-rom-fewer",
+ "key_lens": [
+  16,
+  24,
+  32
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "Mbed TLS",
+ "licence": "Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later license.",
+ "nonce_lens": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  "longer"
+ ],
+ "notes": [
+  {
+   "text": "Built with AES and GCM alone, without MBEDTLS_CIPHER_C: with the library's shipped configuration GCM takes its AES context from the heap at each key setup (library/cipher.c:256, library/cipher_wrap.c:249), and these boards have none in our program. \"In particular, the CCM and GCM modules no longer depend on MBEDTLS_CIPHER_C.\"",
+   "where": "ChangeLog:940-941 at v3.6.8"
+  }
+ ],
+ "options": [
+  "-DMBEDTLS_CONFIG_FILE=\"vl_mbedtls_gcm_config.h\"",
+  "-DMBEDTLS_AES_ROM_TABLES",
+  "-DMBEDTLS_AES_FEWER_TABLES"
+ ],
+ "own": false,
+ "primitive": "aes-gcm",
+ "repository": "https://github.com/Mbed-TLS/mbedtls.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_wolfssl_gcm",
+ "time": "2026-12-24T16:15:43Z",
+ "bench_commit": "569541fe9361",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers",
+  "i386",
+  "x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)"
+ ],
+ "sets": [
+  {
+   "name": "Wycheproof, valid",
+   "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 190,
+   "passed": 190
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 81,
+   "passed": 81
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 5625,
+   "passed": 5625
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 5625,
+   "passed": 5625
+  },
+  {
+   "name": "counter wrap, ours",
+   "source": "generated (ours, bench/gcm_wrap_vectors.py), answers of our own second implementation and OpenSSL's; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 279,
+   "passed": 279
+  },
+  {
+   "name": "long messages",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 2,
+   "passed": 2
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 1609,
+   "passed": 1609
+  },
+  {
+   "name": "refusals",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 632,
+   "passed": 632
+  },
+  {
+   "name": "shorter tags",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 1744,
+   "passed": 1744
+  },
+  {
+   "name": "pointer offsets and repeated calls",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386, x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)",
+   "vectors": 462,
+   "passed": 462
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 960,
+  "passed": 960,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386",
+   "x86_64 with GCM_INT_MUL_32_ONLY (the GHASH of the Cortex-M0+ boards)"
+  ]
+ },
+ "rows": {
+  "adapter_wolfssl_gcm": {}
+ },
+ "not_defined_by_c": [],
+ "primitive": "aes-gcm",
+ "not_taken": [
+  {
+   "name": "Wycheproof, valid",
+   "vectors": 39,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "Wycheproof, empty nonces",
+   "vectors": 6,
+   "why": "a nonce without a byte, which AES-GCM does not have"
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "vectors": 18000,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "vectors": 18000,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "in place",
+   "vectors": 1609,
+   "why": "the library's own words do not say that it seals in place"
+  },
+  {
+   "name": "streamed",
+   "vectors": 2814,
+   "why": "streaming is an option of the library (WOLFSSL_AESGCM_STREAM), not in this build"
+  }
+ ],
+ "refused_output": [
+  "zeroed"
+ ]
+}

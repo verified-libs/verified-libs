@@ -1,0 +1,24 @@
+# the configurations of the protobuf kind (2026-12-12): configuration (adapter), field, words, where; written once from kinds/protobuf/configs.txt and the pages' tables of release-22 (site/protobuf_data.py); no library quote yet (kinds/protobuf/claims.tsv waits for the owner's go); read by write_configs.py --kind protobuf
+pb_nanopb	licence	Zlib	kinds/protobuf/LICENSE-NOTES.md
+pb_nanopb	repository	https://github.com/nanopb/nanopb	-
+pb_nanopb	read-class	within	-
+pb_nanopb	method-note	nanopb checks UTF-8 in strings only with `PB_VALIDATE_UTF8`, which our build does not set (its `docs/reference.md`); its decode does no such check here.	docs/reference.md:23, :1101 at 93550bb (PB_VALIDATE_UTF8)
+# 2026-12-12, the owner's go: each point of the host tests, from kinds/protobuf/claims.tsv's shown rows read again at the pin: the library's own words (claim-<point>, where none: no row), the claims file's phrase as our note, and the class
+pb_nanopb	claim-V1-note	a codec of the format: the minimum every codec claims	nanopb docs at 93550bb52a62
+pb_nanopb	claim-V1-class	judged	-
+pb_nanopb	claim-V2-note	nothing stated	its documentation at the pin
+pb_nanopb	claim-V2-class	observed	-
+pb_nanopb	claim-A1-note	nothing stated	its documentation at the pin
+pb_nanopb	claim-A1-class	observed	-
+pb_nanopb	claim-M1	Invalid/malicious data in these will cause "garbage in, garbage out" behaviour. It will not cause buffer overflows, information disclosure or other security problems	docs/security.md:34-37 at 93550bb52a62
+pb_nanopb	claim-M1-note	untrusted data gives "garbage in, garbage out", never an overflow	nanopb docs/security.md:34-40 at 93550bb52a62
+pb_nanopb	claim-M1-class	judged	-
+pb_nanopb	claim-M2-note	nothing stated beyond the invariants	nanopb docs/security.md at 93550bb52a62
+pb_nanopb	claim-M2-class	observed	-
+pb_nanopb	claim-C1-note	fixed sizes from .options; decode fails past them	nanopb docs/reference.md (max_size, max_count) at 93550bb52a62
+pb_nanopb	claim-C1-class	judged	-
+pb_nanopb	claim-U1	`PB_VALIDATE_UTF8`: Check whether incoming strings are valid UTF-8 sequences.	docs/reference.md:23 at 93550bb52a62
+pb_nanopb	claim-U1-note	checked only with PB_VALIDATE_UTF8 (not set in our build)	nanopb docs/reference.md:23 at 93550bb52a62
+pb_nanopb	claim-U1-class	observed	-
+pb_nanopb	claim-P1-note	proto2 supported	nanopb docs at 93550bb52a62
+pb_nanopb	claim-P1-class	judged	-

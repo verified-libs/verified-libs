@@ -1,0 +1,25 @@
+# ccm 0.6.1's glue crate of the cryptographic-primitives kind: the crate behind a C interface (src/lib.rs), built as a static
+# library per configuration (bench/hostbuild.py, bench/onecrypto.py), offline and locked, from the crates fetch.sh
+# fetched (libs.lock).
+[package]
+name = "vl-rustcrypto-ccm"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "vl_rustcrypto_ccm"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+# without the default features alloc and getrandom, which need a heap and a system's random numbers
+ccm = { version = "=0.6.1", default-features = false }
+aes = { version = "=0.9.4", default-features = false }
+
+[profile.release]
+opt-level = 2
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
