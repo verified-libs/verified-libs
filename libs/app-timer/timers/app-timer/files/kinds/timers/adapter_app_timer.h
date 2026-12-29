@@ -1,5 +1,5 @@
-/* app_timer (eriknyquist/app_timer, app_timer.c and app_timer_api.h), pinned in libs.lock at 56f1c98
- * (APP_TIMER_VERSION "v1.0.0"). The body of its four configurations, one per documented counter option (README.rst
+/* app_timer (eriknyquist/app_timer, app_timer.c and app_timer_api.h), pinned in libs.lock at 63f5dce
+ * (APP_TIMER_VERSION "v1.0.1"). The body of its four configurations, one per documented counter option (README.rst
  * "Build options"): each adapter_app_timer*.c sets AT_NAME, AT_PFX, AT_TITLE and its option (none,
  * APP_TIMER_CONTINUOUS_COUNTER, APP_TIMER_FREERUNNING_COUNTER, APP_TIMER_RECONFIG_WITHOUT_STOPPING), then includes this
  * file, which compiles the library into that configuration's object, unchanged; its public functions get the
@@ -19,7 +19,7 @@
  *   well: its counter keeps counting past the target count (README.rst "Choosing a counter option") and a new period
  *   can be set while it runs.
  * - The compare's match, in both models, as the author's (2026-12-18, the project inbox) and his example models
- *   (56f1c98, example_hw_models/arduino_uno/hw_model/arduino_app_timer.c): a match the hardware has latched and the
+ *   (63f5dce, example_hw_models/arduino_uno/hw_model/arduino_app_timer.c): a match the hardware has latched and the
  *   interrupt has not taken is not lost while the compare interrupt is off (set_timer_running(false)) or while
  *   interrupts are off (set_interrupts_enabled: the test's timer_irq_disable keeps it pending); it is cleared only by
  *   a new period (set_timer_period_counts: "Clear any compare match flag left over from the previous period",
