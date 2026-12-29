@@ -18,7 +18,7 @@
  *   The default model serves APP_TIMER_FREERUNNING_COUNTER alone and APP_TIMER_RECONFIG_WITHOUT_STOPPING alone as
  *   well: its counter keeps counting past the target count (README.md "Choosing a counter option") and a new period
  *   can be set while it runs.
- * - The compare's match, in both models, as the author's (2026-12-18, the project inbox) and his example models
+ * - The compare's match, in both models, as the author's (2026-12-18, the project inbox) and the author's example models
  *   (63f5dce, example_hw_models/arduino_uno/hw_model/arduino_app_timer.c): a match the hardware has latched and the
  *   interrupt has not taken is not lost while the compare interrupt is off (set_timer_running(false)) or while
  *   interrupts are off (set_interrupts_enabled: the test's timer_irq_disable keeps it pending); it is cleared only by
@@ -29,8 +29,9 @@
  *   interrupt still pending for the old period (hw_period: vt_cancel, in both models); set_interrupts_enabled saves the
  *   state when it disables and gives it back when it enables (hw_irq), so calls may nest. Its third, for a counter that
  *   resets at the target count (:226-230), does not arise: neither model's counter resets.
- * - The running count is the documented APP_TIMER_RUNNING_COUNT_UINT64, as since v0.9.0, so that the records compare. The
- *   longest period is 31/32 of the running count's range (app_timer_api.h:363-364): with 64 bits above any 32-bit delay.
+ * - The running count is the library's default, 32 bits, since v1.0.1, which handles its wrap. Up to v1.0.0 our build used
+ *   APP_TIMER_RUNNING_COUNT_UINT64, so the costs measured then are not of the same build. The longest period, and max_delay
+ *   here, is 31/32 of the running count's range (app_timer_api.h:363-364); the tests give at most 2^29.
  * - app_timer_start refuses a delay of 0 (APP_TIMER_INVALID_PARAM): min_delay 1.
  * - app_timer_stop returns APP_TIMER_OK whether or not the timer was pending: stop is -1, "the library does not say".
  * - The library's state is in statics of its file; app_timer_init runs once (_initialized). Its file is compiled
@@ -40,7 +41,6 @@
 #include <stdint.h>
 #include <string.h>
 #include "timer.h"
-#define APP_TIMER_RUNNING_COUNT_UINT64
 #define AT_CAT2(a, b) a##b
 #define AT_CAT(a, b) AT_CAT2(a, b)
 #define app_timer_target_count_reached AT_CAT(AT_PFX, target_count_reached)
@@ -183,7 +183,7 @@ static void at_expire(void) { hw_taken(); app_timer_target_count_reached(); }   
 
 const timer_adapter AT_NAME = {
     .name = AT_TITLE, .init = at_init, .start = at_start, .stop = at_stop, .expire = at_expire, .poll = 0,
-    .width = 32, .max_delay = 0xFFFFFFFFu, .min_delay = 1,
+    .width = 32, .max_delay = 0xFFFFFFFFu - 0xFFFFFFFFu / 32u, .min_delay = 1,
     /* documented: no bound on lateness, nothing on order (claims.tsv) */
     .late = 0, .late_doc = 0, .early = 0, .order_doc = ORDER_NONE, .stop_doc = 0,
 };
