@@ -1172,9 +1172,11 @@ Every library passes every judged point there. What was observed of the points t
 also in [`kinds/timers/README.md`](../../kinds/timers/README.md) ("The points not documented"):
 - how late an alarm fires where no bound is documented: rtic-time up to 1 tick after it; the others by the end
   of the first service at or after it;
-- the order of alarms that expire together, where none is documented: timeout.c not
-  always in the order of their due times; the others in that order;
-- in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP and timeout.c
-  lose alarms in some trials; embassy-time and rtic-time showed nothing.
+- the order of alarms that expire together, where none is documented: not always that of their due times with timeout.c
+  and with embedded-coro's soft timers (which document an order by priority); the others in that order;
+- in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP, timeout.c
+  and embedded-coro's soft timers lose alarms in some trials; with wheel-machines, whose calls take the wheel by
+  `&mut self` (in Rust an interrupt may share it only behind a lock, and our test has none), an alarm is lost, a call
+  does not return or the library panics in some; embassy-time, rtic-time and embedded-coro's hard timers showed nothing.
 
 </details>

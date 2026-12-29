@@ -25,7 +25,8 @@ The time is virtual: it is the test's own count, the same on the host and on the
 accurate a timer is on a chip. A compare written at or behind the count is missed until the count comes round.
 
 <span id="the-libraries-and-their-versions"></span>Every library is compiled unchanged. Ours are the ports and
-drivers on the test's time, embassy-time's time driver and rtic-time's backend.
+drivers on the test's time, embassy-time's time driver, rtic-time's backend and the ticker interface of Mbed
+CE's queue.
 
 | Configuration | Licence | Version (commit) | The expiry runs | Time width |
 |---|---|---|---|---|
@@ -36,6 +37,10 @@ drivers on the test's time, embassy-time's time driver and rtic-time's backend.
 | rtic-time (Rust) | MIT OR Apache-2.0 | 3.1.0 (`fdb6fdb`) | in the timer interrupt | 32 bits |
 | equeue | MIT | 1.1.0 (`3a8a8b1`) | in the main loop | 32 bits |
 | timeout.c, timing wheel | MIT | `671d204` (TIMEOUT_VERSION 0x20160226; no tag named) | in the main loop | 64 bits |
+| Mbed CE's ticker queue, behind `Timeout` and `Ticker` | Apache-2.0 | `016ad04` (no release tag) | in the timer interrupt | 32 bits |
+| wheel-machines, hierarchical timing wheel (Rust) | MIT | 0.8.0 (`4ead3f3`) | in the main loop | 64 bits |
+| embedded-coro, hard timers | MIT | 1.0.0 (`d2d7b3b`) | in the periodic tick interrupt | 32 bits |
+| embedded-coro, soft timers | MIT | 1.0.0 (`d2d7b3b`) | in the main loop | 32 bits |
 
 ## <span id="one-context"></span>Cycles
 
@@ -55,8 +60,9 @@ start state. A number on the pages is the mean, less the cost of reading the cyc
 over the placements, first pass. Our reference without a lock is timed in the same images.
 
 A timed call includes the library's calls into the test's time source, which stands where a board's timer
-driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, our
-reference); one that only polls does not (MultiTimer, lwIP).
+driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, Mbed CE's ticker
+queue, our reference); one that only polls does not (MultiTimer, lwIP, wheel-machines, embedded-coro's soft
+timers).
 
 ## Bytes
 
@@ -91,8 +97,8 @@ After every step each alarm is compared with a model of ours:
 **What a pass means.** A point the library documents is judged: a pass, or a finding. A point it says nothing
 about is observed and reported, never failed; C1 and C4 are judged for every library
 ([what each documents](results-timers.md#what-each-library-documents)). ThreadX documents one tick early,
-so C2 allows it one tick. No library states a bound on lateness. A pass is not a proof: a trial
-covers the states it tried.
+so C2 allows it one tick. Only wheel-machines states a bound on lateness: once it
+is caught up, every alarm due has fired. A pass is not a proof: a trial covers the states it tried.
 
 **On the host** the scenario test runs 64 random sequences of 20,000 steps for each start of the count (0 and,
 below 64 bits, just before the top), with and without time passing inside a call, plain and with ASan and UBSan.
@@ -157,6 +163,8 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-new-rows"></span>**PUBDAY**: four new rows: Mbed CE's ticker queue, wheel-machines, and embedded-coro's hard timers and soft
+  timers.
 - <span id="log-2026-12-29-not-shown"></span>**2026-12-29**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27**: fewer rows in the tables, the comparison and the counts. No other number changes.
