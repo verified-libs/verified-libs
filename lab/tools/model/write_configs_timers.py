@@ -240,6 +240,8 @@ def main(tree, out):
         runs = list(first_pass(rec).values())
         date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
         run = {k: rec.get(k) for k in ("board", "board_decoded", "clock_hz", "code_location", "mode")}
+        if "calls_per_case" in rec:   # tools-v1.21.51: the timed calls of a case, {"off", "on"} (until then 256 in both)
+            run["calls_per_case"] = rec["calls_per_case"]
         R.append((ad, "cycles", b, None, date, {"values": cycles_of(runs, "results", rec["ops"]), "run": run,
                                                 "source": [rel], "records_in_release": not held(rel),
                                                 "tools": tools(rel, rec) or (placed_tools(f) if dated else None)}))

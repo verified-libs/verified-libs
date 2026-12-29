@@ -33,7 +33,7 @@ writes_of() { sed -n 's/.*done: [0-9]* runs, [0-9]* without a file, \([0-9]*\) f
 nofile_of() { sed -n 's/.*done: [0-9]* runs, \([0-9]*\) without a file.*/\1/p' "$1" | tail -n 1; }
 bad() { grep -qE 'STOPPED|NOT AS EXPECTED|NOT CAUGHT|stopped at|\(within\): FAIL|\(ours\): FAIL|NO RUN FILE' "$1"; }
 case $FB in
-    rp2350)    IW=60; ITS=5000; ITR=19800; CWS=30; CTS=5400; CWF=60; CTF=86400 ;;
+    rp2350)    IW=60; ITS=5000; ITR=19800; CWS=30; CTS=5400; CWF=15; CTF=86400 ;;
     stm32g0b1) IW=10; ITS=1500; ITR=59400; CWS=20; CTS=3600; CWF=40; CTF=43200 ;;
     samd20)    IW=10; ITS=1500; ITR=88200; CWS=20; CTS=3600; CWF=60; CTF=43200 ;;
     stm32h723) IW=10; ITS=1500; ITR=9000;  CWS=10; CTS=1800; CWF=20; CTF=21600 ;;
