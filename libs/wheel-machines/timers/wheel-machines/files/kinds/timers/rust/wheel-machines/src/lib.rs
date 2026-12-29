@@ -9,8 +9,9 @@
 //! - A stop is `cancel(handle)`: the id (it was registered and is removed), or `Refusal::Stale` ("already cancelled, already
 //!   drained, or never issued", src/lib.rs:320-322): both are given as the library's answer. An alarm never started has
 //!   no handle: it was not pending.
-//! - The wheel and the handles are plain values in static memory, with no lock: everything runs in one context. The wheel is
-//!   built by init, not as a static's first value: its table is not zero when empty and would stand in the flash as well.
+//! - The wheel and the handles are plain values in static memory, with no lock: everything runs in one context. The empty
+//!   wheel is a constant in flash (its table is not zero when empty), and init copies it into place: built at run time it
+//!   stands on the stack first, about 8 KB, more than the smallest board has.
 #![cfg_attr(target_os = "none", no_std)]
 
 #[cfg(target_os = "none")]
@@ -31,6 +32,7 @@ extern "C" {
 }
 
 const N: usize = 128;
+static EMPTY: Wheel<u32, N> = Wheel::starting_at(0, 0);
 static mut WHEEL: MaybeUninit<Wheel<u32, N>> = MaybeUninit::uninit();
 static mut HANDLES: [Option<Handle>; N] = [None; N];
 
@@ -42,8 +44,11 @@ unsafe fn wheel() -> &'static mut Wheel<u32, N> {
 #[no_mangle]
 pub extern "C" fn vl_wheel_init() {
     unsafe {
-        (*addr_of_mut!(WHEEL)).write(Wheel::starting_at(0, vt_now()));
-        addr_of_mut!(HANDLES).write([None; N]);
+        core::ptr::copy_nonoverlapping(&EMPTY, addr_of_mut!(WHEEL).cast(), 1);
+        for slot in (*addr_of_mut!(HANDLES)).iter_mut() {
+            *slot = None;
+        }
+        let _ = wheel().advance(vt_now()); // to the test's count: 0 in the board images, also 2^40 in the host tests
     }
 }
 
