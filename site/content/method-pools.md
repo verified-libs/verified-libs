@@ -177,8 +177,8 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
-- <span id="log-PUBDAY-not-shown"></span>**PUBDAY**: fewer rows in the tables, the comparison and the counts. No other number changes.
-- <span id="log-PUBDAY-long-calls"></span>**PUBDAY**: the limit of the interrupt sweep on the Pico 2 with the cache off names pool-allocator, whose
+- <span id="log-2026-12-29-not-shown"></span>**2026-12-29**: fewer rows in the tables, the comparison and the counts. No other number changes.
+- <span id="log-2026-12-29-long-calls"></span>**2026-12-29**: the limit of the interrupt sweep on the Pico 2 with the cache off names pool-allocator, whose
   calls it does not cover to the end in most of its cases ([above](#use-from-interrupts)). No number changed.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-26-measured-again"></span>**2026-12-26**: RIOT memarray measured again without `-ffreestanding` on the four boards that are not

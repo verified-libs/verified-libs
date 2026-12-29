@@ -309,9 +309,9 @@ users can pick it.
 
 The last three; all are in the [change log](changes.md).
 
-- <span id="log-PUBDAY-ranges"></span>**PUBDAY, Ranges in the notes of the results page counted again.** They had not followed the
+- <span id="log-2026-12-29-ranges"></span>**2026-12-29, Ranges in the notes of the results page counted again.** They had not followed the
   tables. No measurement changed.
-- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Fewer rows in the tables, the comparison and the counts.** No other number changes.
+- <span id="log-2026-12-29-not-shown"></span>**2026-12-29, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 
 <span id="log-2026-12-27-shorter-texts"></span>

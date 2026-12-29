@@ -7,9 +7,9 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 
 ## December 2026
 
-- <span id="log-PUBDAY-ranges"></span>**PUBDAY, Ranges in the notes of the results page counted again.** They had not followed the
+- <span id="log-2026-12-29-ranges"></span>**2026-12-29, Ranges in the notes of the results page counted again.** They had not followed the
   tables. No measurement changed.
-- <span id="log-PUBDAY-not-shown"></span>**PUBDAY, Fewer rows in the tables, the comparison and the counts.** No other number changes.
+- <span id="log-2026-12-29-not-shown"></span>**2026-12-29, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-27-shorter-texts"></span>**2026-12-27, Shorter texts on the site**, and this change log on a page of its own. No result changed.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27, Fewer rows in the tables, the comparison and the counts.** No other number
