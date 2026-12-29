@@ -1,0 +1,6 @@
+000100-mbed-ticker-01	adapter_mbed_ticker	C2	nothing stated: never early is judged	hal/include/hal/ticker_api.h at 016ad04 (no statement)	judged
+000100-mbed-ticker-02	adapter_mbed_ticker	C2a	ticker_insert_event_us: "The event will be executed in timestamp - ticker_read_us() us"; no bound on how late	hal/include/hal/ticker_api.h:200 at 016ad04	observed
+000100-mbed-ticker-03	adapter_mbed_ticker	C3	nothing stated	hal/include/hal/ticker_api.h at 016ad04 (no statement)	observed
+000100-mbed-ticker-04	adapter_mbed_ticker	stop's answer	ticker_remove_event returns nothing: "Remove an event from the queue"	hal/include/hal/ticker_api.h:171-176 at 016ad04	not applicable (the adapter gives no answer)
+000100-mbed-ticker-05	adapter_mbed_ticker	S1	"IRQ handler that goes through the events to trigger overdue events"; Timeout: "Synchronization level: Interrupt safe"	hal/include/hal/ticker_api.h:165; drivers/include/drivers/Timeout.h:34 at 016ad04	within its documentation
+000100-mbed-ticker-06	adapter_mbed_ticker	S2	Timeout and TimerEvent, whose calls these are: "Synchronization level: Interrupt safe"	drivers/include/drivers/Timeout.h:34; drivers/include/drivers/TimerEvent.h:35 at 016ad04	within its documentation

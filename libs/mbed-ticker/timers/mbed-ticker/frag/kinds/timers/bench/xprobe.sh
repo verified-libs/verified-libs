@@ -1,0 +1,3 @@
+000200-mbed-ticker-01	try mbed_ticker -Ishims/mbed -I$L/mbed-ticker/hal/include -I$L/mbed-ticker/platform/include -DMBED_CONF_TARGET_CUSTOM_TICKERS=1 -DNDEBUG -c adapter_mbed_ticker.c
+000200-mbed-ticker-02	try mbed_ticker_api -Ishims/mbed -I$L/mbed-ticker/hal/include -I$L/mbed-ticker/platform/include -DMBED_CONF_TARGET_CUSTOM_TICKERS=1 -DNDEBUG -c $L/mbed-ticker/hal/source/mbed_ticker_api.c
+000200-mbed-ticker-03	try mbed_critical -Ishims/mbed -I$L/mbed-ticker/hal/include -I$L/mbed-ticker/platform/include -DMBED_CONF_TARGET_CUSTOM_TICKERS=1 -DNDEBUG -c $L/mbed-ticker/platform/source/mbed_critical.c
