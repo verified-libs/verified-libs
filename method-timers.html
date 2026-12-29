@@ -69,13 +69,6 @@ drivers on the test's time, embassy-time's time driver and rtic-time's backend.<
 <td>32 bits</td>
 </tr>
 <tr>
-<td>Contiki-NG <code>ctimer</code></td>
-<td>BSD-3-Clause</td>
-<td>5.2 (<code>4ccd1a3</code>)</td>
-<td>in the main loop, on a periodic tick</td>
-<td>32 bits</td>
-</tr>
-<tr>
 <td>embassy-time-queue-utils, generic queue (Rust)</td>
 <td>MIT OR Apache-2.0</td>
 <td>0.3.2 (<code>58979ca</code>)</td>
@@ -244,8 +237,7 @@ all trials of the series' run on that board, those of a scenario not shown for t
 <h2 id="what-differs-per-board">What differs per board</h2>
 <ul>
 <li>On the Raspberry Pi Pico 2 the sweep has 1 pending alarm only: with the cache off its code runs from the QSPI
-    flash, and the full sweep would take days. For Contiki-NG's timed calls there the runner waits up to 1200 s, as
-    the usual 400 s are not enough (<code>--max-wait</code>); the wait is in no number.</li>
+    flash, and the full sweep would take days.</li>
 <li>What the cache switch covers and the flash wait states: <a href="method-crc.html#what-differs-per-board">the CRC method</a>.</li>
 </ul>
 <h2 id="what-is-not-measured">What is not measured</h2>
@@ -270,6 +262,7 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
+<li><span id="log-2026-12-29-not-shown"></span><strong>2026-12-29</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-28-not-shown"></span><strong>2026-12-28</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-27-not-shown"></span><strong>2026-12-27</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-23-versions"></span><strong>2026-12-23</strong>: the table's version of ThreadX corrected: 6.5.2.202603b (not
@@ -279,7 +272,7 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <li><span id="log-2026-12-17-late-at-the-end"></span><strong>2026-12-17</strong>: where no bound on lateness is documented, a host sequence now runs on up to 2^20 ticks past the
     last due time: an alarm that fires there is late (C2a), one that does not is a C1 fault. No shown result changes.</li>
 <li><span id="log-2026-12-12-not-applicable"></span><strong>2026-12-12</strong>: S2's results of the libraries whose documentation does not cover it (MultiTimer, lwIP,
-    Contiki-NG, embassy-time-queue-utils, rtic-time) are no longer shown. No number changes.</li>
+    embassy-time-queue-utils, rtic-time) are no longer shown. No number changes.</li>
 <li><span id="log-2026-12-04-not-shown"></span><strong>2026-12-04</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-11-29-cost"></span><strong>2026-11-29</strong>: a second series: flash, RAM and cycles where nothing interrupts (<a href="#one-context">above</a>). No number of
     the interrupt sweep changes.</li>

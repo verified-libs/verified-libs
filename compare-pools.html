@@ -12,7 +12,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Memory pool benchmark on Cortex-M", "description": "Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts.", "url": "https://verified-libs.org/compare-pools.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles of one alloc", "cycles of one free", "cycles of creating the pool", "flash bytes", "RAM bytes", "what an interrupt at every cycle of a call showed"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/pools.json"}], "dateModified": "2026-12-28"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Memory pool benchmark on Cortex-M", "description": "Compare fixed-block memory pool libraries on Cortex-M0+, M4, M7 and M33: cycles per alloc and free, flash, RAM, and use from interrupts.", "url": "https://verified-libs.org/compare-pools.html", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "verified-libs", "url": "https://verified-libs.org/"}, "isAccessibleForFree": true, "variableMeasured": ["cycles of one alloc", "cycles of one free", "cycles of creating the pool", "flash bytes", "RAM bytes", "what an interrupt at every cycle of a call showed"], "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://verified-libs.org/data/pools.json"}], "dateModified": "2026-12-29"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <title>Memory pool benchmark on Cortex-M - verified-libs</title></head>
@@ -61,12 +61,12 @@ last row is the same list without a lock, the baseline.</li>
 </details>
 <p id="cmp-note"></p>
 <p id="cmp-count" class="mute" aria-live="polite"></p>
-<div class="onectx" id="pools-onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board, with controls that must be caught (<a href="method-pools.html#use-from-interrupts">method</a>). The last column says what it observed. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the column says not documented. The column is part of no score. The cycles are of one context.</div>
+<div class="onectx" id="pools-onectx"><strong>Use from interrupts was tested</strong> in a series of its own, the concurrency series: an interrupt at every cycle of a call, on every board (one limit for long calls on the Pico 2: <a href="method-pools.html#use-from-interrupts">method</a>), with controls that must be caught. The last column says what it observed. A library is tested only in the use its documentation covers: where it documents no use from interrupts, the column says not documented. The column is part of no score. The cycles are of one context.</div>
 <div class="viewsw" role="group" aria-label="Table form"><button type="button" value="cmpt" aria-pressed="true">Compact</button><button type="button" value="all" aria-pressed="false">All columns</button></div>
 <div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Configuration|?Score|Cycles, alloc|Cycles, free|?observed"></table></div>
 <p class="mute">Is a library missing? <a href="index.html#suggest-a-library">Suggest one</a>.</p>
 <h2 id="libraries">The libraries compared here</h2>
-<p><a href="lib-atomic-pool.html">atomic-pool</a> (Rust), <a href="lib-c-allocator.html">C_Allocator</a> (C), <a href="lib-cmsis-rtx-mempool.html">CMSIS-RTX</a> (C), <a href="lib-contiki-ng-ringbuf.html">Contiki-NG</a> (C), <a href="lib-heapless.html">heapless</a> (Rust), <a href="lib-lwip.html">lwIP</a> (C), <a href="lib-memorypool.html">MemoryPool</a> (C++), <a href="lib-memx.html">memx</a> (C), <a href="lib-pool-allocator.html">pool-allocator</a> (C), <a href="lib-riot-tsrb.html">RIOT</a> (C), <a href="lib-threadx.html">ThreadX</a> (C).</p>
+<p><a href="lib-atomic-pool.html">atomic-pool</a> (Rust), <a href="lib-c-allocator.html">C_Allocator</a> (C), <a href="lib-cmsis-rtx-mempool.html">CMSIS-RTX</a> (C), <a href="lib-heapless.html">heapless</a> (Rust), <a href="lib-lwip.html">lwIP</a> (C), <a href="lib-memorypool.html">MemoryPool</a> (C++), <a href="lib-memx.html">memx</a> (C), <a href="lib-pool-allocator.html">pool-allocator</a> (C), <a href="lib-riot-tsrb.html">RIOT</a> (C), <a href="lib-threadx.html">ThreadX</a> (C).</p>
 <div style="overflow-wrap:anywhere">
 <details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
 <ul id="cmp-src"></ul>
@@ -92,7 +92,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
 (<a href="method-pools.html#the-comparison-pages-score">method</a>).</p>
 </details>
 </div>
-<script type="application/json" id="libpages">{"CMSIS-RTX": "lib-cmsis-rtx-mempool.html", "Contiki-NG": "lib-contiki-ng-ringbuf.html", "Eclipse ThreadX": "lib-threadx.html", "Luhaosong001/memx": "lib-memx.html", "RIOT": "lib-riot-tsrb.html", "aajll/pool-allocator": "lib-pool-allocator.html", "bertmelis/MemoryPool": "lib-memorypool.html", "embassy-rs/atomic-pool": "lib-atomic-pool.html", "endurodave/C_Allocator": "lib-c-allocator.html", "heapless": "lib-heapless.html", "lwIP": "lib-lwip.html"}</script><script type="application/json" id="poolsdata">{
+<script type="application/json" id="libpages">{"CMSIS-RTX": "lib-cmsis-rtx-mempool.html", "Eclipse ThreadX": "lib-threadx.html", "Luhaosong001/memx": "lib-memx.html", "RIOT": "lib-riot-tsrb.html", "aajll/pool-allocator": "lib-pool-allocator.html", "bertmelis/MemoryPool": "lib-memorypool.html", "embassy-rs/atomic-pool": "lib-atomic-pool.html", "endurodave/C_Allocator": "lib-c-allocator.html", "heapless": "lib-heapless.html", "lwIP": "lib-lwip.html"}</script><script type="application/json" id="poolsdata">{
  "schema": "pools-data/2",
  "about": {
   "published": "false while there is no cycles result: the first board series is not published yet",
@@ -240,7 +240,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
     "source": "src/lib.rs:35 at ab88f3c (code)"
    },
    "version": "2.0.1",
-   "tools": "tools-v1.19.0",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": {
      "quote": "unsafe impl<T, const N: usize, const K: usize> Sync for PoolStorageImpl<T, N, K> {}",
@@ -313,7 +313,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
     "source": "README.md:390 at 497b465"
    },
    "version": "v2.1.0",
-   "tools": "tools-v1.19.0",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": {
      "quote": "Bare-metal toolchains without threads support (e.g. arm-none-eabi as used by STM32duino and the Raspberry Pi Pico cores, or AVR) have no std::mutex, so there the default is no lock: pick an RTOS option if the allocators are used from more than one task. With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc() and ALLOC_Free() may also be called from an interrupt.",
@@ -374,7 +374,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
     "source": "src/LockGuard.h:20-21, :30-32 at 497b465"
    },
    "version": "v2.1.0",
-   "tools": "tools-v1.19.0",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": {
      "quote": "ALLOC_LOCK_CMSIS_RTOS2  Cortex-M PRIMASK interrupt masking (CMSIS-Core), for any CMSIS-RTOS2 kernel (RTX5, FreeRTOS, ...). ... With an interrupt-masking option (FreeRTOS on Cortex-M or ESP32, ThreadX, Zephyr, CMSIS-RTOS2), ALLOC_Alloc()/ALLOC_Free() may also be called from an interrupt.",
@@ -449,7 +449,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
     "source": "https://arm-software.github.io/CMSIS_6/latest/RTOS2/group__CMSIS__RTOS__PoolMgmt.html (osMemoryPoolAlloc, osMemoryPoolFree: Note)"
    },
    "version": "v5.9.1",
-   "tools": "tools-v1.21.47",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": {
      "quote": "May be called from Interrupt Service Routines if the parameter timeout is set to 0. ... This function may be called from Interrupt Service Routines.",
@@ -501,61 +501,6 @@ range. It says nothing about correctness, use from interrupts, language, licence
    "notes": []
   },
   {
-   "adapter": "adapter_contiki",
-   "id": "contiki",
-   "variant_of": null,
-   "name": "Contiki-NG memb (C)",
-   "lang": "C",
-   "library": "Contiki-NG",
-   "pin": "release/v5.2, 4ccd1a3",
-   "licence": "BSD-3-Clause",
-   "lock": "none (cooperative processes)",
-   "role": "library",
-   "documented_interrupts": null,
-   "version": "v5.2",
-   "tools": "tools-v1.21.47",
-   "use": {
-    "documented": null,
-    "interrupts": null,
-    "concurrent": null,
-    "masks": null,
-    "masks_boards": null,
-    "boards": [
-     {
-      "id": "nrf5340dk",
-      "why": null
-     },
-     {
-      "id": "nucleo-g0b1re",
-      "why": null
-     },
-     {
-      "id": "nucleo-g474re",
-      "why": null
-     },
-     {
-      "id": "nucleo-h723zg",
-      "why": null
-     },
-     {
-      "id": "pico2",
-      "why": null
-     },
-     {
-      "id": "sam-d20-xpro",
-      "why": null
-     }
-    ]
-   },
-   "notes": [
-    {
-     "text": "no statement about interrupts or threads found in os/lib/memb.h at 4ccd1a3",
-     "md": "no statement about interrupts or threads found in os/lib/memb.h at 4ccd1a3",
-     "where": "os/lib/memb.h at 4ccd1a3"
-    }
-   ]
-  },
-  {
    "adapter": "adapter_heapless",
    "id": "heapless",
    "variant_of": null,
@@ -571,7 +516,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
     "source": "src/pool/boxed.rs:1 at e1b4a3f"
    },
    "version": "0.9.4",
-   "tools": "tools-v1.21.47",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": {
      "quote": "`std::boxed::Box`-like API on top of a lock-free memory pool",
@@ -638,7 +583,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
     "source": "src/include/lwip/sys.h:486-488 at 77dcd25"
    },
    "version": "2.2.1",
-   "tools": "tools-v1.21.47",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": {
      "quote": "Perform a \"fast\" protect. This could be implemented by disabling interrupts for an embedded system or by using a semaphore or mutex.",
@@ -708,7 +653,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
     "source": "src/Fixed.h:16 at 5073178 (#warning)"
    },
    "version": "50731786",
-   "tools": "tools-v1.19.0",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": {
      "quote": "The memory pool is not thread safe",
@@ -1211,7 +1156,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
    "role": "library",
    "documented_interrupts": null,
    "version": "9c9a6abe",
-   "tools": "tools-v1.21.47",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": null,
     "interrupts": null,
@@ -1269,7 +1214,7 @@ range. It says nothing about correctness, use from interrupts, language, licence
     "source": "https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_block_allocate and tx_block_release: Allowed From; tx_block_allocate: wait_option)"
    },
    "version": "v6.5.2.202603b",
-   "tools": "tools-v1.21.47",
+   "tools": "tools-v1.21.48",
    "use": {
     "documented": {
      "quote": "Initialization, threads, timers, and ISRs ... This is the only valid option if the service is called from a non-thread; e.g., Initialization, timer, or ISR.",
@@ -1808,118 +1753,6 @@ range. It says nothing about correctness, use from interrupts, language, licence
      6
     ]
    }
-  },
-  {
-   "board": "nrf5340dk",
-   "adapter": "adapter_contiki",
-   "flash_bytes": 232,
-   "ram_bytes": 44,
-   "record": "libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/nrf5340.json",
-   "cycles": {
-    "off": {
-     "empty/alloc": [
-      698.0,
-      781.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      378.0,
-      417.0
-     ],
-     "fill_drain_fifo/free": [
-      406.0,
-      424.5
-     ],
-     "fill_drain_lifo/alloc": [
-      378.0,
-      417.0
-     ],
-     "fill_drain_lifo/free": [
-      406.0,
-      424.5
-     ],
-     "init": [
-      1690.0,
-      1709.0
-     ],
-     "mixed/alloc": [
-      256.047,
-      282.852
-     ],
-     "mixed/free": [
-      282.719,
-      297.719
-     ],
-     "pair/alloc": [
-      68.0,
-      76.0
-     ],
-     "pair/free": [
-      96.0,
-      111.0
-     ],
-     "pair_full/alloc": [
-      688.0,
-      758.0
-     ],
-     "pair_full/free": [
-      716.0,
-      750.0
-     ]
-    },
-    "on": {
-     "empty/alloc": [
-      283.0,
-      283.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      157.0,
-      157.027
-     ],
-     "fill_drain_fifo/free": [
-      154.5,
-      154.5
-     ],
-     "fill_drain_lifo/alloc": [
-      157.0,
-      157.0
-     ],
-     "fill_drain_lifo/free": [
-      154.5,
-      154.5
-     ],
-     "init": [
-      852.0,
-      858.0
-     ],
-     "mixed/alloc": [
-      108.223,
-      110.219
-     ],
-     "mixed/free": [
-      112.375,
-      113.352
-     ],
-     "pair/alloc": [
-      33.023,
-      33.074
-     ],
-     "pair/free": [
-      46.051,
-      46.066
-     ],
-     "pair_full/alloc": [
-      281.0,
-      281.0
-     ],
-     "pair_full/free": [
-      263.0,
-      263.0
-     ]
-    }
-   },
-   "isr": null
   },
   {
    "board": "nrf5340dk",
@@ -3770,118 +3603,6 @@ range. It says nothing about correctness, use from interrupts, language, licence
   },
   {
    "board": "pico2",
-   "adapter": "adapter_contiki",
-   "flash_bytes": 232,
-   "ram_bytes": 44,
-   "record": "libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/rp2350.json",
-   "cycles": {
-    "off": {
-     "empty/alloc": [
-      7340.0,
-      7341.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      3968.5,
-      3969.5
-     ],
-     "fill_drain_fifo/free": [
-      4189.5,
-      4258.5
-     ],
-     "fill_drain_lifo/alloc": [
-      3968.5,
-      3969.5
-     ],
-     "fill_drain_lifo/free": [
-      4189.5,
-      4258.5
-     ],
-     "init": [
-      17155.0,
-      17225.0
-     ],
-     "mixed/alloc": [
-      2718.48,
-      2719.48
-     ],
-     "mixed/free": [
-      2925.867,
-      2994.867
-     ],
-     "pair/alloc": [
-      791.0,
-      792.0
-     ],
-     "pair/free": [
-      1012.0,
-      1081.0
-     ],
-     "pair_full/alloc": [
-      7146.0,
-      7147.0
-     ],
-     "pair_full/free": [
-      7367.0,
-      7436.0
-     ]
-    },
-    "on": {
-     "empty/alloc": [
-      276.0,
-      276.43
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      150.0,
-      150.0
-     ],
-     "fill_drain_fifo/free": [
-      141.5,
-      141.5
-     ],
-     "fill_drain_lifo/alloc": [
-      150.0,
-      150.0
-     ],
-     "fill_drain_lifo/free": [
-      141.5,
-      141.5
-     ],
-     "init": [
-      1787.0,
-      1836.0
-     ],
-     "mixed/alloc": [
-      101.219,
-      103.047
-     ],
-     "mixed/free": [
-      98.352,
-      98.352
-     ],
-     "pair/alloc": [
-      27.883,
-      27.887
-     ],
-     "pair/free": [
-      35.113,
-      35.422
-     ],
-     "pair_full/alloc": [
-      274.0,
-      274.0
-     ],
-     "pair_full/free": [
-      250.0,
-      250.43
-     ]
-    }
-   },
-   "isr": null
-  },
-  {
-   "board": "pico2",
    "adapter": "adapter_heapless",
    "flash_bytes": 262,
    "ram_bytes": 132,
@@ -5729,118 +5450,6 @@ range. It says nothing about correctness, use from interrupts, language, licence
   },
   {
    "board": "nucleo-g474re",
-   "adapter": "adapter_contiki",
-   "flash_bytes": 232,
-   "ram_bytes": 44,
-   "record": "records/pools/stm32g474/adapter_contiki.json",
-   "cycles": {
-    "off": {
-     "empty/alloc": [
-      601.0,
-      822.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      327.5,
-      439.0
-     ],
-     "fill_drain_fifo/free": [
-      342.5,
-      423.0
-     ],
-     "fill_drain_lifo/alloc": [
-      327.5,
-      439.0
-     ],
-     "fill_drain_lifo/free": [
-      342.5,
-      423.0
-     ],
-     "init": [
-      1491.0,
-      1492.0
-     ],
-     "mixed/alloc": [
-      223.84,
-      292.656
-     ],
-     "mixed/free": [
-      237.711,
-      287.391
-     ],
-     "pair/alloc": [
-      64.0,
-      67.0
-     ],
-     "pair/free": [
-      79.0,
-      82.0
-     ],
-     "pair_full/alloc": [
-      591.0,
-      811.0
-     ],
-     "pair_full/free": [
-      606.0,
-      764.0
-     ]
-    },
-    "on": {
-     "empty/alloc": [
-      348.0,
-      348.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      193.109,
-      193.426
-     ],
-     "fill_drain_fifo/free": [
-      185.5,
-      185.625
-     ],
-     "fill_drain_lifo/alloc": [
-      193.0,
-      193.25
-     ],
-     "fill_drain_lifo/free": [
-      185.5,
-      185.625
-     ],
-     "init": [
-      969.0,
-      975.0
-     ],
-     "mixed/alloc": [
-      132.023,
-      136.117
-     ],
-     "mixed/free": [
-      130.055,
-      132.145
-     ],
-     "pair/alloc": [
-      38.043,
-      46.047
-     ],
-     "pair/free": [
-      46.078,
-      50.082
-     ],
-     "pair_full/alloc": [
-      348.0,
-      355.969
-     ],
-     "pair_full/free": [
-      325.0,
-      329.0
-     ]
-    }
-   },
-   "isr": null
-  },
-  {
-   "board": "nucleo-g474re",
    "adapter": "adapter_heapless",
    "flash_bytes": 262,
    "ram_bytes": 132,
@@ -7685,118 +7294,6 @@ range. It says nothing about correctness, use from interrupts, language, licence
      6
     ]
    }
-  },
-  {
-   "board": "nucleo-h723zg",
-   "adapter": "adapter_contiki",
-   "flash_bytes": 232,
-   "ram_bytes": 44,
-   "record": "libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/stm32h723.json",
-   "cycles": {
-    "off": {
-     "empty/alloc": [
-      270.055,
-      1110.195
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      178.156,
-      588.25
-     ],
-     "fill_drain_fifo/free": [
-      176.484,
-      605.188
-     ],
-     "fill_drain_lifo/alloc": [
-      179.055,
-      588.242
-     ],
-     "fill_drain_lifo/free": [
-      176.148,
-      605.164
-     ],
-     "init": [
-      852.0,
-      880.0
-     ],
-     "mixed/alloc": [
-      144.156,
-      421.68
-     ],
-     "mixed/free": [
-      159.992,
-      424.266
-     ],
-     "pair/alloc": [
-      78.047,
-      133.0
-     ],
-     "pair/free": [
-      112.117,
-      182.047
-     ],
-     "pair_full/alloc": [
-      272.328,
-      1113.984
-     ],
-     "pair_full/free": [
-      250.281,
-      1132.5
-     ]
-    },
-    "on": {
-     "empty/alloc": [
-      215.02,
-      215.07
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      122.387,
-      122.406
-     ],
-     "fill_drain_fifo/free": [
-      95.711,
-      96.527
-     ],
-     "fill_drain_lifo/alloc": [
-      122.414,
-      122.477
-     ],
-     "fill_drain_lifo/free": [
-      95.496,
-      97.73
-     ],
-     "init": [
-      583.0,
-      623.0
-     ],
-     "mixed/alloc": [
-      88.508,
-      94.039
-     ],
-     "mixed/free": [
-      75.613,
-      82.18
-     ],
-     "pair/alloc": [
-      29.117,
-      37.082
-     ],
-     "pair/free": [
-      32.117,
-      43.215
-     ],
-     "pair_full/alloc": [
-      220.051,
-      233.949
-     ],
-     "pair_full/free": [
-      162.141,
-      180.965
-     ]
-    }
-   },
-   "isr": null
   },
   {
    "board": "nucleo-h723zg",
@@ -9655,118 +9152,6 @@ range. It says nothing about correctness, use from interrupts, language, licence
   },
   {
    "board": "nucleo-g0b1re",
-   "adapter": "adapter_contiki",
-   "flash_bytes": 224,
-   "ram_bytes": 44,
-   "record": "records/pools/stm32g0b1/adapter_contiki.json",
-   "cycles": {
-    "off": {
-     "empty/alloc": [
-      436.0,
-      500.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      255.0,
-      286.0
-     ],
-     "fill_drain_fifo/free": [
-      311.5,
-      311.5
-     ],
-     "fill_drain_lifo/alloc": [
-      255.0,
-      286.0
-     ],
-     "fill_drain_lifo/free": [
-      311.5,
-      311.5
-     ],
-     "init": [
-      1441.0,
-      1443.0
-     ],
-     "mixed/alloc": [
-      181.828,
-      200.633
-     ],
-     "mixed/free": [
-      219.039,
-      219.039
-     ],
-     "pair/alloc": [
-      69.0,
-      69.0
-     ],
-     "pair/free": [
-      79.0,
-      79.0
-     ],
-     "pair_full/alloc": [
-      441.0,
-      503.0
-     ],
-     "pair_full/free": [
-      544.0,
-      544.0
-     ]
-    },
-    "on": {
-     "empty/alloc": [
-      302.0,
-      304.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      181.0,
-      183.0
-     ],
-     "fill_drain_fifo/free": [
-      205.5,
-      207.5
-     ],
-     "fill_drain_lifo/alloc": [
-      181.0,
-      183.0
-     ],
-     "fill_drain_lifo/free": [
-      205.5,
-      207.5
-     ],
-     "init": [
-      1021.0,
-      1025.0
-     ],
-     "mixed/alloc": [
-      132.219,
-      134.219
-     ],
-     "mixed/free": [
-      150.023,
-      152.023
-     ],
-     "pair/alloc": [
-      57.0,
-      59.0
-     ],
-     "pair/free": [
-      66.0,
-      68.0
-     ],
-     "pair_full/alloc": [
-      305.0,
-      307.0
-     ],
-     "pair_full/free": [
-      345.0,
-      347.0
-     ]
-    }
-   },
-   "isr": null
-  },
-  {
-   "board": "nucleo-g0b1re",
    "adapter": "adapter_lwip",
    "flash_bytes": 260,
    "ram_bytes": 20,
@@ -11483,118 +10868,6 @@ range. It says nothing about correctness, use from interrupts, language, licence
      6
     ]
    }
-  },
-  {
-   "board": "sam-d20-xpro",
-   "adapter": "adapter_contiki",
-   "flash_bytes": 224,
-   "ram_bytes": 44,
-   "record": "records/pools/samd20/adapter_contiki.json",
-   "cycles": {
-    "off": {
-     "empty/alloc": [
-      429.0,
-      429.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      249.0,
-      249.0
-     ],
-     "fill_drain_fifo/free": [
-      289.0,
-      289.0
-     ],
-     "fill_drain_lifo/alloc": [
-      249.0,
-      249.0
-     ],
-     "fill_drain_lifo/free": [
-      289.0,
-      289.0
-     ],
-     "init": [
-      1293.0,
-      1293.0
-     ],
-     "mixed/alloc": [
-      175.828,
-      175.828
-     ],
-     "mixed/free": [
-      202.703,
-      202.703
-     ],
-     "pair/alloc": [
-      63.0,
-      63.0
-     ],
-     "pair/free": [
-      72.0,
-      72.0
-     ],
-     "pair_full/alloc": [
-      435.0,
-      435.0
-     ],
-     "pair_full/free": [
-      506.0,
-      506.0
-     ]
-    },
-    "on": {
-     "empty/alloc": [
-      298.0,
-      299.0
-     ],
-     "empty/free": null,
-     "fill_drain_fifo/alloc": [
-      181.0,
-      181.0
-     ],
-     "fill_drain_fifo/free": [
-      205.469,
-      207.469
-     ],
-     "fill_drain_lifo/alloc": [
-      181.0,
-      181.0
-     ],
-     "fill_drain_lifo/free": [
-      205.469,
-      207.469
-     ],
-     "init": [
-      1005.0,
-      1008.0
-     ],
-     "mixed/alloc": [
-      132.219,
-      132.219
-     ],
-     "mixed/free": [
-      149.977,
-      151.977
-     ],
-     "pair/alloc": [
-      57.0,
-      57.0
-     ],
-     "pair/free": [
-      65.0,
-      67.0
-     ],
-     "pair_full/alloc": [
-      305.0,
-      305.0
-     ],
-     "pair_full/free": [
-      345.0,
-      347.0
-     ]
-    }
-   },
-   "isr": null
   },
   {
    "board": "sam-d20-xpro",
@@ -14790,10 +14063,10 @@ var VL = (function () {
       box.textContent = "";
       box.appendChild(el("strong", "Use from interrupts was tested"));
       box.appendChild(el("span", " in a series of its own, the concurrency series: an interrupt at every cycle of a call, " +
-        "on every board, with controls that must be caught ("));
+        "on every board (one limit for long calls on the Pico 2: "));
       a.href = "method-pools.html#use-from-interrupts";
       box.appendChild(a);
-      box.appendChild(el("span", "). The last column says what it observed. A library is tested only in the use its " +
+      box.appendChild(el("span", "), with controls that must be caught. The last column says what it observed. A library is tested only in the use its " +
         "documentation covers: where it documents no use from interrupts, the column says not documented. The column is " +
         "part of no score. The cycles are of one context."));
     }

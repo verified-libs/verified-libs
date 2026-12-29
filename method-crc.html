@@ -84,7 +84,7 @@ does</a>). On 2026-12-24 we compiled every C file both ways, and every object ca
 <td>five broken adapters</td>
 </tr>
 <tr>
-<td>CRC-32, one configuration per class, by CBMC</td>
+<td>CRC-32 of crcany (its three forms) and of zlib, by CBMC, parts of it computed for all 2<sup>32</sup> values</td>
 <td>every previous CRC value and every message of the length given</td>
 <td>one wrong value per proof</td>
 </tr>
@@ -96,9 +96,8 @@ does</a>). On 2026-12-24 we compiled every C file both ways, and every object ca
 </tbody>
 </table></div>
 <p>A pass says that all of these agreed, in every call of every run. It says nothing about what is not in the
-table. The proofs do not cover other lengths of zlib's braided loop than 24, 40 and 60 bytes, the C++ and
-Rust configurations, or libcrc's table, built at run time. For 40 and 60 bytes one part is argued, not
-machine-checked (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/README.md">step 3b</a>).</p>
+table. The proofs do not cover any other library, nor other lengths of zlib's braided loop than 24, 40 and
+60 bytes. For 40 and 60 bytes one part is argued, not machine-checked (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/README.md">step 3b</a>).</p>
 <h2 id="what-differs-per-board">What differs per board</h2>
 <p>What the cache switch covers (<a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/crc/flash-read-sources.md">sources</a>):</p>
 <div class="tw"><table>
@@ -287,6 +286,7 @@ configuration you chose, are judged on the numbers as shown.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the CRC kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
+<li><span id="log-2026-12-29-not-shown"></span><strong>2026-12-29</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-27-crcpp"></span><strong>2026-12-27</strong>: CRC++ 1.2.3.0 to commit <code>62d4791</code>. Its images are the same byte for byte. No number
     changed.</li>
 <li><span id="log-2026-12-22-halves"></span><strong>2026-12-22</strong>: a value exactly halfway between two shown numbers is rounded up on every page.

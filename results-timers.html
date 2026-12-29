@@ -22,7 +22,7 @@
 stop, on six boards; every row comes from a record. A point a library documents is judged; a point it says nothing
 about is only observed and reported, never called failing. And the flash and RAM each configuration takes on each
 board, read from its built images. The same rows by board and configuration:</p>
-<p id="library-pages">Library pages: <a href="lib-contiki-ng-ringbuf.html">Contiki-NG</a>, <a href="lib-embassy-sync-pipe.html">embassy-time-queue-utils</a>, <a href="lib-equeue.html">equeue</a>, <a href="lib-lwip.html">lwIP</a>, <a href="lib-multitimer.html">MultiTimer</a>, <a href="lib-rtic-time.html">rtic-time timer queue</a>, <a href="lib-threadx.html">ThreadX</a>, <a href="lib-timeout.html">timeout.c</a>.</p><p><strong><a href="compare-timers.html">Compare them →</a></strong></p>
+<p id="library-pages">Library pages: <a href="lib-embassy-sync-pipe.html">embassy-time-queue-utils</a>, <a href="lib-equeue.html">equeue</a>, <a href="lib-lwip.html">lwIP</a>, <a href="lib-multitimer.html">MultiTimer</a>, <a href="lib-rtic-time.html">rtic-time timer queue</a>, <a href="lib-threadx.html">ThreadX</a>, <a href="lib-timeout.html">timeout.c</a>.</p><p><strong><a href="compare-timers.html">Compare them →</a></strong></p>
 <p>Each part below opens with a click.</p>
 <details id="what-was-tested">
 <summary><strong>What was tested</strong>: the alarms, the time, the two scenarios</summary>
@@ -81,16 +81,8 @@ board it names, not a general ranking.</p>
 </thead>
 <tbody>
 <tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>tools v1.21.47</td>
-<td>not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts")</td>
-<td>not applicable (“It is not safe to manipulate callback timers within an interrupt context”)</td>
-<td style="text-align: right;">not applicable</td>
-<td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
 <td>embassy-time-queue-utils, generic queue (Rust)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_embassy.json"><span class="v-ok">passed</span>, 40821 trials</a> (within its documentation)</td>
 <td>not applicable (nothing about calling schedule_wake from an interrupt)</td>
 <td style="text-align: right;">6084 / 2779</td>
@@ -106,7 +98,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>lwIP timeouts, NO_SYS (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (NO_SYS: sys_check_timeouts "Must be called periodically from your main loop")</td>
 <td>not applicable (the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -114,7 +106,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>MultiTimer (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (the callback runs in multiTimerYield, in the main loop)</td>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -130,7 +122,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_threadx.json"><span class="v-ok">passed</span>, 28812 trials</a> (within its documentation)</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_threadx.json"><span class="v-ok">passed</span>, 170370 trials</a> (within its documentation)</td>
 <td style="text-align: right;">226 / 73</td>
@@ -190,16 +182,8 @@ board it names, not a general ranking.</p>
 </thead>
 <tbody>
 <tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>tools v1.21.47</td>
-<td>not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts")</td>
-<td>not applicable (“It is not safe to manipulate callback timers within an interrupt context”)</td>
-<td style="text-align: right;">not applicable</td>
-<td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
 <td>embassy-time-queue-utils, generic queue (Rust)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_embassy.json"><span class="v-ok">passed</span>, 41913 trials</a> (within its documentation)</td>
 <td>not applicable (nothing about calling schedule_wake from an interrupt)</td>
 <td style="text-align: right;">11906 / 367</td>
@@ -215,7 +199,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>lwIP timeouts, NO_SYS (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (NO_SYS: sys_check_timeouts "Must be called periodically from your main loop")</td>
 <td>not applicable (the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -223,7 +207,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>MultiTimer (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (the callback runs in multiTimerYield, in the main loop)</td>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -239,7 +223,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_threadx.json"><span class="v-ok">passed</span>, 76178 trials</a> (within its documentation)</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_threadx.json"><span class="v-ok">passed</span>, 459720 trials</a> (within its documentation)</td>
 <td style="text-align: right;">2219 / 162</td>
@@ -298,16 +282,8 @@ board it names, not a general ranking.</p>
 </thead>
 <tbody>
 <tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>tools v1.21.47</td>
-<td>not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts")</td>
-<td>not applicable (“It is not safe to manipulate callback timers within an interrupt context”)</td>
-<td style="text-align: right;">not applicable</td>
-<td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
 <td>embassy-time-queue-utils, generic queue (Rust)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_embassy.json"><span class="v-ok">passed</span>, 41916 trials</a> (within its documentation)</td>
 <td>not applicable (nothing about calling schedule_wake from an interrupt)</td>
 <td style="text-align: right;">6020 / 3227</td>
@@ -323,7 +299,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>lwIP timeouts, NO_SYS (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (NO_SYS: sys_check_timeouts "Must be called periodically from your main loop")</td>
 <td>not applicable (the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -331,7 +307,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>MultiTimer (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (the callback runs in multiTimerYield, in the main loop)</td>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -347,7 +323,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_threadx.json"><span class="v-ok">passed</span>, 28406 trials</a> (within its documentation)</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_threadx.json"><span class="v-ok">passed</span>, 157776 trials</a> (within its documentation)</td>
 <td style="text-align: right;">197 / 122</td>
@@ -406,16 +382,8 @@ board it names, not a general ranking.</p>
 </thead>
 <tbody>
 <tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>tools v1.21.47</td>
-<td>not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts")</td>
-<td>not applicable (“It is not safe to manipulate callback timers within an interrupt context”)</td>
-<td style="text-align: right;">not applicable</td>
-<td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
 <td>embassy-time-queue-utils, generic queue (Rust)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_embassy.json"><span class="v-ok">passed</span>, 33678 trials</a> (within its documentation)</td>
 <td>not applicable (nothing about calling schedule_wake from an interrupt)</td>
 <td style="text-align: right;">5450 / 1532</td>
@@ -431,7 +399,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>lwIP timeouts, NO_SYS (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (NO_SYS: sys_check_timeouts "Must be called periodically from your main loop")</td>
 <td>not applicable (the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -439,7 +407,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>MultiTimer (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (the callback runs in multiTimerYield, in the main loop)</td>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -455,7 +423,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_threadx.json"><span class="v-ok">passed</span>, 33288 trials</a> (within its documentation)</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_threadx.json"><span class="v-ok">passed</span>, 197208 trials</a> (within its documentation)</td>
 <td style="text-align: right;">298 / 76</td>
@@ -514,16 +482,8 @@ board it names, not a general ranking.</p>
 </thead>
 <tbody>
 <tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>tools v1.21.47</td>
-<td>not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts")</td>
-<td>not applicable (“It is not safe to manipulate callback timers within an interrupt context”)</td>
-<td style="text-align: right;">not applicable</td>
-<td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
 <td>embassy-time-queue-utils, generic queue (Rust)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_embassy.json"><span class="v-ok">passed</span>, 54522 trials</a> (within its documentation)</td>
 <td>not applicable (nothing about calling schedule_wake from an interrupt)</td>
 <td style="text-align: right;">7464 / 5753</td>
@@ -539,7 +499,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>lwIP timeouts, NO_SYS (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (NO_SYS: sys_check_timeouts "Must be called periodically from your main loop")</td>
 <td>not applicable (the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -547,7 +507,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>MultiTimer (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (the callback runs in multiTimerYield, in the main loop)</td>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -563,7 +523,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_threadx.json"><span class="v-ok">passed</span>, 26282 trials</a> (within its documentation)</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_threadx.json"><span class="v-ok">passed</span>, 156252 trials</a> (within its documentation)</td>
 <td style="text-align: right;">157 / 131</td>
@@ -622,16 +582,8 @@ board it names, not a general ranking.</p>
 </thead>
 <tbody>
 <tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>tools v1.21.47</td>
-<td>not applicable (the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts")</td>
-<td>not applicable (“It is not safe to manipulate callback timers within an interrupt context”)</td>
-<td style="text-align: right;">not applicable</td>
-<td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
 <td>embassy-time-queue-utils, generic queue (Rust)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_embassy.json"><span class="v-ok">passed</span>, 51453 trials</a> (within its documentation)</td>
 <td>not applicable (nothing about calling schedule_wake from an interrupt)</td>
 <td style="text-align: right;">7161 / 5384</td>
@@ -647,7 +599,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>lwIP timeouts, NO_SYS (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (NO_SYS: sys_check_timeouts "Must be called periodically from your main loop")</td>
 <td>not applicable (the timeout functions assert the core lock (LWIP_ASSERT_CORE_LOCKED); nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -655,7 +607,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>MultiTimer (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td>not applicable (the callback runs in multiTimerYield, in the main loop)</td>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
@@ -671,7 +623,7 @@ board it names, not a general ranking.</p>
 </tr>
 <tr>
 <td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_threadx.json"><span class="v-ok">passed</span>, 23694 trials</a> (within its documentation)</td>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_threadx.json"><span class="v-ok">passed</span>, 140880 trials</a> (within its documentation)</td>
 <td style="text-align: right;">135 / 119</td>
@@ -727,48 +679,6 @@ board it names, not a general ranking.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>C2</td>
-<td>timer_expired: (clock_time() - start) &gt;= interval; ctimer "calls a specified C function when a ctimer expires"</td>
-<td>os/sys/ctimer.h:49-50 at 4ccd1a3</td>
-<td>judged</td>
-</tr>
-<tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>C2a</td>
-<td>no bound on how late stated</td>
-<td>os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)</td>
-<td>observed</td>
-</tr>
-<tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>C3</td>
-<td>nothing stated (etimer_process posts expired timers in its list's order, the last set first: os/sys/etimer.c:170-171)</td>
-<td>os/sys/ctimer.h, os/sys/etimer.h at 4ccd1a3 (no statement)</td>
-<td>observed</td>
-</tr>
-<tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>stop's answer</td>
-<td>ctimer_stop returns nothing</td>
-<td>os/sys/ctimer.h at 4ccd1a3</td>
-<td>not applicable (no answer)</td>
-</tr>
-<tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>S1</td>
-<td>the callback runs in a process, from the main loop (process_run); the clock interrupt only calls etimer_request_poll, among the "Functions called from timer interrupts"</td>
-<td>os/sys/etimer.h:221-230 at 4ccd1a3</td>
-<td>not applicable</td>
-</tr>
-<tr>
-<td>Contiki-NG ctimer (C)</td>
-<td>S2</td>
-<td>“It is not safe to manipulate callback timers within an interrupt context”</td>
-<td>os/sys/ctimer.h:52 at 4ccd1a3</td>
-<td>outside its documentation</td>
-</tr>
 <tr>
 <td>embassy-time-queue-utils, generic queue (Rust)</td>
 <td>C2</td>
@@ -1100,16 +1010,8 @@ null image built the same way whose timer calls do nothing:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/nrf5340.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">1804</td>
-<td style="text-align: right;">441</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/nrf5340.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">953</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">16</td>
@@ -1125,7 +1027,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/nrf5340.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">512</td>
 <td style="text-align: right;">25</td>
 <td style="text-align: right;">16</td>
@@ -1133,7 +1035,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/nrf5340.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">376</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
@@ -1149,7 +1051,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/nrf5340.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">1056</td>
 <td style="text-align: right;">172</td>
 <td style="text-align: right;">44</td>
@@ -1198,16 +1100,8 @@ null image built the same way whose timer calls do nothing:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/rp2350.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">1804</td>
-<td style="text-align: right;">441</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/rp2350.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">953</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">16</td>
@@ -1223,7 +1117,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/rp2350.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">512</td>
 <td style="text-align: right;">25</td>
 <td style="text-align: right;">16</td>
@@ -1231,7 +1125,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/rp2350.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">376</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
@@ -1247,7 +1141,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/rp2350.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">1056</td>
 <td style="text-align: right;">172</td>
 <td style="text-align: right;">44</td>
@@ -1296,16 +1190,8 @@ null image built the same way whose timer calls do nothing:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/stm32g474.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">1800</td>
-<td style="text-align: right;">441</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32g474.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">953</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">16</td>
@@ -1321,7 +1207,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/stm32g474.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">516</td>
 <td style="text-align: right;">25</td>
 <td style="text-align: right;">16</td>
@@ -1329,7 +1215,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32g474.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">368</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
@@ -1345,7 +1231,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32g474.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">1056</td>
 <td style="text-align: right;">172</td>
 <td style="text-align: right;">44</td>
@@ -1394,16 +1280,8 @@ null image built the same way whose timer calls do nothing:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/stm32h723.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">1784</td>
-<td style="text-align: right;">441</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32h723.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">987</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">16</td>
@@ -1419,7 +1297,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/stm32h723.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">512</td>
 <td style="text-align: right;">25</td>
 <td style="text-align: right;">16</td>
@@ -1427,7 +1305,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32h723.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">376</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
@@ -1443,7 +1321,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32h723.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">1060</td>
 <td style="text-align: right;">172</td>
 <td style="text-align: right;">44</td>
@@ -1492,16 +1370,8 @@ null image built the same way whose timer calls do nothing:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/stm32g0b1.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">1876</td>
-<td style="text-align: right;">441</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/stm32g0b1.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">1319</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">16</td>
@@ -1517,7 +1387,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/stm32g0b1.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">568</td>
 <td style="text-align: right;">25</td>
 <td style="text-align: right;">16</td>
@@ -1525,7 +1395,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/stm32g0b1.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">392</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
@@ -1541,7 +1411,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32g0b1.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">1188</td>
 <td style="text-align: right;">172</td>
 <td style="text-align: right;">44</td>
@@ -1590,16 +1460,8 @@ null image built the same way whose timer calls do nothing:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/contiki-ng/timers/contiki-ctimer/configs/contiki/records/timers-sizes/samd20.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">1876</td>
-<td style="text-align: right;">441</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/embassy/timers/embassy-time-queue/configs/embassy/records/timers-sizes/samd20.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">1319</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">16</td>
@@ -1615,7 +1477,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/lwip/timers/lwip-timeouts/configs/lwip/records/timers-sizes/samd20.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">568</td>
 <td style="text-align: right;">25</td>
 <td style="text-align: right;">16</td>
@@ -1623,7 +1485,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/multitimer/timers/multitimer/configs/multitimer/records/timers-sizes/samd20.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">392</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
@@ -1639,7 +1501,7 @@ null image built the same way whose timer calls do nothing:</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/samd20.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">1188</td>
 <td style="text-align: right;">172</td>
 <td style="text-align: right;">44</td>
@@ -1700,18 +1562,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">200–201</td>
-<td style="text-align: right;">425–426</td>
-<td style="text-align: right;">2675–2676</td>
-<td style="text-align: right;">498–514</td>
-<td style="text-align: right;">1054–1138</td>
-<td style="text-align: right;">6454–7528</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">547–552</td>
 <td style="text-align: right;">750–756</td>
 <td style="text-align: right;">2774–2780</td>
@@ -1731,7 +1583,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">172–173</td>
 <td style="text-align: right;">172–173</td>
 <td style="text-align: right;">172–173</td>
@@ -1741,7 +1593,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">145</td>
 <td style="text-align: right;">208</td>
 <td style="text-align: right;">838</td>
@@ -1761,7 +1613,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">193–194</td>
 <td style="text-align: right;">193–194</td>
 <td style="text-align: right;">193–194</td>
@@ -1807,18 +1659,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">200–201</td>
-<td style="text-align: right;">425–426</td>
-<td style="text-align: right;">2675–2676</td>
-<td style="text-align: right;">498–514</td>
-<td style="text-align: right;">1054–1138</td>
-<td style="text-align: right;">6454–7528</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">547–552</td>
 <td style="text-align: right;">750–756</td>
 <td style="text-align: right;">2774–2780</td>
@@ -1838,7 +1680,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">172–173</td>
 <td style="text-align: right;">222–223</td>
 <td style="text-align: right;">672–673</td>
@@ -1848,7 +1690,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">145</td>
 <td style="text-align: right;">268</td>
 <td style="text-align: right;">1438</td>
@@ -1868,7 +1710,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">193–194</td>
 <td style="text-align: right;">193–194</td>
 <td style="text-align: right;">193–194</td>
@@ -1914,18 +1756,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">200–201</td>
-<td style="text-align: right;">425–426</td>
-<td style="text-align: right;">2675–2676</td>
-<td style="text-align: right;">498–514</td>
-<td style="text-align: right;">1054–1138</td>
-<td style="text-align: right;">6454–7528</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">547–552</td>
 <td style="text-align: right;">750–756</td>
 <td style="text-align: right;">2774–2780</td>
@@ -1945,7 +1777,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">179–180</td>
 <td style="text-align: right;">269–270</td>
 <td style="text-align: right;">1169–1170</td>
@@ -1955,7 +1787,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">151</td>
 <td style="text-align: right;">322</td>
 <td style="text-align: right;">2032</td>
@@ -1975,7 +1807,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">193–194</td>
 <td style="text-align: right;">193–194</td>
 <td style="text-align: right;">193–194</td>
@@ -2021,16 +1853,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">81–83</td>
-<td style="text-align: right;">278–282</td>
-<td style="text-align: right;">1988–1992</td>
-<td style="text-align: right;">225–234</td>
-<td style="text-align: right;">567–744</td>
-<td style="text-align: right;">3177–5334</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">176</td>
@@ -2042,7 +1864,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">117</td>
 <td style="text-align: right;">117</td>
 <td style="text-align: right;">117</td>
@@ -2052,7 +1874,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">26</td>
 <td style="text-align: right;">26</td>
 <td style="text-align: right;">26</td>
@@ -2072,7 +1894,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">112–113</td>
 <td style="text-align: right;">112–113</td>
 <td style="text-align: right;">112–113</td>
@@ -2118,16 +1940,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">81–83</td>
-<td style="text-align: right;">274–279</td>
-<td style="text-align: right;">1984–1989</td>
-<td style="text-align: right;">225–234</td>
-<td style="text-align: right;">620–719</td>
-<td style="text-align: right;">3860–5309</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">176</td>
@@ -2139,7 +1951,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">117</td>
 <td style="text-align: right;">175</td>
 <td style="text-align: right;">715</td>
@@ -2149,7 +1961,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">26</td>
 <td style="text-align: right;">60</td>
 <td style="text-align: right;">375</td>
@@ -2169,7 +1981,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">112–113</td>
 <td style="text-align: right;">113–114</td>
 <td style="text-align: right;">113–114</td>
@@ -2215,16 +2027,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">81–83</td>
-<td style="text-align: right;">281–284</td>
-<td style="text-align: right;">1991–1994</td>
-<td style="text-align: right;">225–234</td>
-<td style="text-align: right;">688–744</td>
-<td style="text-align: right;">4558–5334</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">176</td>
@@ -2236,7 +2038,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">117</td>
 <td style="text-align: right;">223</td>
 <td style="text-align: right;">1303</td>
@@ -2246,7 +2048,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">26</td>
 <td style="text-align: right;">88</td>
 <td style="text-align: right;">718</td>
@@ -2266,7 +2068,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">112–113</td>
 <td style="text-align: right;">113–114</td>
 <td style="text-align: right;">113–114</td>
@@ -2312,18 +2114,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">14</td>
-<td style="text-align: right;">14</td>
-<td style="text-align: right;">14</td>
-<td style="text-align: right;">53–61</td>
-<td style="text-align: right;">53–61</td>
-<td style="text-align: right;">53–61</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">47</td>
 <td style="text-align: right;">47</td>
 <td style="text-align: right;">47</td>
@@ -2349,18 +2141,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">14–15</td>
-<td style="text-align: right;">14–15</td>
-<td style="text-align: right;">14–15</td>
-<td style="text-align: right;">53–61</td>
-<td style="text-align: right;">53–61</td>
-<td style="text-align: right;">53–61</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">319–322</td>
 <td style="text-align: right;">554–557</td>
 <td style="text-align: right;">1904–1907</td>
@@ -2380,7 +2162,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">284–286</td>
 <td style="text-align: right;">284–286</td>
 <td style="text-align: right;">284–286</td>
@@ -2416,16 +2198,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">88</td>
-<td style="text-align: right;">88</td>
-<td style="text-align: right;">88</td>
-<td style="text-align: right;">159–165</td>
-<td style="text-align: right;">159–165</td>
-<td style="text-align: right;">159–165</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">144</td>
@@ -2437,7 +2209,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">86</td>
 <td style="text-align: right;">86</td>
 <td style="text-align: right;">86</td>
@@ -2447,7 +2219,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">66</td>
 <td style="text-align: right;">66</td>
 <td style="text-align: right;">66</td>
@@ -2483,16 +2255,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">466–470</td>
-<td style="text-align: right;">1014–1018</td>
-<td style="text-align: right;">6234–6238</td>
-<td style="text-align: right;">1082–1093</td>
-<td style="text-align: right;">2618–2746</td>
-<td style="text-align: right;">17288–18676</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">291–293</td>
@@ -2504,7 +2266,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">198–199</td>
 <td style="text-align: right;">206–207</td>
 <td style="text-align: right;">206–207</td>
@@ -2514,7 +2276,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">117</td>
 <td style="text-align: right;">122</td>
 <td style="text-align: right;">122</td>
@@ -2555,18 +2317,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">150</td>
-<td style="text-align: right;">373–374</td>
-<td style="text-align: right;">2623–2624</td>
-<td style="text-align: right;">5560–5701</td>
-<td style="text-align: right;">11338–11479</td>
-<td style="text-align: right;">69118–69259</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">355–358</td>
 <td style="text-align: right;">553–554</td>
 <td style="text-align: right;">2577</td>
@@ -2586,7 +2338,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">122–123</td>
 <td style="text-align: right;">122</td>
 <td style="text-align: right;">122</td>
@@ -2596,7 +2348,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">99–101</td>
 <td style="text-align: right;">162–163</td>
 <td style="text-align: right;">792–793</td>
@@ -2616,7 +2368,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">150–151</td>
 <td style="text-align: right;">150–151</td>
 <td style="text-align: right;">150–151</td>
@@ -2662,18 +2414,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">148–149</td>
-<td style="text-align: right;">373–374</td>
-<td style="text-align: right;">2623–2624</td>
-<td style="text-align: right;">5560–5701</td>
-<td style="text-align: right;">11338–11479</td>
-<td style="text-align: right;">69118–69259</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">350</td>
 <td style="text-align: right;">553</td>
 <td style="text-align: right;">2577</td>
@@ -2693,7 +2435,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">122</td>
 <td style="text-align: right;">172</td>
 <td style="text-align: right;">622</td>
@@ -2703,7 +2445,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">99–100</td>
 <td style="text-align: right;">222–223</td>
 <td style="text-align: right;">1392–1393</td>
@@ -2723,7 +2465,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">150–151</td>
 <td style="text-align: right;">150–151</td>
 <td style="text-align: right;">150–151</td>
@@ -2769,18 +2511,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">148–149</td>
-<td style="text-align: right;">373–374</td>
-<td style="text-align: right;">2623–2624</td>
-<td style="text-align: right;">5560–5701</td>
-<td style="text-align: right;">11338–11479</td>
-<td style="text-align: right;">69118–69259</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">350</td>
 <td style="text-align: right;">553</td>
 <td style="text-align: right;">2577</td>
@@ -2800,7 +2532,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">129</td>
 <td style="text-align: right;">219</td>
 <td style="text-align: right;">1119</td>
@@ -2810,7 +2542,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">105–106</td>
 <td style="text-align: right;">276–277</td>
 <td style="text-align: right;">1986–1987</td>
@@ -2830,7 +2562,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">150–151</td>
 <td style="text-align: right;">150–151</td>
 <td style="text-align: right;">150–151</td>
@@ -2876,16 +2608,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">69–71</td>
-<td style="text-align: right;">249–250</td>
-<td style="text-align: right;">1958–1959</td>
-<td style="text-align: right;">2626–2828</td>
-<td style="text-align: right;">7315–7521</td>
-<td style="text-align: right;">46645–46851</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">138–139</td>
@@ -2897,7 +2619,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">87</td>
 <td style="text-align: right;">84–85</td>
 <td style="text-align: right;">84–85</td>
@@ -2907,7 +2629,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">22</td>
 <td style="text-align: right;">20</td>
 <td style="text-align: right;">20</td>
@@ -2927,7 +2649,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">91</td>
 <td style="text-align: right;">86</td>
 <td style="text-align: right;">86</td>
@@ -2973,16 +2695,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">63–64</td>
-<td style="text-align: right;">245–246</td>
-<td style="text-align: right;">1955–1956</td>
-<td style="text-align: right;">2626–2828</td>
-<td style="text-align: right;">7202–7408</td>
-<td style="text-align: right;">47747–47953</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">132–133</td>
@@ -2994,7 +2706,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">84–85</td>
 <td style="text-align: right;">142–143</td>
 <td style="text-align: right;">682–683</td>
@@ -3004,7 +2716,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">20</td>
 <td style="text-align: right;">54</td>
 <td style="text-align: right;">369</td>
@@ -3024,7 +2736,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">86</td>
 <td style="text-align: right;">87</td>
 <td style="text-align: right;">87</td>
@@ -3070,16 +2782,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">63–64</td>
-<td style="text-align: right;">250–251</td>
-<td style="text-align: right;">1960–1961</td>
-<td style="text-align: right;">2626–2828</td>
-<td style="text-align: right;">7558–7764</td>
-<td style="text-align: right;">49318–49524</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">132–133</td>
@@ -3091,7 +2793,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">84–85</td>
 <td style="text-align: right;">190–191</td>
 <td style="text-align: right;">1270–1271</td>
@@ -3101,7 +2803,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">20</td>
 <td style="text-align: right;">82</td>
 <td style="text-align: right;">712</td>
@@ -3121,7 +2823,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">86</td>
 <td style="text-align: right;">87</td>
 <td style="text-align: right;">87</td>
@@ -3167,18 +2869,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">715</td>
-<td style="text-align: right;">715</td>
-<td style="text-align: right;">715</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">37–39</td>
 <td style="text-align: right;">37–39</td>
 <td style="text-align: right;">37–39</td>
@@ -3204,18 +2896,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">13</td>
-<td style="text-align: right;">715</td>
-<td style="text-align: right;">715</td>
-<td style="text-align: right;">715</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">197</td>
 <td style="text-align: right;">404</td>
 <td style="text-align: right;">1754</td>
@@ -3235,7 +2917,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">214–218</td>
 <td style="text-align: right;">214–218</td>
 <td style="text-align: right;">214–218</td>
@@ -3271,16 +2953,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">1220</td>
-<td style="text-align: right;">1220</td>
-<td style="text-align: right;">1220</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">110</td>
@@ -3292,7 +2964,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">54–55</td>
 <td style="text-align: right;">54–55</td>
 <td style="text-align: right;">54–55</td>
@@ -3302,7 +2974,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">50</td>
 <td style="text-align: right;">50</td>
 <td style="text-align: right;">50</td>
@@ -3338,16 +3010,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">325</td>
-<td style="text-align: right;">865</td>
-<td style="text-align: right;">6085</td>
-<td style="text-align: right;">10996–11271</td>
-<td style="text-align: right;">30807–31082</td>
-<td style="text-align: right;">220257–220532</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">228</td>
@@ -3359,7 +3021,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">137–138</td>
 <td style="text-align: right;">145–146</td>
 <td style="text-align: right;">145–146</td>
@@ -3369,7 +3031,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">91</td>
 <td style="text-align: right;">96</td>
 <td style="text-align: right;">96</td>
@@ -3410,18 +3072,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">274–297</td>
-<td style="text-align: right;">523–553</td>
-<td style="text-align: right;">3043–3073</td>
-<td style="text-align: right;">360–371</td>
-<td style="text-align: right;">866–918</td>
-<td style="text-align: right;">5816–6498</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">661–670</td>
 <td style="text-align: right;">899–905</td>
 <td style="text-align: right;">3165–3175</td>
@@ -3441,7 +3093,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">186–188</td>
 <td style="text-align: right;">185–186</td>
 <td style="text-align: right;">185–186</td>
@@ -3451,7 +3103,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">154–166</td>
 <td style="text-align: right;">212–220</td>
 <td style="text-align: right;">842–850</td>
@@ -3471,7 +3123,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">201–205</td>
 <td style="text-align: right;">201–205</td>
 <td style="text-align: right;">201–205</td>
@@ -3517,18 +3169,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">274–297</td>
-<td style="text-align: right;">523–553</td>
-<td style="text-align: right;">3043–3073</td>
-<td style="text-align: right;">360–371</td>
-<td style="text-align: right;">866–918</td>
-<td style="text-align: right;">5816–6498</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">661–670</td>
 <td style="text-align: right;">899–905</td>
 <td style="text-align: right;">3165–3175</td>
@@ -3548,7 +3190,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">186–188</td>
 <td style="text-align: right;">235–236</td>
 <td style="text-align: right;">685–686</td>
@@ -3558,7 +3200,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">154–166</td>
 <td style="text-align: right;">272–280</td>
 <td style="text-align: right;">1442–1450</td>
@@ -3578,7 +3220,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">201–205</td>
 <td style="text-align: right;">199–203</td>
 <td style="text-align: right;">199–203</td>
@@ -3624,18 +3266,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">274–297</td>
-<td style="text-align: right;">523–553</td>
-<td style="text-align: right;">3043–3073</td>
-<td style="text-align: right;">360–371</td>
-<td style="text-align: right;">866–918</td>
-<td style="text-align: right;">5816–6498</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">661–670</td>
 <td style="text-align: right;">899–905</td>
 <td style="text-align: right;">3165–3175</td>
@@ -3655,7 +3287,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">193–196</td>
 <td style="text-align: right;">282–283</td>
 <td style="text-align: right;">1182–1183</td>
@@ -3665,7 +3297,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">163–174</td>
 <td style="text-align: right;">327–335</td>
 <td style="text-align: right;">2037–2045</td>
@@ -3685,7 +3317,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">201–205</td>
 <td style="text-align: right;">199–203</td>
 <td style="text-align: right;">199–203</td>
@@ -3731,16 +3363,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">156</td>
-<td style="text-align: right;">384–414</td>
-<td style="text-align: right;">2274–2304</td>
-<td style="text-align: right;">173–190</td>
-<td style="text-align: right;">591–595</td>
-<td style="text-align: right;">4191–4375</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">243–285</td>
@@ -3752,7 +3374,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">162–175</td>
 <td style="text-align: right;">162–175</td>
 <td style="text-align: right;">162–175</td>
@@ -3762,7 +3384,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">47–51</td>
 <td style="text-align: right;">48–51</td>
 <td style="text-align: right;">48–51</td>
@@ -3782,7 +3404,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">148–165</td>
 <td style="text-align: right;">148–162</td>
 <td style="text-align: right;">148–162</td>
@@ -3828,16 +3450,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">156</td>
-<td style="text-align: right;">382–407</td>
-<td style="text-align: right;">2317–2342</td>
-<td style="text-align: right;">173–190</td>
-<td style="text-align: right;">585–594</td>
-<td style="text-align: right;">4275–4554</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">243–285</td>
@@ -3849,7 +3461,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">162–175</td>
 <td style="text-align: right;">234–239</td>
 <td style="text-align: right;">909–914</td>
@@ -3859,7 +3471,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">47–51</td>
 <td style="text-align: right;">81–91</td>
 <td style="text-align: right;">396–406</td>
@@ -3879,7 +3491,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">148–165</td>
 <td style="text-align: right;">155</td>
 <td style="text-align: right;">155</td>
@@ -3925,16 +3537,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">156</td>
-<td style="text-align: right;">388–418</td>
-<td style="text-align: right;">2368–2398</td>
-<td style="text-align: right;">173–190</td>
-<td style="text-align: right;">614–632</td>
-<td style="text-align: right;">4394–4772</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">243–285</td>
@@ -3946,7 +3548,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">162–175</td>
 <td style="text-align: right;">294–299</td>
 <td style="text-align: right;">1644–1649</td>
@@ -3956,7 +3558,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">47–51</td>
 <td style="text-align: right;">109–119</td>
 <td style="text-align: right;">739–749</td>
@@ -3976,7 +3578,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">148–165</td>
 <td style="text-align: right;">155</td>
 <td style="text-align: right;">155</td>
@@ -4022,18 +3624,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">33–43</td>
-<td style="text-align: right;">33–43</td>
-<td style="text-align: right;">33–43</td>
-<td style="text-align: right;">34–43</td>
-<td style="text-align: right;">34–43</td>
-<td style="text-align: right;">34–43</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">97–99</td>
 <td style="text-align: right;">97–99</td>
 <td style="text-align: right;">97–99</td>
@@ -4059,18 +3651,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">23–26</td>
-<td style="text-align: right;">23–26</td>
-<td style="text-align: right;">23–26</td>
-<td style="text-align: right;">34–43</td>
-<td style="text-align: right;">34–43</td>
-<td style="text-align: right;">34–43</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">406–417</td>
 <td style="text-align: right;">696–710</td>
 <td style="text-align: right;">2226–2240</td>
@@ -4090,7 +3672,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">386–400</td>
 <td style="text-align: right;">386–400</td>
 <td style="text-align: right;">386–400</td>
@@ -4126,16 +3708,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">63–71</td>
-<td style="text-align: right;">63–71</td>
-<td style="text-align: right;">63–71</td>
-<td style="text-align: right;">89–91</td>
-<td style="text-align: right;">89–91</td>
-<td style="text-align: right;">89–91</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">152–156</td>
@@ -4147,7 +3719,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">75</td>
 <td style="text-align: right;">75</td>
 <td style="text-align: right;">75</td>
@@ -4157,7 +3729,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">68</td>
 <td style="text-align: right;">68</td>
 <td style="text-align: right;">68</td>
@@ -4193,16 +3765,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">592–635</td>
-<td style="text-align: right;">1233–1280</td>
-<td style="text-align: right;">7443–7490</td>
-<td style="text-align: right;">812–824</td>
-<td style="text-align: right;">2188–2258</td>
-<td style="text-align: right;">15328–16208</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">400–409</td>
@@ -4214,7 +3776,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">241–267</td>
 <td style="text-align: right;">246–266</td>
 <td style="text-align: right;">246–266</td>
@@ -4224,7 +3786,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">169–174</td>
 <td style="text-align: right;">174–179</td>
 <td style="text-align: right;">174–179</td>
@@ -4265,18 +3827,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">128–130</td>
-<td style="text-align: right;">226–237</td>
-<td style="text-align: right;">1261–1272</td>
-<td style="text-align: right;">546–602</td>
-<td style="text-align: right;">628–1122</td>
-<td style="text-align: right;">1662–7062</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">314–317</td>
 <td style="text-align: right;">402–426</td>
 <td style="text-align: right;">1525–1527</td>
@@ -4296,7 +3848,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">125–126</td>
 <td style="text-align: right;">121–128</td>
 <td style="text-align: right;">121–128</td>
@@ -4306,7 +3858,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">93–94</td>
 <td style="text-align: right;">103</td>
 <td style="text-align: right;">373</td>
@@ -4326,7 +3878,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">152–153</td>
 <td style="text-align: right;">157</td>
 <td style="text-align: right;">157</td>
@@ -4372,18 +3924,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">128–130</td>
-<td style="text-align: right;">226–237</td>
-<td style="text-align: right;">1261–1272</td>
-<td style="text-align: right;">546–602</td>
-<td style="text-align: right;">628–1122</td>
-<td style="text-align: right;">1662–7062</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">314–317</td>
 <td style="text-align: right;">403–427</td>
 <td style="text-align: right;">1525–1528</td>
@@ -4403,7 +3945,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">125–126</td>
 <td style="text-align: right;">146–161</td>
 <td style="text-align: right;">371–611</td>
@@ -4413,7 +3955,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">93–94</td>
 <td style="text-align: right;">128</td>
 <td style="text-align: right;">623</td>
@@ -4433,7 +3975,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">152–153</td>
 <td style="text-align: right;">153–154</td>
 <td style="text-align: right;">153–154</td>
@@ -4479,18 +4021,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">128–130</td>
-<td style="text-align: right;">226–237</td>
-<td style="text-align: right;">1261–1272</td>
-<td style="text-align: right;">546–602</td>
-<td style="text-align: right;">628–1122</td>
-<td style="text-align: right;">1662–7062</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">314–317</td>
 <td style="text-align: right;">402–426</td>
 <td style="text-align: right;">1525–1527</td>
@@ -4510,7 +4042,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">130–132</td>
 <td style="text-align: right;">168–213</td>
 <td style="text-align: right;">618–1113</td>
@@ -4520,7 +4052,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">99</td>
 <td style="text-align: right;">150</td>
 <td style="text-align: right;">870</td>
@@ -4540,7 +4072,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">152–153</td>
 <td style="text-align: right;">153–154</td>
 <td style="text-align: right;">153–154</td>
@@ -4586,16 +4118,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">86–90</td>
-<td style="text-align: right;">214–217</td>
-<td style="text-align: right;">1114–1117</td>
-<td style="text-align: right;">304–352</td>
-<td style="text-align: right;">602–934</td>
-<td style="text-align: right;">1502–6334</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">172–174</td>
@@ -4607,7 +4129,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">116–118</td>
 <td style="text-align: right;">118–120</td>
 <td style="text-align: right;">118–120</td>
@@ -4617,7 +4139,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">32</td>
@@ -4637,7 +4159,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">111</td>
 <td style="text-align: right;">111</td>
 <td style="text-align: right;">111</td>
@@ -4683,16 +4205,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">86–90</td>
-<td style="text-align: right;">209–211</td>
-<td style="text-align: right;">1092–1094</td>
-<td style="text-align: right;">304–352</td>
-<td style="text-align: right;">598–878</td>
-<td style="text-align: right;">1474–5380</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">172–174</td>
@@ -4704,7 +4216,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">116–118</td>
 <td style="text-align: right;">158</td>
 <td style="text-align: right;">473</td>
@@ -4714,7 +4226,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">58</td>
 <td style="text-align: right;">193</td>
@@ -4734,7 +4246,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">111</td>
 <td style="text-align: right;">97</td>
 <td style="text-align: right;">97</td>
@@ -4780,16 +4292,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">86–90</td>
-<td style="text-align: right;">206–208</td>
-<td style="text-align: right;">1061–1063</td>
-<td style="text-align: right;">304–352</td>
-<td style="text-align: right;">564–992</td>
-<td style="text-align: right;">1420–6752</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">172–174</td>
@@ -4801,7 +4303,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">116–118</td>
 <td style="text-align: right;">186</td>
 <td style="text-align: right;">816</td>
@@ -4811,7 +4313,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">32</td>
 <td style="text-align: right;">70</td>
 <td style="text-align: right;">340</td>
@@ -4831,7 +4333,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">111</td>
 <td style="text-align: right;">97</td>
 <td style="text-align: right;">97</td>
@@ -4877,18 +4379,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">19–20</td>
-<td style="text-align: right;">19–20</td>
-<td style="text-align: right;">19–20</td>
-<td style="text-align: right;">74–88</td>
-<td style="text-align: right;">74–88</td>
-<td style="text-align: right;">74–88</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">53–54</td>
 <td style="text-align: right;">53</td>
 <td style="text-align: right;">53</td>
@@ -4914,18 +4406,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">19</td>
-<td style="text-align: right;">19</td>
-<td style="text-align: right;">19</td>
-<td style="text-align: right;">78–90</td>
-<td style="text-align: right;">78–90</td>
-<td style="text-align: right;">78–90</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">197–198</td>
 <td style="text-align: right;">353</td>
 <td style="text-align: right;">1155–1163</td>
@@ -4945,7 +4427,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">272–274</td>
 <td style="text-align: right;">272–274</td>
 <td style="text-align: right;">272–274</td>
@@ -4981,16 +4463,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">44–46</td>
-<td style="text-align: right;">37–44</td>
-<td style="text-align: right;">37–44</td>
-<td style="text-align: right;">160–187</td>
-<td style="text-align: right;">130–170</td>
-<td style="text-align: right;">130–170</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">88–89</td>
@@ -5002,7 +4474,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">37</td>
 <td style="text-align: right;">37–43</td>
 <td style="text-align: right;">37–43</td>
@@ -5012,7 +4484,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">37–39</td>
 <td style="text-align: right;">37</td>
 <td style="text-align: right;">37</td>
@@ -5048,16 +4520,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">311–317</td>
-<td style="text-align: right;">615–616</td>
-<td style="text-align: right;">3320–3323</td>
-<td style="text-align: right;">1149–1274</td>
-<td style="text-align: right;">2497–3250</td>
-<td style="text-align: right;">14570–21992</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">243–261</td>
@@ -5069,7 +4531,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">151–160</td>
 <td style="text-align: right;">162</td>
 <td style="text-align: right;">162</td>
@@ -5079,7 +4541,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">97</td>
 <td style="text-align: right;">95</td>
 <td style="text-align: right;">95</td>
@@ -5120,18 +4582,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">291–298</td>
-<td style="text-align: right;">552–559</td>
-<td style="text-align: right;">3162–3169</td>
-<td style="text-align: right;">337–343</td>
-<td style="text-align: right;">742–748</td>
-<td style="text-align: right;">4792–4798</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">693–696</td>
 <td style="text-align: right;">1132–1148</td>
 <td style="text-align: right;">5543–5693</td>
@@ -5151,7 +4603,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">250–256</td>
 <td style="text-align: right;">250–256</td>
 <td style="text-align: right;">250–256</td>
@@ -5161,7 +4613,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">178–185</td>
 <td style="text-align: right;">250–257</td>
 <td style="text-align: right;">970–977</td>
@@ -5181,7 +4633,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">291–297</td>
 <td style="text-align: right;">293–297</td>
 <td style="text-align: right;">293–297</td>
@@ -5227,18 +4679,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">291–298</td>
-<td style="text-align: right;">552–559</td>
-<td style="text-align: right;">3162–3169</td>
-<td style="text-align: right;">337–343</td>
-<td style="text-align: right;">742–748</td>
-<td style="text-align: right;">4792–4798</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">693–696</td>
 <td style="text-align: right;">1134–1151</td>
 <td style="text-align: right;">5545–5696</td>
@@ -5258,7 +4700,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">250–256</td>
 <td style="text-align: right;">300–306</td>
 <td style="text-align: right;">750–756</td>
@@ -5268,7 +4710,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">178–185</td>
 <td style="text-align: right;">327–332</td>
 <td style="text-align: right;">1722–1727</td>
@@ -5288,7 +4730,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">291–297</td>
 <td style="text-align: right;">299–304</td>
 <td style="text-align: right;">299–304</td>
@@ -5334,18 +4776,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">291–298</td>
-<td style="text-align: right;">552–559</td>
-<td style="text-align: right;">3162–3169</td>
-<td style="text-align: right;">337–343</td>
-<td style="text-align: right;">742–748</td>
-<td style="text-align: right;">4792–4798</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">695–699</td>
 <td style="text-align: right;">1134–1151</td>
 <td style="text-align: right;">5545–5696</td>
@@ -5365,7 +4797,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">257–263</td>
 <td style="text-align: right;">347–353</td>
 <td style="text-align: right;">1247–1253</td>
@@ -5375,7 +4807,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">187–192</td>
 <td style="text-align: right;">394–399</td>
 <td style="text-align: right;">2464–2469</td>
@@ -5395,7 +4827,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">291–297</td>
 <td style="text-align: right;">299–304</td>
 <td style="text-align: right;">299–304</td>
@@ -5441,16 +4873,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">137–140</td>
-<td style="text-align: right;">380–389</td>
-<td style="text-align: right;">2360–2369</td>
-<td style="text-align: right;">152–154</td>
-<td style="text-align: right;">502–506</td>
-<td style="text-align: right;">3562–3566</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">260–261</td>
@@ -5462,7 +4884,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">194–198</td>
 <td style="text-align: right;">194–198</td>
 <td style="text-align: right;">194–198</td>
@@ -5472,7 +4894,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">46–48</td>
 <td style="text-align: right;">46–48</td>
 <td style="text-align: right;">46–48</td>
@@ -5492,7 +4914,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">153–160</td>
 <td style="text-align: right;">153–160</td>
 <td style="text-align: right;">153–160</td>
@@ -5538,16 +4960,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">137–140</td>
-<td style="text-align: right;">376–384</td>
-<td style="text-align: right;">2401–2409</td>
-<td style="text-align: right;">152–154</td>
-<td style="text-align: right;">494–508</td>
-<td style="text-align: right;">3509–3703</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">260–261</td>
@@ -5559,7 +4971,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">194–198</td>
 <td style="text-align: right;">264–269</td>
 <td style="text-align: right;">939–944</td>
@@ -5569,7 +4981,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">46–48</td>
 <td style="text-align: right;">86–88</td>
 <td style="text-align: right;">446–448</td>
@@ -5589,7 +5001,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">153–160</td>
 <td style="text-align: right;">154–155</td>
 <td style="text-align: right;">154–155</td>
@@ -5635,16 +5047,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">137–140</td>
-<td style="text-align: right;">385–393</td>
-<td style="text-align: right;">2455–2463</td>
-<td style="text-align: right;">152–154</td>
-<td style="text-align: right;">492–524</td>
-<td style="text-align: right;">3462–3854</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">260–261</td>
@@ -5656,7 +5058,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">194–198</td>
 <td style="text-align: right;">324–329</td>
 <td style="text-align: right;">1674–1679</td>
@@ -5666,7 +5068,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">46–48</td>
 <td style="text-align: right;">118–120</td>
 <td style="text-align: right;">838–840</td>
@@ -5686,7 +5088,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">153–160</td>
 <td style="text-align: right;">154–155</td>
 <td style="text-align: right;">154–155</td>
@@ -5732,18 +5134,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">28–30</td>
-<td style="text-align: right;">28–30</td>
-<td style="text-align: right;">28–30</td>
-<td style="text-align: right;">30–32</td>
-<td style="text-align: right;">30–32</td>
-<td style="text-align: right;">30–32</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">95–101</td>
 <td style="text-align: right;">95–101</td>
 <td style="text-align: right;">95–101</td>
@@ -5769,18 +5161,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">28–30</td>
-<td style="text-align: right;">28–30</td>
-<td style="text-align: right;">28–30</td>
-<td style="text-align: right;">30–32</td>
-<td style="text-align: right;">30–32</td>
-<td style="text-align: right;">30–32</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">391–396</td>
 <td style="text-align: right;">907–928</td>
 <td style="text-align: right;">4417–4618</td>
@@ -5800,7 +5182,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">481–489</td>
 <td style="text-align: right;">481–489</td>
 <td style="text-align: right;">481–489</td>
@@ -5836,16 +5218,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">73–81</td>
-<td style="text-align: right;">73–81</td>
-<td style="text-align: right;">73–81</td>
-<td style="text-align: right;">82–88</td>
-<td style="text-align: right;">82–88</td>
-<td style="text-align: right;">82–88</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">230–237</td>
@@ -5857,7 +5229,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">107–110</td>
 <td style="text-align: right;">107–110</td>
 <td style="text-align: right;">107–110</td>
@@ -5867,7 +5239,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">120–130</td>
 <td style="text-align: right;">120–130</td>
 <td style="text-align: right;">120–130</td>
@@ -5903,16 +5275,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">659–665</td>
-<td style="text-align: right;">1704–1787</td>
-<td style="text-align: right;">11604–12407</td>
-<td style="text-align: right;">781–785</td>
-<td style="text-align: right;">1994–2080</td>
-<td style="text-align: right;">13514–14500</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">474–493</td>
@@ -5924,7 +5286,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">328–333</td>
 <td style="text-align: right;">336–341</td>
 <td style="text-align: right;">336–341</td>
@@ -5934,7 +5296,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">238–244</td>
 <td style="text-align: right;">247–254</td>
 <td style="text-align: right;">247–254</td>
@@ -5975,18 +5337,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">263–273</td>
-<td style="text-align: right;">526–534</td>
-<td style="text-align: right;">3136–3144</td>
-<td style="text-align: right;">296</td>
-<td style="text-align: right;">683</td>
-<td style="text-align: right;">4553</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">656–664</td>
 <td style="text-align: right;">1078–1088</td>
 <td style="text-align: right;">5263–5319</td>
@@ -6006,7 +5358,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">229–234</td>
 <td style="text-align: right;">229–234</td>
 <td style="text-align: right;">229–234</td>
@@ -6016,7 +5368,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">174–176</td>
 <td style="text-align: right;">246–248</td>
 <td style="text-align: right;">966–968</td>
@@ -6036,7 +5388,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">258–267</td>
 <td style="text-align: right;">258–267</td>
 <td style="text-align: right;">258–267</td>
@@ -6082,18 +5434,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">263–273</td>
-<td style="text-align: right;">526–534</td>
-<td style="text-align: right;">3136–3144</td>
-<td style="text-align: right;">296</td>
-<td style="text-align: right;">678</td>
-<td style="text-align: right;">4503</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">656–664</td>
 <td style="text-align: right;">1080–1090</td>
 <td style="text-align: right;">5265–5321</td>
@@ -6113,7 +5455,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">229–234</td>
 <td style="text-align: right;">280–285</td>
 <td style="text-align: right;">730–735</td>
@@ -6123,7 +5465,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">174–176</td>
 <td style="text-align: right;">322–323</td>
 <td style="text-align: right;">1717–1718</td>
@@ -6143,7 +5485,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">258–267</td>
 <td style="text-align: right;">269–274</td>
 <td style="text-align: right;">269–274</td>
@@ -6189,18 +5531,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">263–273</td>
-<td style="text-align: right;">526–534</td>
-<td style="text-align: right;">3136–3144</td>
-<td style="text-align: right;">295</td>
-<td style="text-align: right;">673</td>
-<td style="text-align: right;">4453</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">659–666</td>
 <td style="text-align: right;">1080–1090</td>
 <td style="text-align: right;">5265–5321</td>
@@ -6220,7 +5552,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">237–242</td>
 <td style="text-align: right;">327–332</td>
 <td style="text-align: right;">1227–1232</td>
@@ -6230,7 +5562,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">182–183</td>
 <td style="text-align: right;">389–390</td>
 <td style="text-align: right;">2459–2460</td>
@@ -6250,7 +5582,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">258–267</td>
 <td style="text-align: right;">269–274</td>
 <td style="text-align: right;">269–274</td>
@@ -6296,16 +5628,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">120–123</td>
-<td style="text-align: right;">362–364</td>
-<td style="text-align: right;">2342–2344</td>
-<td style="text-align: right;">131</td>
-<td style="text-align: right;">456</td>
-<td style="text-align: right;">3336</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">246–250</td>
@@ -6317,7 +5639,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">181–183</td>
 <td style="text-align: right;">181–183</td>
 <td style="text-align: right;">181–183</td>
@@ -6327,7 +5649,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">46</td>
 <td style="text-align: right;">46</td>
 <td style="text-align: right;">46</td>
@@ -6347,7 +5669,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">145–151</td>
 <td style="text-align: right;">145–151</td>
 <td style="text-align: right;">145–151</td>
@@ -6393,16 +5715,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">120–123</td>
-<td style="text-align: right;">363–364</td>
-<td style="text-align: right;">2388–2389</td>
-<td style="text-align: right;">131</td>
-<td style="text-align: right;">455</td>
-<td style="text-align: right;">3380</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">246–250</td>
@@ -6414,7 +5726,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">181–183</td>
 <td style="text-align: right;">253–255</td>
 <td style="text-align: right;">928–930</td>
@@ -6424,7 +5736,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">46</td>
 <td style="text-align: right;">86</td>
 <td style="text-align: right;">446</td>
@@ -6444,7 +5756,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">145–151</td>
 <td style="text-align: right;">149–151</td>
 <td style="text-align: right;">149–151</td>
@@ -6490,16 +5802,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">120–123</td>
-<td style="text-align: right;">367–369</td>
-<td style="text-align: right;">2437–2439</td>
-<td style="text-align: right;">131</td>
-<td style="text-align: right;">462</td>
-<td style="text-align: right;">3432</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">246–250</td>
@@ -6511,7 +5813,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">181–183</td>
 <td style="text-align: right;">313–315</td>
 <td style="text-align: right;">1663–1665</td>
@@ -6521,7 +5823,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">46</td>
 <td style="text-align: right;">118</td>
 <td style="text-align: right;">838</td>
@@ -6541,7 +5843,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">145–151</td>
 <td style="text-align: right;">149–151</td>
 <td style="text-align: right;">149–151</td>
@@ -6587,18 +5889,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">24</td>
-<td style="text-align: right;">24</td>
-<td style="text-align: right;">24</td>
-<td style="text-align: right;">26</td>
-<td style="text-align: right;">26</td>
-<td style="text-align: right;">26</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">85–89</td>
 <td style="text-align: right;">85–89</td>
 <td style="text-align: right;">85–89</td>
@@ -6624,18 +5916,8 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">24</td>
-<td style="text-align: right;">24</td>
-<td style="text-align: right;">24</td>
-<td style="text-align: right;">26</td>
-<td style="text-align: right;">26</td>
-<td style="text-align: right;">26</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_embassy.json">embassy-time-queue-utils, generic queue (Rust)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">370–372</td>
 <td style="text-align: right;">862–865</td>
 <td style="text-align: right;">4192–4195</td>
@@ -6655,7 +5937,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">457–470</td>
 <td style="text-align: right;">457–470</td>
 <td style="text-align: right;">457–470</td>
@@ -6691,16 +5973,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">71</td>
-<td style="text-align: right;">71</td>
-<td style="text-align: right;">71</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">76</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">217–222</td>
@@ -6712,7 +5984,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">91–94</td>
 <td style="text-align: right;">91–94</td>
 <td style="text-align: right;">91–94</td>
@@ -6722,7 +5994,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">108–112</td>
 <td style="text-align: right;">108–112</td>
 <td style="text-align: right;">108–112</td>
@@ -6758,16 +6030,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_contiki.json">Contiki-NG ctimer (C)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">640–643</td>
-<td style="text-align: right;">1473–1615</td>
-<td style="text-align: right;">9213–10795</td>
-<td style="text-align: right;">700</td>
-<td style="text-align: right;">1813</td>
-<td style="text-align: right;">12433</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_equeue.json">equeue (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">464–471</td>
@@ -6779,7 +6041,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_lwip.json">lwIP timeouts, NO_SYS (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">293–295</td>
 <td style="text-align: right;">300–303</td>
 <td style="text-align: right;">300–303</td>
@@ -6789,7 +6051,7 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_multitimer.json">MultiTimer (C)</a></td>
-<td>tools v1.21.47</td>
+<td>tools v1.21.48</td>
 <td style="text-align: right;">213–215</td>
 <td style="text-align: right;">224–226</td>
 <td style="text-align: right;">224–226</td>
@@ -6822,9 +6084,9 @@ also in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/
 <ul>
 <li>how late an alarm fires where no bound is documented: rtic-time up to 1 tick after it; the others by the end
     of the first service at or after it;</li>
-<li>the order of alarms that expire together, where none is documented: Contiki-NG newest-set first; timeout.c not
+<li>the order of alarms that expire together, where none is documented: timeout.c not
     always in the order of their due times; the others in that order;</li>
-<li>in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP, Contiki-NG and timeout.c
+<li>in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP and timeout.c
     lose alarms in some trials; embassy-time and rtic-time showed nothing.</li>
 </ul>
 </details></main><script>(function () {
