@@ -36,6 +36,7 @@ CE's queue.
 | embassy-time-queue-utils, generic queue (Rust) | MIT OR Apache-2.0 | 0.3.2 (`58979ca`) | in our driver's alarm interrupt | 64 bits |
 | rtic-time (Rust) | MIT OR Apache-2.0 | 3.1.0 (`fdb6fdb`) | in the timer interrupt | 32 bits |
 | equeue | MIT | 1.1.0 (`3a8a8b1`) | in the main loop | 32 bits |
+| app_timer, its default and its three counter options | MIT | 1.0.1 (`63f5dce`) | in the timer interrupt | 32 bits |
 | timeout.c, timing wheel | MIT | `671d204` (TIMEOUT_VERSION 0x20160226; no tag named) | in the main loop | 64 bits |
 | Mbed CE's ticker queue, behind `Timeout` and `Ticker` | Apache-2.0 | `016ad04` (no release tag) | in the timer interrupt | 32 bits |
 | wheel-machines, hierarchical timing wheel (Rust) | MIT | 0.8.0 (`4ead3f3`) | in the main loop | 64 bits |
@@ -60,9 +61,9 @@ start state. A number on the pages is the mean, less the cost of reading the cyc
 over the placements, first pass. Our reference without a lock is timed in the same images.
 
 A timed call includes the library's calls into the test's time source, which stands where a board's timer
-driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, Mbed CE's ticker
-queue, our reference); one that only polls does not (MultiTimer, lwIP, wheel-machines, embedded-coro's soft
-timers).
+driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, app_timer, Mbed
+CE's ticker queue, our reference); one that only polls does not (MultiTimer, lwIP, wheel-machines, embedded-coro's
+soft timers).
 
 ## Bytes
 
@@ -163,6 +164,8 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-PUBDAY-app-timer"></span>**PUBDAY**: app_timer 1.0.1, in four configurations. Three reported bugs are fixed in it
+  ([the finding](../../verify/findings/app-timer-counter-turn/README.md)).
 - <span id="log-PUBDAY-new-rows"></span>**PUBDAY**: four new rows: Mbed CE's ticker queue, wheel-machines, and embedded-coro's hard timers and soft
   timers.
 - <span id="log-2026-12-29-not-shown"></span>**2026-12-29**: fewer rows in the tables, the comparison and the counts. No other number changes.
