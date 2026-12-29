@@ -1,5 +1,5 @@
 /* app_timer (eriknyquist/app_timer, app_timer.c and app_timer_api.h), pinned in libs.lock at 63f5dce
- * (APP_TIMER_VERSION "v1.0.1"). The body of its four configurations, one per documented counter option (README.rst
+ * (APP_TIMER_VERSION "v1.0.1"). The body of its four configurations, one per documented counter option (README.md
  * "Build options"): each adapter_app_timer*.c sets AT_NAME, AT_PFX, AT_TITLE and its option (none,
  * APP_TIMER_CONTINUOUS_COUNTER, APP_TIMER_FREERUNNING_COUNTER, APP_TIMER_RECONFIG_WITHOUT_STOPPING), then includes this
  * file, which compiles the library into that configuration's object, unchanged; its public functions get the
@@ -12,11 +12,11 @@
  *   the identity (the test's delay is in counts). Two models (below):
  *   the default (no counter option): the counter of app_timer_hw_model_t's own words, which counts only while
  *     running ("If true, start counting. If false, stop counting.") and keeps its value through a new period (the
- *     default allows a reset, README.rst "Continuous counter"; this one does not reset);
+ *     default allows a reset, README.md "Continuous counter"; this one does not reset);
  *   APP_TIMER_CONTINUOUS_COUNTER: a free-running counter with a compare-match interrupt, written to the three
- *     requirements of README.rst "Continuous counter" (each at its place below).
+ *     requirements of README.md "Continuous counter" (each at its place below).
  *   The default model serves APP_TIMER_FREERUNNING_COUNTER alone and APP_TIMER_RECONFIG_WITHOUT_STOPPING alone as
- *   well: its counter keeps counting past the target count (README.rst "Choosing a counter option") and a new period
+ *   well: its counter keeps counting past the target count (README.md "Choosing a counter option") and a new period
  *   can be set while it runs.
  * - The compare's match, in both models, as the author's (2026-12-18, the project inbox) and his example models
  *   (63f5dce, example_hw_models/arduino_uno/hw_model/arduino_app_timer.c): a match the hardware has latched and the
@@ -25,9 +25,12 @@
  *   a new period (set_timer_period_counts: "Clear any compare match flag left over from the previous period",
  *   arduino_app_timer.c:78-82) or by the interrupt taking it (at_expire). The harness keeps no such latch across
  *   a vt_cancel, so the models keep it: hit is the match as the hardware holds it (reached and not yet taken).
- * - The running count is the documented APP_TIMER_RUNNING_COUNT_UINT64: the default 32 bits "allows the app_timer
- *   module to have timers running continuously for up to 2^32(-1) ticks" (app_timer_api.h), less than the test's
- *   timers run (the reviewer's ruling, 2026-12-15).
+ * - The hardware model's two duties that v1.0.1 names (app_timer_api.h:245-247, 276-285): set_timer_period_counts clears an
+ *   interrupt still pending for the old period (hw_period: vt_cancel, in both models); set_interrupts_enabled saves the
+ *   state when it disables and gives it back when it enables (hw_irq), so calls may nest. Its third, for a counter that
+ *   resets at the target count (:226-230), does not arise: neither model's counter resets.
+ * - The running count is the documented APP_TIMER_RUNNING_COUNT_UINT64, as since v0.9.0, so that the records compare. The
+ *   longest period is 31/32 of the running count's range (app_timer_api.h:363-364): with 64 bits above any 32-bit delay.
  * - app_timer_start refuses a delay of 0 (APP_TIMER_INVALID_PARAM): min_delay 1.
  * - app_timer_stop returns APP_TIMER_OK whether or not the timer was pending: stop is -1, "the library does not say".
  * - The library's state is in statics of its file; app_timer_init runs once (_initialized). Its file is compiled
@@ -155,13 +158,16 @@ static void cb(void *context) { timer_fired((unsigned)(uintptr_t)context); }
 
 static void at_init(void)
 {
-    /* the library's statics as at reset (app_timer.c:103-134) */
+    /* the library's statics as at reset (app_timer.c:116-156) */
     _running_timer_count = 0u;
     _active_timers.head = NULL;
     _active_timers.tail = NULL;
     _last_timer_period = 0u;
     _counts_after_last_start = 0u;
     _inside_target_count_reached = false;
+#ifdef APP_TIMER_FREERUNNING_COUNTER   /* APP_TIMER_CONTINUOUS_COUNTER defines it too */
+    _expiry_may_be_stale = false;
+#endif
     _initialized = false;
     hw_reset();
     memset(t, 0, sizeof t);
