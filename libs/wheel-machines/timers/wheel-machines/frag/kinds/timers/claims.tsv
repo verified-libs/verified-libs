@@ -1,0 +1,6 @@
+000100-wheel-machines-01	adapter_wheel_machines	C2	"hand back the ids that are due"	ext/wheel_machines_native/core/README.md:5-6 at 4ead3f3	judged
+000100-wheel-machines-02	adapter_wheel_machines	C2a	a drain that is caught up: "Every id due at the wheel's tick has been emitted"	ext/wheel_machines_native/core/src/values.rs:28-30 at 4ead3f3	judged
+000100-wheel-machines-03	adapter_wheel_machines	C3	"`drain` writes due ids into a caller buffer in deadline order, equal deadlines in registration order"	ext/wheel_machines_native/core/README.md:18-20 at 4ead3f3	judged
+000100-wheel-machines-04	adapter_wheel_machines	stop's answer	cancel: "Remove a registration that has not been emitted, returning its id", or Stale: "already cancelled, already drained, or never issued"	ext/wheel_machines_native/core/src/lib.rs:316-322 at 4ead3f3	judged
+000100-wheel-machines-05	adapter_wheel_machines	S1	"The wheel has no clock and fires no callbacks": the main loop drains it, here one id at a time, which costs one more tick() per alarm than a larger buffer would	ext/wheel_machines_native/core/README.md:17 at 4ead3f3	not applicable
+000100-wheel-machines-06	adapter_wheel_machines	S2	nothing about interrupts; every call takes the wheel by `&mut self`	ext/wheel_machines_native/core/src/lib.rs at 4ead3f3 (no statement)	outside its documentation
