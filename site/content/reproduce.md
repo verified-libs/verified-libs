@@ -173,7 +173,7 @@ options, the times and the flash writes:
 |---|---|---|
 | CRC | `kinds/crc/repeat.sh` | up to three configurations of one bundle, two passes; 34 minutes on the Pico 2 |
 | Memory pools | `kinds/pools/repeat.sh` | the same, 48 runs of about 5.6 s; `--bundle 101` takes that bundle's configurations |
-| Software timers | `kinds/timers/repeat.sh` | five images with 1 pending alarm; about a minute, on the Pico 2 about 40 minutes |
+| Software timers | `kinds/timers/repeat.sh` | five images with 1 pending alarm; about a minute, on the Pico 2 up to about 25 minutes |
 
 Protocol Buffers and the cryptographic primitives have no such script. For Protocol Buffers the bench's
 [README](../../kinds/protobuf/bench/README.md) says how our series builds and runs the images.
@@ -214,7 +214,8 @@ already on the board. The timers' script writes at most twice: the bundle (28 to
   and says how many it judged so.
 - **Timers:** per configuration and scenario (S1, S2) the class of each cell, the sweep and every judged verdict. What was
   observed outside a library's documentation is shown for both, not compared: an alarm lost in one run may not be lost in
-  another. Nor are trial counts and the longest wait. On the Pico 2 the sweep is of 1 pending alarm only, as in our series.
+  another. Nor are trial counts and the longest wait. On the Pico 2 the sweep can be larger than that of our record: the
+  script says so and compares the verdicts.
 
 In a tree without git history the kinds' scripts build and run in a copy under the result directory (`src/<commit>`), so
 that the records name a commit that can be rebuilt.

@@ -176,8 +176,13 @@ def keep(st, c, cell):
 
 
 def sweep(bd):
-    n = bd["n_max"]
-    return "1, 10 and 100 pending alarms" if n == 100 else "1 pending alarm only" if n == 1 else f"up to {n} pending alarms"
+    """a board's sweep, as the page's line above the table says it"""
+    return bd["sweep"] + "." + (" " + bd["sweep_more"] if bd["sweep_more"] else "")
+
+
+def swept(cell, always=False):
+    """what a row's sweep has less than the whole one, after its name (compare-timers.js swept)"""
+    return f" ({cell['sweep']})" if cell and cell["sweep"] and (always or cell["marked"]) else ""
 
 
 def bytes_of(T, board, adapter):
@@ -296,7 +301,7 @@ def rows(T, st):
             for bd in T["boards"]:
                 cell = T["cells"].get(bd["name"], {}).get(c["adapter"])
                 if keep(st, c, cell) and not (cost and not in_cost(T, bd["name"], c["adapter"])):
-                    out.append((bd["name"] if cost else bd["name"] + (" (1 pending alarm)" if bd["n_max"] == 1 else ""),
+                    out.append((bd["name"] if cost else bd["name"] + swept(cell, True),
                                 c, bd, cell, None))
     else:
         bd = next((x for x in T["boards"] if x["name"] == st["board"]), None)
@@ -313,7 +318,7 @@ def rows(T, st):
         xs = sorted(xs, key=lambda x: group_of(x["c"], cost))   # stable: the libraries, our reference, our controls
         for x in xs:
             c = x["c"]
-            out.append((T["ref_name"] if cost and c["adapter"] == BASE else c["name"], c, bd, x["cell"], x["score"]))
+            out.append((T["ref_name"] if cost and c["adapter"] == BASE else c["name"] + ("" if cost else swept(x["cell"])), c, bd, x["cell"], x["score"]))
     return out
 
 
@@ -340,7 +345,7 @@ def _note(T, st):
             RANGE_NOTE + ("".join(" Not timed: " + w + "." for w in cb["not_timed"].values()) if cb else "")
     if not bd:
         return "", ""
-    return (f"{bd['desc']} at {bd['mhz']} MHz; the sweep at {sweep(bd)}, the cache off and on."
+    return (f"{bd['desc']} at {bd['mhz']} MHz; the sweep at {sweep(bd)}"
             + (" Preview: these rows are from the smoke runs, not the series." if bd["preview"] else "")), ""
 
 

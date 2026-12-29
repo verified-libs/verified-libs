@@ -58,7 +58,9 @@ placements: the adapter's code moved by 0, 4 ... 28 bytes
 
 Each is timed 256 times at 1, 10 and 100 pending alarms, with the cache off, then on, each call from a new
 start state. A number on the pages is the mean, less the cost of reading the cycle counter, as the range
-over the placements, first pass. Our reference without a lock is timed in the same images.
+over the placements, first pass. Our reference without a lock is timed in the same images. On the Raspberry Pi
+Pico 2 the rows measured since tools-v1.21.51 have 16 calls with the cache off, not 256: in every row measured
+before, all 256 took the same number of cycles there.
 
 A timed call includes the library's calls into the test's time source, which stands where a board's timer
 driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, app_timer, Mbed
@@ -115,9 +117,10 @@ point there; what was observed of the points not documented is in the
 | S2 | starts or stops an alarm | starts or stops another alarm |
 
 An interrupt comes at every cycle of main's call, one delay at a time
-([how](method-pools.md#use-from-interrupts)), with the cache off and on, at 1, 10 and 100 pending alarms. Every
-trial is judged by the same code as on the host. A trial that faults is a failed trial. A NULL pointer does not
-fault on a Cortex-M, so a broken list faults a step or two later than on the host.
+([how](method-pools.md#use-from-interrupts)), with the cache off and on, at 1, 10 and 100 pending alarms (fewer on
+[the Pico 2](#what-differs-per-board)). Every trial is judged by the same code as on the host. A trial that faults is
+a failed trial. A NULL pointer does not fault on a Cortex-M, so a broken list faults a step or two later than on the
+host.
 
 **Which results are shown.** A library is tested only in the use its documentation covers. Any other cell says "not
 applicable", with the reason.
@@ -134,8 +137,10 @@ all trials of the series' run on that board, those of a scenario not shown for t
 
 ## What differs per board
 
-- On the Raspberry Pi Pico 2 the sweep has 1 pending alarm only: with the cache off its code runs from the QSPI
-  flash, and the full sweep would take days.
+- On the Raspberry Pi Pico 2 the full sweep is with the cache on. With it off there is 1 pending alarm and an
+  interrupt at every 11th cycle, so the longest wait is the longest over the places tried. The cache is on there from
+  reset, and with it off the code runs many times slower, from the QSPI flash. Rows measured before tools-v1.21.51
+  have 1 pending alarm at every cycle, the cache off and on. The tables say which rows are which.
 - What the cache switch covers and the flash wait states: [the CRC method](method-crc.md#what-differs-per-board).
 
 ## What is not measured
@@ -168,6 +173,9 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
   ([the finding](../../verify/findings/app-timer-counter-turn/README.md)).
 - <span id="log-PUBDAY-new-rows"></span>**PUBDAY**: four new rows: Mbed CE's ticker queue, wheel-machines, and embedded-coro's hard timers and soft
   timers.
+- <span id="log-PUBDAY-pico2"></span>**PUBDAY**: from tools-v1.21.51 the Pico 2 is swept at 1, 10 and 100 pending alarms with the cache on, and at 1
+  and every 11th cycle with it off, where a call is timed 16 times ([above](#what-differs-per-board)). Rows measured
+  before keep what they were measured with. No earlier number changes.
 - <span id="log-2026-12-29-not-shown"></span>**2026-12-29**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27**: fewer rows in the tables, the comparison and the counts. No other number changes.

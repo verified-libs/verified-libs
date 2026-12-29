@@ -48,6 +48,12 @@ def series(path, cache={}):
     return cache[path]
 
 
+def calls(rec):
+    """how many calls each number of a cycles record is the mean of, as (cache off, cache on)"""
+    n = rec["runs"]
+    return (n["off"], n["on"]) if isinstance(n, dict) else (n, n)
+
+
 def reading(v):
     """a declared reading of a use file ({quote, where}, or {class, quote?, where?, note?}) as the data carries it"""
     if not isinstance(v, dict):
@@ -117,8 +123,7 @@ def data(root=ROOT):
         run, v = runs[r["board"]], r["values"]
         b = bname[r["board"]]
         bd = boards.setdefault(b, {"name": b, "desc": run["board_decoded"], "mhz": round(run["clock_hz"] / 1e6),
-                                   "n_max": v["n_max"], "bundle": v["bundle"], "preview": False})
-        bd["n_max"] = max(bd["n_max"], v["n_max"])
+                                   "sweep": None, "sweep_more": "", "bundle": v["bundle"], "preview": False})
         bd["preview"] = bd["preview"] or v.get("run_mode") == "smoke"
     order = sorted(boards, key=lambda b: kindgen.page_key(b, b))   # the pages' order, others after them by name
     shown = [(i, use, res, mine) for i, use, res, mine in cs]
@@ -126,6 +131,7 @@ def data(root=ROOT):
     for bid, b in bname.items():
         if b not in boards:
             continue
+        sweeps = {}   # {configuration: what its sweep on this board was}
         for i, use, res, mine in shown:
             if not any(x["id"] == bid and not x.get("why") for x in use.get("boards") or []):
                 continue
@@ -146,9 +152,16 @@ def data(root=ROOT):
                 cell["wait"] = t.wait_cell([r["values"] for r in got]) if use.get("masks") else "–"
                 cell["coverage"] = t.cover_cell(got[0]["values"])
                 cell["record"] = got[0]["source"][0]
+                sweeps[use["config"]] = t.swept(got[0]["values"])
             else:   # neither scenario applies: nothing of the sweep is shown for it
                 cell.update(wait="not applicable", coverage="not applicable", record=None)
             cells.setdefault(b, {})[use["config"]] = cell
+        # what each row's sweep was: the board's line, and the row's own note where it is not the whole sweep; marked:
+        # the board's line says another sweep, so the row's note stands in the board's table too
+        boards[b]["sweep"], boards[b]["sweep_more"], others = t.board_sweep(sweeps.values())
+        for a, cell in cells[b].items():
+            sw = sweeps.get(a)
+            cell.update(sweep=t.sweep_note(sw) if sw else None, marked=sw in others, thinned=bool(sw) and t._thinned(sw))
     configs, claims = [], []
     for i, use, res, mine in shown:
         if mine and use["role"] == "baseline" and not any(r["test"] == "isr" for r in res.values()):
@@ -226,8 +239,9 @@ def cycles(cs, bname):
                 continue
             b = bname[r["board"]]
             cb = out.setdefault(b, {"desc": r["run"]["board_decoded"], "mhz": round(r["run"]["clock_hz"] / 1e6),
-                                    "ids": set(), "preview": False, "rows": {}, "reference": {}, "not_timed": {}})
-            cb["ids"].update(series(s) for s in r["source"])
+                                    "ids": {}, "preview": False, "rows": {}, "reference": {}, "not_timed": {}})
+            for s in r["source"]:
+                cb["ids"].setdefault(calls(kindgen.record(s)), set()).add(series(s))
             if not ref:
                 cb.setdefault("code", r["run"].get("code_location"))
                 cb["preview"] = cb["preview"] or r["run"].get("mode") != "series"
@@ -246,7 +260,10 @@ def cycles(cs, bname):
                 if b in out:
                     out[b]["not_timed"][use["config"]] = why(use["not_timed"]) or ""
     for b, cb in out.items():
-        cb["measure"] = kindgen.one_measure(cb.pop("ids"), f"timers, board {b}")
+        # one measure id per number of calls timed (the Raspberry Pi Pico 2's records since tools-v1.21.51 time fewer with
+        # the cache off, method-timers.md); two among records with the same number stop the build, as in every kind
+        ids = cb.pop("ids")
+        cb["measure"] = ", ".join(kindgen.one_measure(ids[k], f"timers, board {b}, {k} calls") for k in sorted(ids, reverse=True))
         cb.setdefault("code", None)
     return {b: {k: out[b][k] for k in ("desc", "mhz", "code", "measure", "preview", "rows", "reference", "not_timed")}
             for b in t.crc_tables.PAGE_ORDER if b in out}

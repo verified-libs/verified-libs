@@ -286,6 +286,9 @@
     var cb = (D.cycles || {})[board];
     return !!(bytes(board, adapter) || (cb && (cb.rows[adapter] || cb.not_timed[adapter] !== undefined)));
   }
+  // what a row's sweep has less than the whole one (the data's words): with every board always, on one board where the
+  // line above the table says another sweep
+  function swept(cell, always) { return cell && cell.sweep && (always || cell.marked) ? " (" + cell.sweep + ")" : ""; }
   function row(first, cell, z, c, named) {
     var tr = el("tr");
     tr.appendChild(named ? nameCell(first, c) : el("td", first));
@@ -344,9 +347,6 @@
       " Bytes: preview, from the host build of the per-call images, before their records exist." :
       " Bytes from each configuration's size record (the series of cycles per call).";
   }
-  function sweep(bd) {
-    return bd.n_max === 100 ? "1, 10 and 100 pending alarms" : bd.n_max === 1 ? "1 pending alarm only" : "up to " + bd.n_max + " pending alarms";
-  }
   function draw() {
     var s = state();
     KEYS.concat(COST_KEYS).forEach(function (k) { $("tm-" + k).value = s[k]; });
@@ -372,7 +372,7 @@
           if (!keep(s, c, cell) || (cost && !inCost(bd.name, c.adapter))) return;
           n++;
           tbody.appendChild(groups ? groupRow(bd.name, bd.name, c, s) : cost ? costRow(bd.name, bd.name, c, s) :
-                            row(bd.name + (bd.n_max === 1 ? " (1 pending alarm)" : ""), cell, bytes(bd.name, c.adapter), c));
+                            row(bd.name + swept(cell, true), cell, bytes(bd.name, c.adapter), c));
           shown.push(bd.name);
         });
         note = c.name + " on every board.";
@@ -412,13 +412,13 @@
         }
         var tr = groups ? groupRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, sc, true) :
                  cost ? costRow(c.adapter === BASE ? D.ref_name : c.name, s.board, c, s, null, true) :
-                 row(c.name, x.cell, bytes(s.board, c.adapter), c, true);
+                 row(c.name + swept(x.cell), x.cell, bytes(s.board, c.adapter), c, true);
         tr.vlx = x;
         if (c.library) tr.setAttribute("data-lib", c.library);   // a row of ours has none
         tbody.appendChild(tr);
       });
       shown.push(s.board);
-      if (bd && !cost) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + sweep(bd) + ", the cache off and on." +
+      if (bd && !cost) note = bd.desc + " at " + bd.mhz + " MHz; the sweep at " + bd.sweep + "." + (bd.sweep_more ? " " + bd.sweep_more : "") +
         (bd.preview ? " Preview: these rows are from the smoke runs, not the series." : "");
       var cb = (D.cycles || {})[s.board];
       if (cost) {

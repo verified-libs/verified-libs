@@ -15,6 +15,7 @@ import timersquery as tq
 
 SITE = tq.SITE
 _T = {}
+THINNED_WAIT = "longest wait with the cache off is the longest over the places tried"   # site/timers_tables.py
 CLASS_ARG = {"any": "", "within": "within", "ours": "ours"}
 NOTES = [
     "No ranking of ours: without weights the rows are the libraries by name, then ours; do not present one. "
@@ -26,10 +27,10 @@ NOTES = [
     "declared_use gives each point and scenario: its class, the library's own sentence (quote) and where, or our "
     "note where it states nothing.",
     "S1: the timer interrupt runs the expiry while the main context starts or stops an alarm; S2: the interrupt starts "
-    "or stops an alarm itself. An interrupt at every cycle of main's call, the cache off and on.",
+    "or stops an alarm itself. An interrupt at every cycle of main's call, the cache off and on; a row with 'sweep' had what that says.",
     "The time is virtual: the test's own count, no board timer, so nothing here says how accurate a timer is.",
     "The longest wait of an interrupt is for these calls only, where the configuration takes interrupts off; it is not "
-    "a bound for every use. On the Raspberry Pi Pico 2 the sweep is at 1 pending alarm only.",
+    "a bound for every use.",
     "Bytes (the series of the cost per call: one call nothing interrupts, as opposed to the interrupt sweep): what a configuration adds to the board's own images at -O2 against a null image "
     "whose timer calls do nothing. Flash is the library's code and constants with our adapter, port and shim (for the "
     "Rust rows also what they pull in from core and compiler_builtins); static RAM its data less the alarm objects; "
@@ -196,6 +197,8 @@ def tool_compare_timers(args, check_args, choice):
                            "short_as_on_the_page": cell[scen]["short"]}
                 if cell[scen]["class"] == "na":
                     o[scen]["not_applicable"] = True
+            if cell["sweep"]:   # not the whole sweep: what it was
+                o["sweep"] = cell["sweep"] + ("; the " + THINNED_WAIT if cell["thinned"] else "")
             o["longest_wait_of_an_interrupt_cycles_off_on"] = cell["wait"]
             o["instructions_reached_by_an_interrupt"] = cell["coverage"]
             o["record"] = tq.REPO + cell["record"] if cell.get("record") else None

@@ -143,6 +143,60 @@ def wait_cell(vs):
     return " / ".join(out)
 
 
+def swept(v):
+    """what an isr result's sweep was, per cache state: the numbers of pending alarms, and the step between the places
+    tried (1: an interrupt at every cycle). A result that does not say it swept up to its n_max at every cycle, the same
+    with the cache off and on"""
+    return v.get("swept") or {c: {"n": [n for n in CYCLE_NS if n <= v["n_max"]], "step": 1} for c in ("off", "on")}
+
+
+def _alarms(ns):
+    return "1 pending alarm" if ns == [1] else ", ".join(map(str, ns[:-1])) + f" and {ns[-1]} pending alarms"
+
+
+def _state(s):
+    return _alarms(s["n"]) + (f", every {s['step']}th cycle" if s["step"] > 1 else "")
+
+
+def sweep_note(sw):
+    """what a row's sweep has less than the whole one (1, 10 and 100 pending alarms at every cycle, the cache off and on);
+    None where it is the whole one"""
+    less = {c: _state(sw[c]) for c in ("off", "on") if sw[c] != {"n": CYCLE_NS, "step": 1}}
+    if len(less) == 2 and less["off"] == less["on"]:
+        return less["off"]
+    return "; ".join(f"cache {c}: {x}" for c, x in less.items()) or None
+
+
+def _thinned(sw):
+    return any(s["step"] > 1 for s in sw.values())
+
+
+def _sweep_words(sw):
+    if sw["off"] == sw["on"]:
+        return _state(sw["on"]) + (" only" if sw["on"] == {"n": [1], "step": 1} else "") + ", the cache off and on"
+    return "; ".join(f"{_alarms(sw[c]['n'])} with the cache {c}, every {'cycle' if sw[c]['step'] == 1 else str(sw[c]['step']) + 'th cycle'}" for c in ("on", "off"))
+
+
+THINNED_WAIT = "longest wait with the cache off is the longest over the places tried"
+
+
+def board_sweep(sweeps):
+    """(the words after "the sweep at", further sentences, the sweeps whose rows carry their note) of the sweeps of a
+    board's rows. With more than one, the rows of the first (the smallest without a thinned part) stand as they are and
+    each other's are marked with their note (sweep_note)"""
+    kinds = []
+    for sw in sorted(sweeps, key=lambda s: (_thinned(s), len(s["on"]["n"]), len(s["off"]["n"]))):
+        if sw not in kinds:
+            kinds.append(sw)
+    more = ["Its " + THINNED_WAIT + "."] if _thinned(kinds[0]) else []
+    for sw in kinds[1:]:
+        note = sweep_note(sw)   # what is the whole sweep's in it is said here, the rest in the rows' note
+        said = [f" had {_state(sw['on'])} at every cycle with the cache on"] if sw["on"]["step"] == 1 and sw["on"] != sw["off"] else []
+        said += [f"{'; their' if said else ': their'} {THINNED_WAIT}"] if _thinned(sw) else []
+        more.append(f"Rows marked “{note}”" + "".join(said) + ".")
+    return _sweep_words(kinds[0]), " ".join(more), kinds[1:]
+
+
 def cover_cell(v):
     c = v.get("coverage")
     return f"{c[0]} of {c[1]}" if c and c[1] else "–"
@@ -214,15 +268,13 @@ def scen_md(cell, scen, page_dir):
 
 def board_fold(bd, D, page_dir):
     """the fold-out of one board's interrupt sweep"""
-    board, n_max = bd["name"], bd["n_max"]
-    pending = "1, 10 and 100 pending alarms" if n_max == 100 else "1 pending alarm only" if n_max == 1 else f"up to {n_max} pending alarms"
-    lines = [f"{bd['desc']} at {bd['mhz']} MHz; the sweep at {pending}, the cache off and on; bundle {bd['bundle']}.\n"]
+    board = bd["name"]
+    lines = [f"{bd['desc']} at {bd['mhz']} MHz; the sweep at {bd['sweep']}; bundle {bd['bundle']}.\n"]
     if bd["preview"]:
         lines.append("*PREVIEW: these rows are from the smoke runs (1 pending alarm, the check before the series), "
                      "not from the series.*\n")
-    if board == "Raspberry Pi Pico 2 H" and n_max == 1 and not bd["preview"]:
-        lines.append("On this board the sweep is at 1 pending alarm only: with the cache off its code runs from the "
-                     "QSPI flash, and the full sweep would take days ([method](method-timers.md)).\n")
+    if bd["sweep_more"]:
+        lines.append(f"{bd['sweep_more']} [Why](method-timers.md#what-differs-per-board).\n")
     lines.append("The longest wait of an interrupt and the instructions reached are over all trials of the series' "
                  "run on this board, the trials of a scenario not shown for that library included.\n")
     lines += [f"| Configuration |{th()[0]} Timer interrupt runs the expiry (S1) | Interrupt starts or stops an alarm (S2) | "
@@ -234,7 +286,8 @@ def board_fold(bd, D, page_dir):
         if not cell:
             lines.append(f"| {c['name']} |{tc(a)} – | – | – | – |")
             continue
-        lines.append(f"| {c['name']} |{tc(a)} {scen_md(cell, 'S1', page_dir)} | {scen_md(cell, 'S2', page_dir)} | "
+        mark = f" ({cell['sweep']})" if cell["marked"] else ""
+        lines.append(f"| {c['name']}{mark} |{tc(a)} {scen_md(cell, 'S1', page_dir)} | {scen_md(cell, 'S2', page_dir)} | "
                      f"{cell['wait']} | {cell['coverage']} |")
     lines += ["", f"<p class=\"mute\">Colours: {verdicts.LEGEND}</p>", ""]
     return fold(slug(board), f"<strong>{board}</strong>: the interrupt sweep", lines)
@@ -311,6 +364,14 @@ def library_part(D, cs, name):
                     cycles.append([fact[b["name"]], nm[a], text] + t["ops"][op] + [P.record(t["record"])])
     ns = [f"{n} pending, cache {x}" for x in ("on", "off") for n in CYCLE_NS]
     said = [[nm[r["adapter"]], r["point"], r["documented"], r["source"], r["class"]] for r in D["claims"] if r["adapter"] in ids]
+    less = {}   # {what a sweep has less than the whole one: its boards}
+    for b in D["boards"]:
+        for a in ids:
+            c = D["cells"].get(b["name"], {}).get(a)
+            if c and c["sweep"] and b["name"] not in less.setdefault((c["sweep"], c["thinned"]), []):
+                less[(c["sweep"], c["thinned"])].append(b["name"])
+    less = [f"The interrupt sweep on the {' and the '.join(bs)}: {s}" + (f"; the {THINNED_WAIT}." if thin else ".")
+            for (s, thin), bs in less.items()]
     left = sorted({D["cycles"][b]["not_timed"][a] or f"{nm[a]} is not timed per call" for b in D["cycles"] for a in ids if a in D["cycles"][b]["not_timed"]})
     return [{"what": "software timers", "name": "Software timers", "lead": [],
              "intro": "What the library documents, with an interrupt at every cycle of a start or a stop. A point it documents is judged; "
@@ -321,7 +382,7 @@ def library_part(D, cs, name):
                                            "Kernel stubs, counted apart (bytes)", "Record"], sizes),
                         ("Cycles per call", ["Board", "Configuration", "Operation"] + ns + ["Record"], cycles),
                         ("What the library documents", ["Configuration", "Point", "What it documents", "Source", "Class"], said)],
-             "after": [f"Not timed: {x}." for x in left], "built": P.built(cs, name)}]
+             "after": less + [f"Not timed: {x}." for x in left], "built": P.built(cs, name)}]
 
 
 if __name__ == "__main__":

@@ -44,7 +44,7 @@ KEEP = {
                                                      "ours_not_a_library": True, "takes_interrupts_off_as_built": True}),
     "compare_timers": ("rows", {
         "board": True, "configuration": True, "version": True, "language": True, "licence": True, "ours_not_a_library": True,
-        "S1": S, "S2": S, "longest_wait_of_an_interrupt_cycles_off_on": True, "no_record": True,
+        "S1": S, "S2": S, "sweep": True, "longest_wait_of_an_interrupt_cycles_off_on": True, "no_record": True,
         "bytes": {"flash": True, "ram_static": True, "ram_per_alarm": True, "kernel_stubs_counted_apart": True,
                   "preview": True},
         "ram_at_pending_alarms": True, "cycles": {"operation": True, "pending_alarms": True, "cache": True,
@@ -116,7 +116,7 @@ NOTES = {
     "compare_timers": [
         NO_RANKING,
         "S1: the timer interrupt runs the expiry while main starts or stops an alarm; S2: the interrupt starts or stops "
-        "one itself; an interrupt at every cycle of main's call. The class is from the library's own documentation: "
+        "one itself; an interrupt at every cycle of main's call, but as 'sweep' says where a row has it. The class is from the library's own documentation: "
         "'within' it (passed, or a finding), 'na' not applicable, 'ours', 'control' (a broken build of ours, must be caught).",
         "The time is virtual: nothing here says how accurate a timer is. The longest wait is for these calls only (cache "
         "off / on), not a bound for every use.",

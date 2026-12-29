@@ -53,7 +53,12 @@ class Timers(unittest.TestCase):
                 st = {"board": b, "config": self.T["configs"][0]["adapter"], "lang": "", "class": "" if k == "any" else k}
                 view = tq.page_view(self.T, st)
                 self.assertEqual(out["count"], view["count"])
-                self.assertEqual([r["configuration"] for r in out["rows"]], [v[0][0] for v in view["rows"]])
+                # the page's name cell: the name, with the row's note where the board's line says another sweep
+                shown = tq.rows(self.T, dict(tq.default_state(self.T), **st))
+                self.assertEqual([r["configuration"] + tq.swept(x[3]) for r, x in zip(out["rows"], shown)],
+                                 [v[0][0] for v in view["rows"]])
+                for r, x in zip(out["rows"], shown):
+                    self.assertEqual((r.get("sweep") or "").split("; the longest")[0], (x[3] or {}).get("sweep") or "")
                 self.assertTrue(all("declared_use" in r for r in out["rows"]))
                 for r, v in zip(out["rows"], view["rows"]):
                     if "S1" in r:

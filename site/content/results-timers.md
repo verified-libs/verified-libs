@@ -19,7 +19,8 @@ expiry that calls each alarm's callback when its time has come. The time is virt
 on the host and on the boards, so these results say nothing about how accurate a timer is on a given chip
 ([method](method-timers.md)).
 
-Two scenarios, each with 1, 10 and 100 alarms pending (on the Raspberry Pi Pico 2, 1 only), the cache off and on:
+Two scenarios, each with 1, 10 and 100 alarms pending, the cache off and on
+([fewer on the Raspberry Pi Pico 2](method-timers.md#what-differs-per-board)):
 - **S1:** the main context starts or stops an alarm while the timer interrupt runs the expiry;
 - **S2:** the main context starts or stops an alarm while the interrupt starts or stops another.
 
