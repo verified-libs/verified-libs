@@ -1,0 +1,12 @@
+000100-embedded-coro-01	adapter_coro_htimer	C2	nothing stated: never early is judged	inc/co_htimer.h at d2d7b3b (no statement)	judged
+000100-embedded-coro-02	adapter_coro_htimer	C2a	the interrupt "递增内部 tick 并遍历触发所有到期硬定时器回调" (counts the tick and calls every due timer); no bound on how late. A timer once started stays in the list until co_htimer_remove: the walk grows with every timer ever started	inc/co_htimer.h:80; src/co_htimer.c:78, 150-170, 210-234 at d2d7b3b	observed
+000100-embedded-coro-03	adapter_coro_htimer	C3	nothing stated	inc/co_htimer.h, README.md at d2d7b3b (no statement)	observed
+000100-embedded-coro-04	adapter_coro_htimer	stop's answer	co_htimer_stop: CO_OK or an error of its arguments; not whether the timer was running	inc/co_htimer.h:113-116 at d2d7b3b	not applicable (the adapter gives no answer)
+000100-embedded-coro-05	adapter_coro_htimer	S1	"主循环对硬定时器的增删启停操作通过注入的嵌套临界区锁保护，与硬件中断零竞态" (the main loop's calls are under the injected lock)	inc/co_htimer.h:9 at d2d7b3b	within its documentation
+000100-embedded-coro-06	adapter_coro_htimer	S2	from an interrupt only co_htimer_restart_isr, "仅限同源 ISR 回调中调用" (only in a callback of the same interrupt); start and stop are the main loop's	inc/co_htimer.h:9, 109 at d2d7b3b	outside its documentation
+000100-embedded-coro-07	adapter_coro_timer	C2	">0 表示 offset_ms 后首次触发" (above 0: the first expiry after offset_ms)	inc/co_timer.h:77 at d2d7b3b	judged
+000100-embedded-coro-08	adapter_coro_timer	C2a	"0 表示立即在下一轮调度触发" (0: in the next round); no bound on how late. A timer once started stays in the list until co_timer_remove: the walk grows with every timer ever started	inc/co_timer.h:77; src/co_timer.c:39-52, 77-95 at d2d7b3b	observed
+000100-embedded-coro-09	adapter_coro_timer	C3	by priority ("0 最高"), all equal here, and not by due time	inc/co_timer.h:7, 49 at d2d7b3b	observed
+000100-embedded-coro-10	adapter_coro_timer	stop's answer	co_timer_stop: CO_OK or an error of its arguments; not whether the timer was running	inc/co_timer.h:86-89 at d2d7b3b	not applicable (the adapter gives no answer)
+000100-embedded-coro-11	adapter_coro_timer	S1	"运行在主循环调度器上下文" (they run in the main loop's scheduler)	inc/co_timer.h:6 at d2d7b3b	not applicable
+000100-embedded-coro-12	adapter_coro_timer	S2	nothing about interrupts	inc/co_timer.h at d2d7b3b (no statement)	outside its documentation
