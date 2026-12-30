@@ -32,7 +32,9 @@ results/<test>-<board>-none-1c-<date>.json (vl-result/1), values as the pages sh
   isr     records/pools-isr/<board>/<adapter>.json, and a variant's from a bundle directory (b<nnn>/<board>/; of those
           only variants, and a configuration that kinds/pools-isr/slots.txt places in no bundle 300 on that board (the
           SAM D20's 256 KB, tools-v1.21.9): the bundle's controls proved its run and are bundle 300's names): class, trials, inside,
-          faults {text: trials}, observed_trials, irq_wait_cycles {off, on}, coverage [reached, instructions], stopped
+          faults {text: trials}, observed_trials, irq_wait_cycles {off, on}, coverage [reached, instructions], stopped;
+          swept and irq_wait_over (tools-v1.21.52: the step between the places tried per cache state, and what each
+          longest wait is the longest of) where the record has them
   ours "ref" cycles: the baseline, timed inside the libraries' images: per board the range over every library
           record's baseline (its source lists them)
 A library is tested only in the use its documentation covers (the owner's rule; the reviewer's ruling of 2026-12-12):
@@ -246,7 +248,8 @@ def isr_values(rec):
     v = {"class": rec["class"], "trials": sum(x["trials"] for x in c), "inside": sum(x["inside"] for x in c),
          "faults": faults, "observed_trials": sum(faults.values()),
          "irq_wait_cycles": {"off": c[0].get("irq_wait_cycles"), "on": c[1].get("irq_wait_cycles") if len(c) > 1 else None},
-         "coverage": [cov.get("reached"), cov.get("instructions")] if cov else None}
+         "coverage": [cov.get("reached"), cov.get("instructions")] if cov else None,
+         **{k: rec[k] for k in ("swept", "irq_wait_over") if k in rec}}
     st = rec["result"].get("stopped")
     if st:
         v["stopped"] = {k: st.get(k) for k in ("trial", "cache", "where", "desc", "pc_symbol")}

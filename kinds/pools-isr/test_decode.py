@@ -34,7 +34,7 @@ texts, cr, rs = decode.layout()
 per = sum(k for _, k, _ in cr)
 
 
-def block(faults_off=(), faults_on=(), inside=10, done=1):
+def block(faults_off=(), faults_on=(), inside=10, done=1, version=1):
     w = []
     for name, k, t in rs:
         if t == "struct cache_res":
@@ -62,7 +62,7 @@ def block(faults_off=(), faults_on=(), inside=10, done=1):
                 assert len(c) == per
                 w += c
         else:
-            w += [{"magic": 0x564C4931, "done": done}.get(name, 0)] if k == 1 else \
+            w += [{"magic": 0x564C4931, "version": version, "done": done}.get(name, 0)] if k == 1 else \
                 ([10, 12] if name == "cal_lat_min" else [5, 5] if name == "cal_lat_n" else [0] * k)
     assert len(w) == n
     return w
@@ -89,6 +89,21 @@ if [c["irq_wait_cycles"] for c in rec["c"]] != [30, 29]:   # lat_max 40 / 41 les
     fails.append(f"irq_wait_cycles {[c['irq_wait_cycles'] for c in rec['c']]}, want [30, 29]")
 if decode.judge(decode.decode(block(inside=0), configs[3])) != "incomplete":
     fails.append("a block with no interrupt inside a call is not incomplete")
+# the Pico 2's thinned sweep with the cache off (version 2): what was swept, and a control caught in each cache state by itself
+V2 = 2 | 19 << 16
+for ver, want in ((1, {"off": {"step": 1}, "on": {"step": 1}}), (V2, {"off": {"step": 19}, "on": {"step": 1}})):
+    if decode.decode(block(version=ver), "adapter_ref")["swept"] != want:
+        fails.append(f"version {ver:#x}: swept is not {want}")
+for ver in (0, 2, 2 | 1 << 16, 3 | 19 << 16):
+    try:
+        decode.swept(ver)
+        fails.append(f"version {ver:#x} not refused")
+    except ValueError:
+        pass
+for ver, fo, fn_, want in ((1, (), (6,), "caught"), (V2, (), (6,), "NOT CAUGHT"), (V2, (6,), (), "NOT CAUGHT"), (V2, (6,), (6,), "caught")):
+    got = decode.judge(decode.decode(block(fo, fn_, version=ver), "adapter_ref"))
+    if got != want:
+        fails.append(f"a control, version {ver:#x}, faults {fo}/{fn_}: {got!r}, want {want!r}")
 # covmap.py's parse of objdump -d: an eight-digit address has no space before it (the Pico 2's 0x1000xxxx),
 # a shorter one has; a literal-pool word is not an instruction
 import covmap   # noqa: E402

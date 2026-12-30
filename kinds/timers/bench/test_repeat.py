@@ -91,6 +91,13 @@ rc, out = run(OURS, quick, part=True)
 check(rc == 0 and "a part of the sweep: not compared" in out, "--part, the quick level at 1 pending alarm: SAME")
 rc, out = run(OURS, quick)
 check(rc == 1 and "the sweep: ours up to 100 pending, yours up to 1" in out, "without --part the same: DIFFERS")
+n1 = [dict(r, mode="n1") for r in quick]   # the Pico 2's records before tools-v1.21.51
+rc, out = run(n1, copy.deepcopy(OURS[:3]))
+check(rc == 0 and "yours up to 100 (a larger sweep than ours)" in out, "a larger sweep than an n1 record's: SAME, said")
+worse = copy.deepcopy(OURS[:3])
+worse[2]["verdict"].update(S1="FAIL")
+rc, out = run(n1, worse)
+check(rc == 1 and "adapter_nuttx: DIFFERS" in out, "a larger sweep with another verdict: DIFFERS")
 
 sh = os.path.join(KIND, "repeat.sh")
 check(subprocess.run(["bash", "-n", sh]).returncode == 0, "repeat.sh: syntax")

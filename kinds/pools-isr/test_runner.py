@@ -114,7 +114,7 @@ if op == "read":
                             w.append({"trials": t0, "inside": 60, "before": 20, "after": 20, "lat_min": 14, "lat_max": 30,
                                       "lat_n": 60, "first_fault": 6 if bad else 0}.get(fn, 0) if run_on else 0)
             elif k == 1:
-                w.append({"magic": 0x564C4931, "version": 1, "done": done, "clock_hz": 170000000, "board_id": 3,
+                w.append({"magic": 0x564C4931, "version": int(os.environ.get("VL_TEST_VERSION", "1")), "done": done, "clock_hz": 170000000, "board_id": 3,
                           "image_base": base, "nonce": nonce}.get(name, 0))
             elif name == "cov":
                 w += [0x5] + [0] * (k - 1)
@@ -202,6 +202,16 @@ with tempfile.TemporaryDirectory() as t:
         outside = [x for x in outside if x["class"] == "outside"]
         check(outside and all(not any(w in x["verdict"] for w in ("pass", "FAIL", "fail", "caught", "fault")) for x in outside),
               "no verdict word for a library outside its documentation")
+    # what was swept: every place in both cache states, and the Pico 2's block (version 2) with a step with the cache off
+    one = json.load(open(os.path.join(out, "adapter_ref.json")))
+    check(one["swept"] == {"off": {"step": 1}, "on": {"step": 1}} and one["irq_wait_over"] == {"off": "every place", "on": "every place"},
+          "a run file says every place, the cache off and on")
+    out19 = os.path.join(t, "runs-19")
+    p = runner(out19, {"VL_TEST_VERSION": str(2 | 19 << 16)}, ("--adapter", "adapter_ref"))
+    one = json.load(open(os.path.join(out19, "adapter_ref.json")))
+    check(p.returncode == 0 and one["swept"] == {"off": {"step": 19}, "on": {"step": 1}}
+          and one["irq_wait_over"] == {"off": "the places tried", "on": "every place"} and one["verdict"] == "caught",
+          "a version 2 block: every 19th place with the cache off, the control caught in both cache states")
     # refusals
     os.remove(os.path.join(out, "options.json"))
     q = run([sys.executable, "-I", os.path.join(HERE, "isrrecords.py"), "--check", out], env)

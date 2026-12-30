@@ -56,13 +56,13 @@
 001130		@echo "== with the address and undefined-behaviour sanitizers"
 001140		./build/asan/test_crc
 001150	
-001160	cross: build/gen/ok
+001160	cross: $(GEN_OK)
 001170		LIBS=$(LIBS) bash cross.sh
 001180	
-001190	bench: build/gen/ok
+001190	bench: $(GEN_OK)
 001200		LIBS=$(LIBS) bash bench/build.sh
 001210	
-001220	proof: build/gen/ok
+001220	proof: $(GEN_OK)
 001230		LIBS=$(LIBS) bash proof/run.sh
 001240	
 001250	miri:

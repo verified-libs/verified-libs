@@ -53,7 +53,10 @@ by the plan's classes; a control that is not caught, or a configuration
 within its documentation or ours that fails, is said in run.log.
 
 OUTDIR gets run.log, build.json and bundle<N>.json (what was built and
-flashed) and <adapter>.json for each run (schema "pools-isr-run/1").
+flashed) and <adapter>.json for each run (schema "pools-isr-run/1"). Its
+"swept" says per cache state the step between the places tried (decode.py;
+from tools-v1.21.52 the Pico 2 takes every 19th with the cache off, main.c);
+its "irq_wait_over" what each cache state's longest wait is the longest of.
 Environment: PROBE, VL_BOARD_LOCKED as run-one.py.
 Exit: 0 every run gave a file, 1 not, 2 the probe or the board failed.
 """
@@ -396,6 +399,8 @@ def record(board, res, im, man, built, nonce, took, w, attempt, probe_rs):
             "bundle": man["bundle"], "bundle_sha256": man["bundle_sha256"], "boot_image_sha256": man["boot_image_sha256"],
             "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": socket.gethostname(), "probe_rs": probe_rs,
             "attempt": attempt, "wait_s": w, "seconds": round(took, 1), "run_number": f"{nonce:#010x}",
+            "swept": res["swept"], "irq_wait_over": {c: "every place" if s["step"] == 1 else "the places tried"
+                                                     for c, s in res["swept"].items()},
             "verdict": decode.judge(res), "result": res}
 
 
