@@ -1,0 +1,103 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "Synchronization level: Interrupt safe",
+  "where": "drivers/include/drivers/Timeout.h:34 at 016ad04"
+ },
+ "config": "adapter_mbed_ticker",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "nothing stated: never early is judged",
+    "where": "hal/include/hal/ticker_api.h at 016ad04 (no statement)"
+   }
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "ticker_insert_event_us: \"The event will be executed in timestamp - ticker_read_us() us\"; no bound on how late",
+    "where": "hal/include/hal/ticker_api.h:200 at 016ad04"
+   },
+   "quote": "The event will be executed in timestamp - ticker_read_us() us.",
+   "where": "hal/include/hal/ticker_api.h:200 at 016ad04"
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "hal/include/hal/ticker_api.h at 016ad04 (no statement)"
+   }
+  },
+  "stop": {
+   "class": "not applicable (the adapter gives no answer)",
+   "note": {
+    "text": "ticker_remove_event returns nothing: \"Remove an event from the queue\"",
+    "where": "hal/include/hal/ticker_api.h:171-176 at 016ad04"
+   },
+   "quote": "Remove an event from the queue",
+   "where": "hal/include/hal/ticker_api.h:171 at 016ad04"
+  }
+ },
+ "cores": {
+  "1": {
+   "quote": "Synchronization level: Interrupt safe",
+   "where": "drivers/include/drivers/Timeout.h:34 at 016ad04"
+  }
+ },
+ "full_name": "Mbed CE ticker queue (C)",
+ "id": "mbed-ticker",
+ "interrupts": {
+  "quote": "Synchronization level: Interrupt safe",
+  "where": "drivers/include/drivers/Timeout.h:34 at 016ad04"
+ },
+ "kind": "timers",
+ "lang": "C",
+ "licence": "Apache-2.0",
+ "masks": {
+  "quote": "takes interrupts off as built (its port, driver or library)",
+  "where": "platform/source/mbed_critical.c (core_util_critical_section_enter); our port kinds/timers/adapter_mbed_ticker.c at 016ad04"
+ },
+ "name": "Mbed CE ticker queue",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "within its documentation",
+   "note": {
+    "text": "\"IRQ handler that goes through the events to trigger overdue events\"; Timeout: \"Synchronization level: Interrupt safe\"",
+    "where": "hal/include/hal/ticker_api.h:165; drivers/include/drivers/Timeout.h:34 at 016ad04"
+   },
+   "quote": "Synchronization level: Interrupt safe",
+   "where": "drivers/include/drivers/Timeout.h:34 at 016ad04"
+  },
+  "S2": {
+   "class": "within its documentation",
+   "note": {
+    "text": "Timeout and TimerEvent, whose calls these are: \"Synchronization level: Interrupt safe\"",
+    "where": "drivers/include/drivers/Timeout.h:34; drivers/include/drivers/TimerEvent.h:35 at 016ad04"
+   },
+   "quote": "Synchronization level: Interrupt safe",
+   "where": "drivers/include/drivers/TimerEvent.h:35 at 016ad04"
+  }
+ },
+ "schema": "vl-use/1"
+}

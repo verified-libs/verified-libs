@@ -1,0 +1,89 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's call",
+   "where": "kinds/crypto/adapter_aes_dust_ccm.c"
+  },
+  "after_refusal": {
+   "text": "EAX, CCM, and GCM-SIV zero the output.",
+   "where": "README.md:142 at 5f792230"
+  },
+  "buffers": {
+   "text": "All four AEAD modes also exercise in-place encryption and decryption",
+   "where": "README.md:139 at 5f792230"
+  },
+  "limits": {
+   "text": "tests every supported CCM nonce/tag-length combination",
+   "where": "README.md:175 at 5f792230"
+  },
+  "tables": {
+   "text": "in RAM, one set per context",
+   "where": "include/aes128_ecb.h:68-70 at 5f792230"
+  },
+  "tag_check": {
+   "text": "Tampered tag and ciphertext rejected; plaintext zeroed on failure",
+   "where": "README.md:134 at 5f792230"
+  }
+ },
+ "after_refusal": "zeroed",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "both",
+ "config": "adapter_aes_dust_ccm",
+ "documented_timing": {
+  "quote": "The implementation is tuned for minimal size rather than constant-time behaviour. Evaluate side-channel resistance for your threat model before deploying the code in high-assurance environments.",
+  "where": "README.md:302 at 5f792230"
+ },
+ "full_name": "aes_dust aes128_ccm (C)",
+ "id": "aes-dust-ccm",
+ "key_lens": [
+  16
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "aes_dust",
+ "licence": "This is free and unencumbered software released into the public domain.",
+ "nonce_lens": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "aes-ccm",
+ "repository": "https://github.com/odzhan/aes_dust.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  4,
+  6,
+  8,
+  10,
+  12,
+  14,
+  16
+ ]
+}

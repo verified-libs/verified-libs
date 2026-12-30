@@ -1,0 +1,141 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_rustcrypto_ccm",
+ "time": "2026-12-27T03:26:41Z",
+ "bench_commit": "f792e0eeab87",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code"
+ ],
+ "sets": [
+  {
+   "name": "Wycheproof, valid",
+   "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 12,
+   "passed": 12
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 1200,
+   "passed": 1200
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 120,
+   "passed": 120
+  },
+  {
+   "name": "nonce and tag lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 516,
+   "passed": 516
+  },
+  {
+   "name": "long messages",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 4,
+   "passed": 4
+  },
+  {
+   "name": "long additional data",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 12,
+   "passed": 12
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 1609,
+   "passed": 1609
+  },
+  {
+   "name": "in place",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 1609,
+   "passed": 1609
+  },
+  {
+   "name": "refusals",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 1268,
+   "passed": 1268
+  },
+  {
+   "name": "pointer offsets and repeated calls",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code",
+   "vectors": 462,
+   "passed": 462
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 1565,
+  "passed": 1565,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers on the test code and adapter, not on the library's own code"
+  ]
+ },
+ "rows": {
+  "adapter_rustcrypto_ccm": {}
+ },
+ "not_defined_by_c": [],
+ "primitive": "aes-ccm",
+ "not_taken": [
+  {
+   "name": "Wycheproof, valid",
+   "vectors": 393,
+   "why": "not in this build: the crate's type Ccm with a 13-byte nonce and a 16-byte tag, AES of 128- and 256-bit keys"
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "vectors": 81,
+   "why": "not in this build: the crate's type Ccm with a 13-byte nonce and a 16-byte tag, AES of 128- and 256-bit keys"
+  },
+  {
+   "name": "Wycheproof, other lengths",
+   "vectors": 66,
+   "why": "a nonce or tag length AES-CCM does not have"
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "vectors": 960,
+   "why": "not in this build: the crate's type Ccm with a 13-byte nonce and a 16-byte tag, AES of 128- and 256-bit keys"
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "vectors": 600,
+   "why": "not in this build: the crate's type Ccm with a 13-byte nonce and a 16-byte tag, AES of 128- and 256-bit keys"
+  },
+  {
+   "name": "nonce and tag lengths",
+   "vectors": 15360,
+   "why": "not in this build: the crate's type Ccm with a 13-byte nonce and a 16-byte tag, AES of 128- and 256-bit keys"
+  },
+  {
+   "name": "long messages",
+   "vectors": 8,
+   "why": "not in this build: the crate's type Ccm with a 13-byte nonce and a 16-byte tag, AES of 128- and 256-bit keys"
+  },
+  {
+   "name": "too long for the nonce",
+   "vectors": 8,
+   "why": "a message longer than its nonce allows, where the library documents no refusal"
+  },
+  {
+   "name": "streamed",
+   "vectors": 2814,
+   "why": "the library has no streamed form"
+  }
+ ],
+ "refused_output": [
+  "zeroed"
+ ],
+ "host_options": [
+  "--cfg cpubits=\"32\"",
+  "--cfg aes_backend=\"soft\""
+ ]
+}

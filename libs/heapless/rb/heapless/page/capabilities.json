@@ -1,0 +1,58 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000340",
+   "heapless spsc::Queue (Rust)",
+   {
+    "two_cores": {
+     "value": "this configuration",
+     "where": "src/spsc.rs:27"
+    },
+    "several": {
+     "value": "another configuration",
+     "config": "mpmc::Queue (another type)",
+     "where": "src/mpmc.rs",
+     "modes": true
+    },
+    "overwrite": {
+     "value": "another configuration",
+     "where": "src/history_buf.rs:1-4, :386",
+     "config": "HistoryBuf (another type)"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "src/spsc.rs:16-19",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "src/spsc.rs:30-43",
+     "text": "Queue<T, N>"
+    },
+    "zero_copy": {
+     "value": "not stated",
+     "where": "src/spsc.rs"
+    },
+    "library": "heapless",
+    "also_offers": [
+     {
+      "what": "HistoryBuf (overwrite)",
+      "kind": "overwrite",
+      "where": "src/lib.rs:155",
+      "tested": "none"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "src/spsc.rs",
+      "tested": "none"
+     }
+    ]
+   }
+  ]
+ ]
+}

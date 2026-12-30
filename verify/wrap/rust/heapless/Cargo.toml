@@ -1,0 +1,29 @@
+# heapless spsc::Queue in the wrap check (verify/wrap, the unit rust-heapless): one static library with one instance per grid row,
+# each with C symbols of its own (wrap_<row>_push and so on). run.sh copies verify/wrap/rust next to the benchmark
+# checkout in the build directory (/b/rust beside /b/bench): the same pinned checkouts, cargo --offline --locked, never
+# crates.io.
+[package]
+name = "vl-wrap-rust-heapless"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "vl_wrap_rust"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+heapless = { path = "../../bench/build/libs/heapless", default-features = false }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
+
+[patch.crates-io]
+heapless = { path = "../../bench/build/libs/heapless" }
+hash32 = { path = "../../bench/build/libs/rs-hash32" }
+byteorder = { path = "../../bench/build/libs/rs-byteorder" }
+stable_deref_trait = { path = "../../bench/build/libs/rs-stable-deref-trait" }

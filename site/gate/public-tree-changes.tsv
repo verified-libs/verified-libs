@@ -1,0 +1,64 @@
+# The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
+# drops or changes, and why. Previous tree: release-58. Made by site/gate/ptc_list.py from the trees'
+# RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
+# path	dropped|changed	reason
+RELEASE	changed	what went in: tools tools-v1.21.51, the site c911b4c4e062, libraries at a new commit: app-timer at tools-v1.21.51, crcany at tools-v1.21.50, embedded-coro at tools-v1.21.51, mbed-ticker at tools-v1.21.51, wheel-machines at tools-v1.21.51, zlib at tools-v1.21.50; the others as in release-58
+kinds/crc/Makefile	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/crc: the proof script's rows and include paths belong to the libraries' own parts
+kinds/crc/proof/run.sh	changed	lib crcany (its lines in the joined file): libs/crcany: its rows and include paths of the CRC proof script
+kinds/timers/Makefile	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/README.md	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
+kinds/timers/bench/apart.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/bench/build.py	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: an image of the concurrency series may have a slot of its own size (isr-slots.txt, a fifth column); build.py stops when two slots of a bundle overlap or one runs past the flash
+kinds/timers/bench/costdecode.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/costrecords.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/decode.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/main.c	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/onemain.c	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/run-cost.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/run-timers.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/test_costrecords.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/test_costrunner.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/test_repeat.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/test_runner.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/timerscompare.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/xprobe.sh	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/check_claims.py	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/claims.tsv	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/configs.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/contract.c	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/isr-slots.txt	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: an image of the concurrency series may have a slot of its own size (isr-slots.txt, a fifth column); build.py stops when two slots of a bundle overlap or one runs past the flash
+kinds/timers/libs.lock	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/repeat.sh	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/rust/crates.txt	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
+kinds/timers/rust/host/Cargo.toml	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
+kinds/timers/rust/host/src/lib.rs	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
+kinds/timers/slots.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/test_timers.c	changed	lib app-timer: in this release: the library's files and its lines in shared files
+lab/tools/model/timers-board.sh	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
+lab/tools/model/write_configs_timers.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
+libs/crcany/crc/crcany/ledger.tsv	changed	lib crcany: the roll's lines added (every earlier line kept)
+libs/zlib/crc/zlib/ledger.tsv	changed	lib zlib: the roll's lines added (every earlier line kept)
+mcp-server/README.md	changed	site: MCP server 0.35.0: a timers row says what was swept; the timers' change log names the reference's wider range on the Pico 2
+mcp-server/server.py	changed	site: MCP server 0.35.0: a timers row says what was swept; the timers' change log names the reference's wider range on the Pico 2
+mcp-server/shortform.py	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
+mcp-server/tests/test_server_timers.py	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
+mcp-server/timersquery.py	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
+mcp-server/timerstools.py	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
+records/ledger/libs/crcany/crc/crcany.tsv	changed	lib crcany: the roll's lines added (every earlier line kept)
+records/ledger/libs/zlib/crc/zlib.tsv	changed	lib zlib: the roll's lines added (every earlier line kept)
+site/compare-timers.js	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
+site/content/compare-timers.html	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
+site/content/kinds.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-timers.md	changed	site: Timers' change log: the day of the entries for app_timer 1.0.1, the four new rows and the Pico 2's sweep (and 4 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/content/reproduce.md	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
+site/content/results-crc.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/results-timers.md	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed (and 2 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/gate/public-tree-changes.tsv	changed	this list, for release-59 against release-58
+site/gate/regenerate.sh	changed	site: RESULTS.md's counts are written where the release tree is made (regenerate.sh); the gate only compares them
+site/gate/release-gate.sh	changed	site: RESULTS.md's counts are written where the release tree is made (regenerate.sh); the gate only compares them
+site/lastmod.tsv	changed	site: The day each page last changed
+site/library-versions.tsv	changed	site: Timers: the texts for app_timer 1.0.1 (and 1 more commit)
+site/measure.py	changed	site: Timers: the calls timed per number are read from a record's calls_per_case
+site/timers_data.py	changed	site: Timers: where wheel-machines' flash is shown, the 8,080 bytes of it that are the empty wheel are named (and 3 more commits)
+site/timers_tables.py	changed	site: Timers: where wheel-machines' flash is shown, the 8,080 bytes of it that are the empty wheel are named (and 2 more commits)
+verify/findings/register.tsv	changed	lib app-timer: in this release: the library's files and its lines in shared files

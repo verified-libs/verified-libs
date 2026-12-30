@@ -1,0 +1,37 @@
+# the declared use and page facts of the timers configurations (2026-12-12): configuration (adapter), field, quoted words, where; each point: the documented words and source, then its class (as kinds/timers/claims.tsv); read by write_configs.py --kind timers
+adapter_coro_htimer	contract-C2-note	nothing stated: never early is judged	inc/co_htimer.h at d2d7b3b (no statement)
+adapter_coro_htimer	contract-C2-class	judged	-
+adapter_coro_htimer	contract-C2a	递增内部 tick 并遍历触发所有到期硬定时器回调	inc/co_htimer.h:80 at d2d7b3b
+adapter_coro_htimer	contract-C2a-note	the interrupt "递增内部 tick 并遍历触发所有到期硬定时器回调" (counts the tick and calls every due timer); no bound on how late. A timer once started stays in the list until co_htimer_remove: the walk grows with every timer ever started	inc/co_htimer.h:80; src/co_htimer.c:78, 150-170, 210-234 at d2d7b3b
+adapter_coro_htimer	contract-C2a-class	observed	-
+adapter_coro_htimer	contract-C3-note	nothing stated	inc/co_htimer.h, README.md at d2d7b3b (no statement)
+adapter_coro_htimer	contract-C3-class	observed	-
+adapter_coro_htimer	contract-stop	暂停硬定时器	inc/co_htimer.h:114 at d2d7b3b
+adapter_coro_htimer	contract-stop-note	co_htimer_stop: CO_OK or an error of its arguments; not whether the timer was running	inc/co_htimer.h:113-116 at d2d7b3b
+adapter_coro_htimer	contract-stop-class	not applicable (the adapter gives no answer)	-
+adapter_coro_htimer	scenario-S1	主循环对硬定时器的增删启停操作通过注入的嵌套临界区锁保护	inc/co_htimer.h:9 at d2d7b3b
+adapter_coro_htimer	scenario-S1-note	"主循环对硬定时器的增删启停操作通过注入的嵌套临界区锁保护，与硬件中断零竞态" (the main loop's calls are under the injected lock)	inc/co_htimer.h:9 at d2d7b3b
+adapter_coro_htimer	scenario-S1-class	within its documentation	-
+adapter_coro_htimer	scenario-S2	仅限同源 ISR 回调中调用	inc/co_htimer.h:109 at d2d7b3b
+adapter_coro_htimer	scenario-S2-note	from an interrupt only co_htimer_restart_isr, "仅限同源 ISR 回调中调用" (only in a callback of the same interrupt); start and stop are the main loop's	inc/co_htimer.h:9, 109 at d2d7b3b
+adapter_coro_htimer	scenario-S2-class	outside its documentation	-
+adapter_coro_htimer	masks	takes interrupts off as built (its port, driver or library)	src/co_htimer.c:10-28 (its lock hook); our port kinds/timers/adapter_coro_htimer.c at d2d7b3b
+adapter_coro_htimer	licence	MIT	LICENSE:1 at d2d7b3b
+adapter_coro_timer	contract-C2	>0 表示 offset_ms 后首次触发	inc/co_timer.h:77 at d2d7b3b
+adapter_coro_timer	contract-C2-note	">0 表示 offset_ms 后首次触发" (above 0: the first expiry after offset_ms)	inc/co_timer.h:77 at d2d7b3b
+adapter_coro_timer	contract-C2-class	judged	-
+adapter_coro_timer	contract-C2a	0 表示立即在下一轮调度触发	inc/co_timer.h:77 at d2d7b3b
+adapter_coro_timer	contract-C2a-note	"0 表示立即在下一轮调度触发" (0: in the next round); no bound on how late. A timer once started stays in the list until co_timer_remove: the walk grows with every timer ever started	inc/co_timer.h:77; src/co_timer.c:39-52, 77-95 at d2d7b3b
+adapter_coro_timer	contract-C2a-class	observed	-
+adapter_coro_timer	contract-C3	0 最高	inc/co_timer.h:49 at d2d7b3b
+adapter_coro_timer	contract-C3-note	by priority ("0 最高"), all equal here, and not by due time	inc/co_timer.h:7, 49 at d2d7b3b
+adapter_coro_timer	contract-C3-class	observed	-
+adapter_coro_timer	contract-stop	暂停软定时器	inc/co_timer.h:87 at d2d7b3b
+adapter_coro_timer	contract-stop-note	co_timer_stop: CO_OK or an error of its arguments; not whether the timer was running	inc/co_timer.h:86-89 at d2d7b3b
+adapter_coro_timer	contract-stop-class	not applicable (the adapter gives no answer)	-
+adapter_coro_timer	scenario-S1	运行在主循环调度器上下文	inc/co_timer.h:6 at d2d7b3b
+adapter_coro_timer	scenario-S1-note	"运行在主循环调度器上下文" (they run in the main loop's scheduler)	inc/co_timer.h:6 at d2d7b3b
+adapter_coro_timer	scenario-S1-class	not applicable	-
+adapter_coro_timer	scenario-S2-note	nothing about interrupts	inc/co_timer.h at d2d7b3b (no statement)
+adapter_coro_timer	scenario-S2-class	outside its documentation	-
+adapter_coro_timer	licence	MIT	LICENSE:1 at d2d7b3b

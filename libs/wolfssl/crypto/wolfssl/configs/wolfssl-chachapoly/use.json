@@ -1,0 +1,97 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's calls; opened in the streamed form, which is not timed, the adapter calls wc_ChaCha20Poly1305_CheckTag",
+   "where": "kinds/crypto/adapter_wolfssl_chachapoly.c"
+  },
+  "after_refusal": {
+   "text": "On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer",
+   "where": "doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable"
+  },
+  "buffers": {
+   "text": "out may alias in (in-place decryption is supported)",
+   "where": "doc/dox_comments/header_files/chacha20_poly1305.h:194-195 at v5.9.6-stable"
+  },
+  "buffers_note": {
+   "text": "said of opening; of sealing in place nothing is said, so that is not tested",
+   "where": "doc/dox_comments/header_files/chacha20_poly1305.h at v5.9.6-stable"
+  },
+  "streamed_tag_check": {
+   "text": "Compares two authentication tags in constant time to prevent timing attacks.",
+   "where": "doc/dox_comments/header_files/chacha20_poly1305.h:248-249 at v5.9.6-stable"
+  },
+  "tag_check": {
+   "text": "On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer, so no unauthenticated plaintext is released.",
+   "where": "doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable"
+  }
+ },
+ "after_refusal": "zeroed",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "open-in-place",
+ "build": {
+  "is": "default",
+  "options": [],
+  "why": {
+   "text": "the library's configure script has the ARM assembly disabled by default",
+   "where": "configure.ac:4953-4956 at v5.9.6-stable"
+  }
+ },
+ "config": "adapter_wolfssl_chachapoly",
+ "documented_timing": {
+  "note": "from the release notes of 5.3.0 (May 2022), about the project's own tests",
+  "quote": "CI server was expanded with a very “quiet” machine that can support multiple ContantTime tests ensuring ongoing mitigation against side-channel timing based attacks. Algorithms being assessed on this machine are: AES-CBC, AES-GCM, CHACHA20, ECC, POLY1305, RSA, SHA256, SHA512, CURVE25519.",
+  "where": "ChangeLog.md:3514 at v5.9.6-stable"
+ },
+ "full_name": "wolfCrypt wc_ChaCha20Poly1305 (C)",
+ "id": "wolfssl-chachapoly",
+ "key_lens": [
+  32
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "wolfCrypt",
+ "licence": "The wolfSSL, Inc. software (“wolfSSL Software”) to which this text is appended is made available under the GNU General Public License version 3 (“GPLv3”) with the following exception: ...",
+ "nonce_lens": [
+  12
+ ],
+ "notes": [
+  {
+   "text": "wolfCrypt alone, bare metal (wolfssl-settings/user_settings.h), with HAVE_CHACHA and HAVE_POLY1305 and without SHA-256",
+   "where": "wolfssl/wolfcrypt/settings.h:25 at v5.9.6-stable"
+  }
+ ],
+ "options": [
+  "-DWOLFSSL_USER_SETTINGS",
+  "-DHAVE_CHACHA",
+  "-DHAVE_POLY1305",
+  "-DNO_SHA256"
+ ],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://github.com/wolfSSL/wolfssl.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}

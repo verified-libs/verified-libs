@@ -1,0 +1,168 @@
+{
+ "board": null,
+ "config": "nanopb",
+ "cores": 1,
+ "date": null,
+ "mode": null,
+ "records_in_release": true,
+ "schema": "vl-result/1",
+ "source": [
+  "records/protobuf/host/pb_nanopb.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "host",
+ "tools": null,
+ "values": {
+  "commit": "43ea4f0",
+  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "fuzz": {
+   "commit": "15131ae",
+   "executions": 782741490,
+   "targets": [
+    {
+     "corpus_files": 316,
+     "corpus_sha256": "af248fd928c130163d6772d73182065459243b826b66f40f4dbeb9c873491142",
+     "coverage": 172,
+     "execs": 111212216,
+     "exit": 0,
+     "findings": "none",
+     "msg": "reading",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 285,
+     "corpus_sha256": "3454d94fc5ae30f09f980e16d8385030f7443990cf14e8da57481e8168d32ac8",
+     "coverage": 213,
+     "execs": 135462754,
+     "exit": 0,
+     "findings": "none",
+     "msg": "config",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 240,
+     "corpus_sha256": "10f94367f7ecf27d811f562f33d05e852cdfb172526ad23a2cf1dd73ff1afd53",
+     "coverage": 182,
+     "execs": 53939307,
+     "exit": 0,
+     "findings": "none",
+     "msg": "nested",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 269,
+     "corpus_sha256": "13984b42e3d6a0e2f9b93e52b54e2ed5e233decf955bbe68e2a08b920b406f0b",
+     "coverage": 184,
+     "execs": 54059489,
+     "exit": 0,
+     "findings": "none",
+     "msg": "choice",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 175,
+     "corpus_sha256": "38b38c46db171045c66ae9fdd3c221667684d6ae551db9bbabeab660eb3fbf14",
+     "coverage": 183,
+     "execs": 180269807,
+     "exit": 0,
+     "findings": "none",
+     "msg": "table",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 246,
+     "corpus_sha256": "b491cb2109f2206a52f330bf578527e3f14bbd015609f4217daf03c86459d351",
+     "coverage": 176,
+     "execs": 51774364,
+     "exit": 0,
+     "findings": "none",
+     "msg": "reading2",
+     "seconds": 1201
+    },
+    {
+     "corpus_files": 247,
+     "corpus_sha256": "aeef36bd460ebad78368ecfaff678be71a92d61de71d36d89b86c2d0202980fa",
+     "coverage": 196,
+     "execs": 196023553,
+     "exit": 0,
+     "findings": "none",
+     "msg": "config2",
+     "seconds": 1201
+    }
+   ],
+   "total_s": 8407
+  },
+  "name": "nanopb 0.4.9.3 (C)",
+  "readcheck": 0,
+  "sanitizers": {
+   "asan_ubsan": "clean"
+  },
+  "sets": {
+   "accept": {
+    "as_reference": 19,
+    "cases": 20,
+    "differs": [
+     {
+      "case": "a map key twice: the last wins",
+      "claim": "A1",
+      "claim_text": "nothing stated",
+      "msg": "table",
+      "result": "differs",
+      "verdict": "observed",
+      "what": "the value read back is the first one (61), not the last (62)"
+     }
+    ],
+    "not_claimed": 0
+   },
+   "capacity": {
+    "accepted": 0,
+    "as_reference": 6,
+    "cases": 6,
+    "differs": [],
+    "not_claimed": 0,
+    "refused": 6
+   },
+   "malformed": {
+    "accepted": 2,
+    "as_reference": 68,
+    "cases": 70,
+    "differs": [
+     {
+      "case": "invalid UTF-8 in a proto3 string",
+      "claim": "U1",
+      "claim_text": "checked only with PB_VALIDATE_UTF8 (not set in our build)",
+      "msg": "config",
+      "result": "accepted",
+      "verdict": "observed",
+      "what": "accepted"
+     },
+     {
+      "case": "a lone surrogate in a proto3 string (UTF-8 of U+D800)",
+      "claim": "U1",
+      "claim_text": "checked only with PB_VALIDATE_UTF8 (not set in our build)",
+      "msg": "config",
+      "result": "accepted",
+      "verdict": "observed",
+      "what": "accepted"
+     }
+    ],
+    "not_claimed": 0,
+    "refused": 68
+   },
+   "valid": {
+    "as_reference": 34,
+    "cases": 34,
+    "differs": [],
+    "not_claimed": 0
+   }
+  },
+  "stopped": [],
+  "wire_identical": {
+   "judged": false,
+   "of": 34,
+   "same_bytes": 31
+  }
+ }
+}
