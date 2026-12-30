@@ -135,6 +135,27 @@ def check(cond, what):
         fails.append(what)
 
 
+# what was swept (decode.py swept), and a control whose places are thinned with the cache off: caught in each cache state
+import importlib.util   # noqa: E402
+_s = importlib.util.spec_from_file_location("timers_decode_t", os.path.join(HERE, "decode.py"))
+dec = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(dec)
+ALL = {"n": [1, 10, 100], "step": 1}
+check(dec.swept(1, 100) == {"off": ALL, "on": ALL}, "swept: version 1, the same with the cache off and on")
+check(dec.swept(2 | 11 << 16, 100) == {"off": {"n": [1], "step": 11}, "on": ALL}, "swept: version 2, step 11 with the cache off")
+for bad in (0, 2, 3 | 11 << 16):
+    try:
+        dec.swept(bad, 100)
+        check(False, f"swept: version {bad:#x} refused")
+    except ValueError:
+        check(True, f"swept: version {bad:#x} refused")
+for ver, off, on, want in ((1, 0, 3, "caught"), (2 | 11 << 16, 0, 3, "NOT CAUGHT"), (2 | 11 << 16, 3, 0, "NOT CAUGHT"),
+                           (2 | 11 << 16, 3, 3, "caught")):
+    r = {"class": {"S1": "control"}, "done": 1, "swept": dec.swept(ver, 100),
+         "r": [{"scenario": "S1", "cache": c, "trials": 9, "inside": 5, "faults": {"x": k} if k else {}} for c, k in (("off", off), ("on", on))]}
+    got = dec.judge_one(r, "S1")
+    check(got == want, f"a control, version {ver:#x}, {off} faults with the cache off, {on} on: {got}")
+
 src = os.path.join(KIND, "build/b400", BOARD)
 man_path = os.path.join(src, "bundle400.json")
 man = json.load(open(man_path))
@@ -152,7 +173,7 @@ with tempfile.TemporaryDirectory() as t:
     for mode in ("done", "vcatch", "vcatch-nodfsr", "n1"):
         out = os.path.join(t, mode)
         state = os.path.join(t, f"state-{mode}.json")
-        env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
+        env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
                    VL_TEST_SEL=man["select_addr"], VL_TEST_RES=man["results_addr"], VL_TEST_MAN=man_path,
                    VL_TEST_MODE=mode, VL_BOARD_LOCKED="1")
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run-timers.py"), BOARD, out, "--from", built,
@@ -165,6 +186,7 @@ with tempfile.TemporaryDirectory() as t:
         rec = json.load(open(rf)) if os.path.exists(rf) else {}
         want = "n1" if mode == "n1" else "smoke"
         check(rec.get("mode") == want and rec.get("n_max") == 1, f"{mode}: a run file of mode {want}, N = 1")
+        check(rec.get("swept") == {"off": {"n": [1], "step": 1}, "on": {"n": [1], "step": 1}}, f"{mode}: what was swept")
         if mode == "n1":
             sel = int(man["select_addr"], 16)
             check(json.load(open(state))["mem"].get(str(sel + 12), 0) & 0xFF == 0x53, "n1: the image's N = 1 mode selected")
@@ -186,7 +208,7 @@ with tempfile.TemporaryDirectory() as t:
     for mode, extra in (("boot", ["--flash", "--boot"]), ("boot-refused", ["--flash"])):
         out = os.path.join(t, mode)
         state = os.path.join(t, f"state-{mode}.json")
-        env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
+        env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
                    VL_TEST_SEL=man["select_addr"], VL_TEST_RES=man["results_addr"], VL_TEST_MAN=man_path,
                    VL_TEST_MODE=mode, VL_BOARD_LOCKED="1")
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run-timers.py"), BOARD, out, "--from", built,

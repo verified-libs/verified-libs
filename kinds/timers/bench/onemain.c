@@ -25,6 +25,12 @@
  * N = 1 only and RUNS_SMOKE calls per case, so that every step of a run is tried, shrunk, before the series; the
  * header says which (n_count, runs).
  *
+ * The Raspberry Pi Pico 2 (OFF_CALLS; tools-v1.21.51): with the cache off a case is OFF_CALLS calls, not RUNS. Its
+ * code then comes from the QSPI flash, nearly all of a run's time went there, and in every record until then the
+ * RUNS calls of a case with the cache off took the same number of cycles. With the cache on it is RUNS, as on the
+ * other boards. The result block's version word says it (2, and the calls in its high half); the results' runs is
+ * the number with the cache on.
+ *
  * Every call is timed at the base 0. For a width below 64 bits each case is also run once, untimed, at the base
  * just below the wrap (as the concurrency check's second base), so the verdict covers C5 on the board; its errors
  * count the same.
@@ -54,7 +60,12 @@ VL_SELECT_DEFINE
 #define OPS 10u
 
 #define RESULT_MAGIC 0x564C5443u   /* "VLTC" */
+#if BOARD_ID == 6u                 /* the Raspberry Pi Pico 2: fewer calls per case with the cache off */
+#define OFF_CALLS 16u
+#define RESULT_VERSION (2u | OFF_CALLS << 16)
+#else
 #define RESULT_VERSION 1u
+#endif
 
 static const unsigned NS[NN] = { 1, 10, 100 };
 static unsigned n_count = NN;
@@ -197,11 +208,16 @@ BENCH_HARNESS static void run_all(const timer_adapter *a, volatile struct timere
     vt_width = a->width;
     vt_mask = vt_width >= 64 ? ~0ull : (1ull << vt_width) - 1;
     uint64_t wrap = vt_width >= 64 ? 0 : vt_mask + 1 - 5;
+#ifdef OFF_CALLS
+    const uint32_t calls = cache ? runs : OFF_CALLS;
+#else
+#define calls runs
+#endif
     for (unsigned ni = 0; ni < n_count; ni++)
         for (unsigned k = 0; k < OPS; k++) {
             if (!has_op(a, k)) continue;
-            for (uint32_t i = 0; i <= runs; i++) {
-                int at_wrap = i == runs;
+            for (uint32_t i = 0; i <= calls; i++) {
+                int at_wrap = i == calls;
                 if (at_wrap && vt_width >= 64) break;
                 enum fault f = one(k, NS[ni], at_wrap ? wrap : 0, at_wrap ? 0 : &r->s[cache][ni][k]);
                 if (f != V_OK) {

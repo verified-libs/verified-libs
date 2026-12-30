@@ -55,6 +55,17 @@ import serial
 
 STATE_DIR = os.path.expanduser("~/.cache/verified-libs/flash")
 
+# the flash wear store (firmware/common/flashlog.py): each write's erase units; a failure never stops a campaign
+try:
+    import importlib.util
+    _fl = importlib.util.spec_from_file_location(
+        "flashlog", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common", "flashlog.py"))
+    flashlog = importlib.util.module_from_spec(_fl)
+    _fl.loader.exec_module(flashlog)
+except Exception as _e:  # noqa: BLE001
+    flashlog = None
+    print(f"flashlog: not loaded ({_e!r}); flash writes are not in the wear store", file=sys.stderr)
+
 
 def fail(msg):
     print(f"probe failure: {msg}", file=sys.stderr)
@@ -110,14 +121,18 @@ def main():
 
     def download(elf, *extra):
         dbg(f"download {elf} {' '.join(extra)}")
+        fwl = flashlog.Write(flashlog.board_of_chip(pr), pr, elf, os.path.basename(elf), compare=False) if flashlog else None
         try:
             # the firmware file last: the SAM D20's OpenOCD stand-in takes the last argument
-            r = subprocess.run(["probe-rs", "download", *pr, "--allow-erase-all", "--preverify", *extra, elf],
+            r = subprocess.run(["probe-rs", "download", *pr, "--allow-erase-all", "--preverify", *extra,
+                                *(fwl.args() if fwl else []), elf],
                                capture_output=True, text=True, timeout=180)
         except subprocess.TimeoutExpired:
             fail(f"flashing {elf} failed (time limit)")
         if r.returncode != 0:
             fail(f"flashing {elf} failed")
+        if fwl:   # the wear store only; this runner's output stays as it was
+            fwl.done(wrote_by_caller="Programming Started" in r.stdout + r.stderr)
 
     bundle = json.load(open(fw)) if fw.endswith(".json") else None
     # paths in bundle.json are relative to the firmware directory it was

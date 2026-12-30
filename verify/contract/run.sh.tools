@@ -1,0 +1,62 @@
+000010	#!/bin/bash
+000020	# Build and run the one-core contract check (contract.cpp) for the libraries
+000030	# pinned in ../../firmware/nrf5340-rb-bench/libs.lock (fetch-libs.sh). The
+000040	# fetch and hostify.py's copy run on the host (git and our own Python: no
+000050	# library code); everything that compiles or runs library code runs in the
+000060	# toolchain image (podman --network none), which also builds the Rust
+000070	# adapters. It single-steps with the x86 trap flag: x86-64 only. No board.
+000080	# Usage: bash run.sh [ADAPTER ...]   e.g. bash run.sh "pxq SPSC"
+000090	# Environment: RB_SLOTS (default 8: slots of the buffers checked; every
+000100	#   start position and fill level is tried, so keep it small); CONTRACT_DEFS
+000110	#   (default empty): extra -D options for every library build, e.g.
+000120	#   -DRB_ATOMIC_INDEX=0 for pxq's volatile build (its Cortex-M0/M0+/M23 code);
+000130	#   CONTRACT_DOUBLE=0 (one interrupt per call), CONTRACT_VERBOSE, IMG.
+000140	set -euo pipefail
+000150	cd "$(dirname "$0")"
+000160	[ "$(uname -m)" = x86_64 ] || { echo "needs x86-64 (trap flag)" >&2; exit 2; }
+000170	R=$(cd ../.. && pwd)
+000180	bash ../../firmware/nrf5340-rb-bench/fetch-libs.sh >/dev/null
+000190	S=../../firmware/nrf5340-rb-stress
+000200	SL=${RB_SLOTS:-8}
+000210	IMG=${IMG:-localhost/verified-libs/toolchain:2026-11-29}
+000220	mkdir -p build
+000230	rm -rf build/host build/rust build/*.o build/contract
+000240	# the benchmark tree with PRIMASK as host_irq.h's flag (hostify.py), and
+000250	# every library object built from it with the benchmark's own rules
+000260	python3 -I hostify.py ../../firmware/nrf5340-rb-bench build/host/nrf5340-rb-bench > build/hostify.txt
+000270	tail -n 1 build/hostify.txt
+000280	# mutants.c and broken.c as on the boards, PRIMASK likewise
+000290	python3 -I hostify.py $S build/host/nrf5340-rb-stress >> build/hostify.txt
+000300	H=build/host/nrf5340-rb-bench
+000305	V=   # the libraries' commits, each from its own line
+000310	echo "RB_SLOTS=$SL${CONTRACT_DEFS:+; $CONTRACT_DEFS}$V; image $IMG ($(podman image inspect --format '{{.Id}}' "$IMG" | cut -c1-12))"
+000320	# the tree read only, build/ writable; the Rust adapters' critical section on
+000330	# the same flag (rust-adapters/src/cs.rs, --cfg vl_host), cargo offline on
+000340	# the crates fetch-libs.sh checked out
+000350	podman run --rm --network none -e CONTRACT_DOUBLE -e CONTRACT_VERBOSE \
+000360	    -v "$R:/work:ro,z" -v "$PWD/build:/work/verify/contract/build:Z" -w /work/verify/contract "$IMG" bash -c "
+000370	set -e
+000380	make -s -f Makefile.host RB_SLOTS=$SL CONTRACT_DEFS='${CONTRACT_DEFS:-}' libs
+000390	F='-O2 -g -mno-red-zone ${CONTRACT_DEFS:-} -DRB_SLOTS=$SL -DBENCH_NO_ALIGN -I. -I$H -include host_irq.h'
+000400	gcc \$F -std=c11 -c build/host/nrf5340-rb-stress/mutants.c -o build/mutants.o
+000410	gcc \$F -std=c11 -c build/host/nrf5340-rb-stress/broken.c -o build/broken.o
+000420	gcc \$F -std=c11 -c mutant_block.c -o build/mutant_block.o
+000460	g++ \$F -std=c++20 -c contract.cpp -o build/contract.o
+000470	# one crate per library (firmware/rust-adapters/<crate>, as common/rust.mk builds them for the boards), each with its
+000480	# own C table (adapters.c)
+000490	RLIBS=
+000500	for c in \$(cd ../../firmware/rust-adapters && ls -d */Cargo.toml 2>/dev/null | sed 's|/Cargo.toml||'); do
+000510	    (cd ../../firmware/rust-adapters/\$c && VL_RB_SLOTS=$SL RUSTFLAGS='--cfg vl_host' cargo build -q --offline --locked --release \
+000520	        --target x86_64-unknown-linux-gnu --target-dir /work/verify/contract/build/rust/\$c)
+000530	    gcc \$F -std=c11 -c ../../firmware/rust-adapters/\$c/adapters.c -o build/rust_\$c.o
+000540	    RLIBS=\"\$RLIBS build/rust/\$c/x86_64-unknown-linux-gnu/release/libvl_rust_\$c.a\"
+000550	done
+000560	# the crates share the toolchain's and their dependencies' code and common/'s named symbols (head.rs, cs.rs): those
+000570	# defined by more than one crate are taken once (made weak in every archive); a double definition in the crates' own
+000580	# code stops the link (rust_shared.py)
+000590	python3 -I rust_shared.py build/rust-shared-syms.txt \$RLIBS
+000595	# (none shared, with one crate or none: nothing to weaken; objcopy --weaken-symbols fails on an empty list)
+000600	[ ! -s build/rust-shared-syms.txt ] || for a in \$RLIBS; do objcopy --weaken-symbols=build/rust-shared-syms.txt \$a; done
+000610	g++ -o build/contract build/*.o \$RLIBS
+000620	build/contract \"\$@\"
+000630	" _ "$@"

@@ -14,7 +14,7 @@ cache off and on.
 > wherever they appear (⚠).
 
 ## Run
-On lib-lab1, with the nRF5340 DK on J2:
+On the lab's machine, with the nRF5340 DK on J2:
 ```sh
 bash run.sh
 ```

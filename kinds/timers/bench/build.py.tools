@@ -45,8 +45,9 @@
 000430-tools-02	
 000430-tools-03	def isr_slots():
 000430-tools-04	    """The fixed slots (tools-v1.2; ../isr-slots.txt): {(adapter, board, bundle): base} and {board: slot bytes}; the
-000430-tools-04a	    controls have one row per bundle of a board (the SAM D20: 400 and 401; the reviewer, 2026-12-17)."""
-000430-tools-05	    t, s = {}, {}
+000430-tools-04a	    controls have one row per bundle of a board (the SAM D20: 400 and 401; the reviewer, 2026-12-17). A row's fifth
+000430-tools-04b	    column, if there is one, is that image's own slot bytes: {(adapter, board, bundle): slot bytes} (tools-v1.21.50)."""
+000430-tools-05	    t, s, own = {}, {}, {}
 000430-tools-06	    for line in open(os.path.join(KIND, "isr-slots.txt")):
 000430-tools-07	        f = line.split()
 000430-tools-08	        if not f or line.startswith("#"):
@@ -55,7 +56,23 @@
 000430-tools-11	            s[f[1]] = int(f[3])
 000430-tools-12	        else:
 000430-tools-13	            t[(f[0], f[1], int(f[2]))] = int(f[3], 16)
-000430-tools-14	    return t, s
+000430-tools-13a	            if len(f) > 4:
+000430-tools-13b	                own[(f[0], f[1], int(f[2]))] = int(f[4])
+000430-tools-14	    return t, s, own
+000430-tools-15	
+000430-tools-16	
+000430-tools-17	def check_slots(rows, first, end):
+000430-tools-18	    """rows: (adapter, base, slot bytes) of one bundle. Stops at a slot that is not on whole units, begins before `first`
+000430-tools-19	    (behind the stub and the pools series' bundle), runs past the flash's `end`, or overlaps another one."""
+000430-tools-20	    last, before = first, "the start of the bundle's place"
+000430-tools-21	    for a, base, n in sorted(rows, key=lambda r: r[1]):
+000430-tools-22	        if n <= 0 or base % op.UNIT or n % op.UNIT:
+000430-tools-23	            sys.exit(f"{a}: slot {base:#x}, {n} bytes: not on units of {op.UNIT} bytes (isr-slots.txt)")
+000430-tools-24	        if base < last:
+000430-tools-25	            sys.exit(f"{a}: slot {base:#x} begins before {last:#x}, the end of {before} (isr-slots.txt)")
+000430-tools-26	        if base + n > end:
+000430-tools-27	            sys.exit(f"{a}: slot {base:#x}, {n} bytes, runs past the end of flash {end:#x} (isr-slots.txt)")
+000430-tools-28	        last, before = base + n, a
 000440	# Where the images begin, from the start of flash. Every board holds the pools concurrency series' bundle 301 now
 000450	# (its boot stub and five images up to 0x15000, 11 units of 4 KB); bundle 400 lies beside it, so that a repeat of
 000460	# a bundle 301 record stays zero-write. On the NUCLEO-H723ZG the flash is erased in sectors of 128 KB, and bundle 301
@@ -169,7 +186,7 @@
 001710	        sec = {m.group(1): int(m.group(2)) for m in re.finditer(r"^(\.\S+)\s+(\d+)\s+\d+", sz, re.M)}
 001720	        sizes[a] = {"bytes": len(op.ob.image(elf, board.fbase + op.BOOT_LEN)),
 001730	                    "bss": sec.get(".bss", 0), "data": sec.get(".data", 0)}
-001740	    table, slot_of = isr_slots()
+001740	    table, slot_of, own = isr_slots()
 001740-tools-01	    if bname not in slot_of:
 001740-tools-02	        sys.exit(f"{bname}: no slot size (isr-slots.txt)")
 001740-tools-03	    slot = slot_of[bname]
@@ -185,12 +202,15 @@
 001810	    for g, group in enumerate(groups):
 001820	        jobs, sel = [], set()
 001830	        bno = bundle
+001830-tools-01	        check_slots([(i[0], table[(i[0], bname, bundle)], own.get((i[0], bname, bundle), slot)) for i in group],
+001830-tools-02	                    board.fbase + start, board.fbase + board.flen)
 001840	        for a, d, objs, rust, s1, s2 in group:
 001840-tools-01	            base = table[(a, bname, bundle)]
-001850	            elf = link(a, d, objs, rust, base, slot)
+001840-tools-02	            room = own.get((a, bname, bundle), slot)   # the image's own slot, or the board's
+001850	            elf = link(a, d, objs, rust, base, room)
 001860	            img = op.ob.image(elf, base)
-001870	            if len(img) > slot:
-001880	                sys.exit(f"{elf}: {len(img)} bytes, its slot has {slot}")
+001870	            if len(img) > room:
+001880	                sys.exit(f"{elf}: {len(img)} bytes, its slot has {room}")
 001890	            syms = {name: (addr, size) for addr, size, _t, name in op.ob.symbols(elf)}
 001900	            missing = [s for s in (a, "results", "isr_sweep", "adapter_ref") if s not in syms]
 001910	            if missing:
@@ -206,7 +226,7 @@
 002010	            sel.add(board.sel_fixed if board.sel_fixed is not None else syms.get("vl_select", (None,))[0])
 002020	            sh(["sh", "-c", f"arm-none-eabi-nm -S --size-sort -C {elf} > {d}/nm.txt"])
 002030	            jobs.append({"adapter": a, "kind": "rust" if rust else "c", "name": a, "place": 0, "base": base,
-002040	                         "slot_bytes": slot, "elf": elf, "bytes": len(img), "sha256": op.ob.sha256(open(elf, "rb").read()),
+002040	                         "slot_bytes": room, "elf": elf, "bytes": len(img), "sha256": op.ob.sha256(open(elf, "rb").read()),
 002050	                         "image_sha256": op.ob.sha256(img), "s1_class": s1, "s2_class": s2})
 002070	        if len(sel) != 1 or None in sel:
 002080	            sys.exit(f"{bname}: the selection words are not at one place in every image ({sel})")

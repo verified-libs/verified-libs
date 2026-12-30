@@ -169,7 +169,7 @@ def placed_tools(f):
 def config_tools(tree):
     """(configuration id, bench commit) -> the tools tag its measuring tree ran with: configs/<id>/records/tools.txt,
     lines "<bench_commit> <tools tag>", written when the configuration's records are placed (from the measuring tree's
-    RELEASE), as write_configs_timers.py placed_tools() reads it: the tag of a record that no ledger line names yet (the
+    RELEASE), as write_configs_timers.py config_tools() reads it: the tag of a record that no ledger line names yet (the
     reviewer, 2026-12-18)"""
     out = {}
     for f in sorted(glob.glob(os.path.join(tree, "libs/*/pools/*/configs/*/records", "tools.txt")) +
@@ -300,7 +300,8 @@ def main(tree, out):
         if os.path.isfile(sp) else None
     isr_files = [(f, False, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/*/*.json")))] + \
                 [(f, True, f.split(os.sep)[-2]) for f in sorted(glob.glob(os.path.join(tree, "records/pools-isr/b[0-9]*/*/*.json")))] + \
-                [(f, False, fw) for f, fw in placed_records(tree, "pools-isr")]
+                [(f, False, fw) for f, fw in placed_records(tree, "pools-isr")] + \
+                [(f, True, fw) for f, fw in placed_records(tree, "pools-isr-b301")]   # tools-v1.21.23: bundle 301's, dated
     for f, bundle, fw in isr_files:
         rec, rel = json.load(open(f)), os.path.relpath(f, tree)
         if rec.get("schema") != ISR:

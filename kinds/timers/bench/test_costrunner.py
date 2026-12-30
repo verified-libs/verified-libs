@@ -7,13 +7,14 @@ Cases:
   - "smoke": --smoke, one placement of each configuration in the bundle: one run file each, mode "smoke", N = 1
     only, the run number's low byte the smoke's, nothing written;
   - "series": the same placement without --smoke: mode "series", N = 1, 10 and 100;
-  - "late": the image is not done at the first look: the run is repeated with twice the wait, one file;
+  - "late": the image is not done at the first look: the run is repeated with a quarter more wait, one file;
   - "errors": the baseline had a call not as the contract says: NO RUN FILE, exit 1;
   - "mode": the image answers a smoke request with the series' header: NO RUN FILE, exit 1;
   - "absent": the bundle is not on the board and there is no --flash: STOPPED, exit 2, nothing written;
   - "flash": the bundle is not on the board, --flash: one write, counted in run.log, then the runs;
-  - "maxwait": the image is not done at the first look and --max-wait is below twice the wait: no second start,
-    NO RUN FILE, exit 1.
+  - "maxwait": the image is not done at the first look and --max-wait is below the next wait: no second start,
+    NO RUN FILE, exit 1;
+  - "off16": a version 2 block, 16 calls per case with the cache off and 256 on: the run file says both, and no "runs".
 Needs the built bundles of BOARD (bash bench/costbuild.sh table BOARD).
 Usage: python3 -I bench/test_costrunner.py [BOARD [BUNDLE]]      exit 0: as expected
 """
@@ -76,7 +77,7 @@ if op == "read":
         smoke = nonce & 0xFF == cd.SMOKE_MODE and mode != "mode"
         done = 0 if mode in ("late", "maxwait") and st["starts"] == 1 else 1
         w = cd.encode(done=done, image_base=base, nonce=nonce, n_count=1 if smoke else 3, runs=16 if smoke else 256,
-                      errors=(2, 0) if mode == "errors" else (0, 0))
+                      errors=(2, 0) if mode == "errors" else (0, 0), off_calls=16 if mode == "off16" else None)
     else:
         w = [0] * n
     for i in range(0, n, 4):
@@ -116,26 +117,31 @@ def main():
         with open(os.path.join(built, "build.json"), "w") as fh:
             json.dump({"board": BOARD, "kind": "timers", "bench_commit": "0" * 12, "toolchain_image": "test",
                        "toolchain": {}, "libs_pinned": []}, fh)
-        for mode in ("smoke", "series", "late", "errors", "mode", "absent", "flash", "maxwait"):
+        for mode in ("smoke", "series", "late", "errors", "mode", "absent", "flash", "maxwait", "off16"):
             out = os.path.join(t, mode)
             state = os.path.join(t, f"state-{mode}.json")
-            env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
+            env = dict(os.environ, VL_WEAR_DIR=os.path.join(t, "wear"), PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE, VL_TEST_STATE=state,
                        VL_TEST_SEL=man["select_addr"], VL_TEST_RES=man["results_addr"], VL_TEST_MODE=mode, VL_BOARD_LOCKED="1")
-            extra = ([] if mode in ("series", "late", "maxwait") else ["--smoke"]) + (["--flash"] if mode == "flash" else []) \
-            + (["--max-wait", "0.015"] if mode == "maxwait" else [])
+            extra = ([] if mode in ("series", "late", "maxwait", "off16") else ["--smoke"]) + (["--flash"] if mode == "flash" else []) \
+            + (["--max-wait", "0.012"] if mode == "maxwait" else [])
             p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run-cost.py"), BOARD, out, "--from", built,
                                 "--bundle", str(man["bundle"]), "--place", str(place), "--wait", "0.01"] + extra,
                                capture_output=True, text=True, env=env, timeout=300)
             log = open(os.path.join(out, "run.log")).read() if os.path.exists(os.path.join(out, "run.log")) else ""
             st = json.load(open(state)) if os.path.exists(state) else {}
             files = sorted(glob.glob(os.path.join(out, "adapter_*-p*-pass1.json")))
-            if mode in ("smoke", "series", "late", "flash"):
+            if mode in ("smoke", "series", "late", "flash", "off16"):
                 check(p.returncode == 0, f"{mode}: the runner ends with 0 ({p.returncode}) {p.stderr[-300:]}")
                 writes = 1 if mode == "flash" else 0
                 check(f"done: {want_n} runs, 0 without a file, {writes} flash writes" in log, f"{mode}: done line ({want_n} runs)")
                 check(len(files) == want_n, f"{mode}: one run file per configuration at placement {place} ({len(files)})")
                 recs = [json.load(open(f)) for f in files]
-                m = "series" if mode in ("series", "late") else "smoke"
+                m = "series" if mode in ("series", "late", "off16") else "smoke"
+                off, on = 16 if mode == "off16" or m == "smoke" else 256, 16 if m == "smoke" else 256
+                check(all(r["calls_per_case"] == {"off": off, "on": on} and r.get("runs") == (on if on == off else None)
+                          and all(s["count"] == (on if k.endswith("cache_on") else off) for s_ in r["libs"]
+                                  for k, s in s_["results"].items()) for r in recs),
+                      f"{mode}: calls per case {off} with the cache off, {on} on" + ("" if on == off else "; no runs"))
                 check(all(r["mode"] == m and r["ns"] == ([1] if m == "smoke" else [1, 10, 100]) and r["kind"] == "timers"
                           and r["schema"] == "timers-bench-run/1" and not r.get("invalid") for r in recs),
                       f"{mode}: run files of mode {m}")
@@ -145,11 +151,11 @@ def main():
                 if mode == "flash":
                     check("FLASH WRITE 1 of this run" in log, "flash: the write logged")
                 if mode == "late":
-                    check(sum(r["attempt"] == 2 and r["wait_s"] == 0.02 for r in recs) == 1 and "not finished" in log,
-                          "late: the first start repeated with twice the wait")
+                    check(sum(r["attempt"] == 2 and r["wait_s"] == 0.0125 for r in recs) == 1 and "not finished" in log,
+                          "late: the first start repeated with a quarter more wait")
             elif mode == "maxwait":
                 check(p.returncode == 1 and "NO RUN FILE" in log and len(files) == want_n - 1
-                      and "waits 0.01 to 0.015 s" in log, f"maxwait: the first image gives no file, exit 1 ({p.returncode})")
+                      and "waits 0.01 to 0.012 s" in log, f"maxwait: the first image gives no file, exit 1 ({p.returncode})")
             elif mode in ("errors", "mode"):
                 check(p.returncode == 1 and "NO RUN FILE" in log and not files, f"{mode}: no run file, exit 1 ({p.returncode})")
                 check(not st.get("download"), f"{mode}: nothing written")

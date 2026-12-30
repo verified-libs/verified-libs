@@ -37,6 +37,13 @@
  * The smoke (the host's choice, in the low byte of the run number, SEL[3]: SMOKE_MODE): the same sweep at
  * N = 1 only, so that every step of a run is tried, shrunk, before the long jobs.
  *
+ * The Raspberry Pi Pico 2 (OFF_STEP; tools-v1.21.51): with the cache off its code comes from the QSPI flash, some 40
+ * times slower than from the cache, and a sweep of every d at N = 1 alone took up to an hour. There the cache-off
+ * sweep is at N = 1 and takes every OFF_STEP-th d; its first d moves on by one from case to case among the cases of
+ * the same call of main's (d_first below), so that together they stop that call at other cycles. With the cache on
+ * the sweep is the other boards': N = 1, 10 and 100, every d. The result block's version word says it (2, and the
+ * step in its high half). The largest latency with the cache off is then the largest over the d tried.
+ *
  * The interrupts-off time: as kinds/pools-isr/main.c (the SysTick latency; the
  * reference without a lock calibrates it first, in the same image).
  */
@@ -59,7 +66,12 @@ VL_SELECT_DEFINE
 #endif
 
 #define RESULT_MAGIC 0x564C5431u   /* "VLT1" */
+#if BOARD_ID == 6u                 /* the Raspberry Pi Pico 2: the thinned sweep with the cache off */
+#define OFF_STEP 11u               /* odd: every 11th d */
+#define RESULT_VERSION (2u | OFF_STEP << 16)
+#else
 #define RESULT_VERSION 1u
+#endif
 #define SWEEP_TAIL 16u
 #define SWEEP_DMAX 65536u
 #define COV_WORDS 2048u            /* 128 KB of code, a bit per halfword */
@@ -81,7 +93,7 @@ struct scen_res {
 };
 struct results {
     uint32_t magic, version, done, clock_hz, board_id, image_base, nonce, faults_total;
-    uint32_t s1_class, s2_class, width, n_max;   /* n_max: the largest N swept (1 in a smoke) */
+    uint32_t s1_class, s2_class, width, n_max;   /* n_max: the largest N swept (1 in a smoke); with OFF_STEP, with the cache on */
     struct scen_res r[2][2];                 /* [cache off, on][S1, S2] */
     uint32_t cal_lat_min[2], cal_lat_n[2];   /* the reference's smallest latency, per cache state */
     uint32_t cov_outside;
@@ -151,6 +163,12 @@ static volatile uint32_t fired_phase, lat, guard_on;
 static uintptr_t cov_base;
 static int cov_on;
 static unsigned n_count = 3;      /* how many of NS are swept: 1 in a smoke */
+#ifdef OFF_STEP
+static uint32_t d_first = 1, d_step = 1;   /* the sweep's first d and its step: 1 and 1 but with the cache off */
+#else
+#define d_first 1u
+#define d_step 1u
+#endif
 
 /* ---- a crash or a hang ends the trial, as on the host ---- */
 /* GCC's own setjmp and longjmp: newlib's carry an exception table that pulls in the unwinder */
@@ -338,13 +356,17 @@ static void run_case(volatile struct scen_res *c, uint64_t base, unsigned ni, in
     unsigned n = NS[ni];
     uint32_t cs = case_code(ni, mo, w, io, iw);
     case_ops(n, s1, mo, w, io, iw);
+#ifdef OFF_STEP
+    /* S2: 12 cases share a call of main's (two bases, six calls of the interrupt's), S1: two */
+    d_first = d_step == 1 ? 1 : 1 + (s1 ? (base ? 5u : 0u) : (base ? 6u : 0u) + (io == OP_STOP ? 3u : 0u) + iw) % d_step;
+#endif
     enum fault f = trial(base, n, s1, 0);       /* main's call alone first, as the host check */
     if (f != V_OK) {
         if (c->faults[f]++ == 0 && !c->first_fault) { c->first_fault = f; c->first_case = cs; c->first_d = 0; }
         results.faults_total++;
         return;
     }
-    for (uint32_t d = 1, tail = 0; d <= SWEEP_DMAX && tail < SWEEP_TAIL; d++) {
+    for (uint32_t d = d_first, tail = 0; d <= SWEEP_DMAX && tail < SWEEP_TAIL; d += d_step) {
         f = trial(base, n, s1, d);
         c->trials++;
         uint32_t ph = fired_phase;
@@ -430,8 +452,15 @@ int main(void)
         use(&adapter_ref);
         calibrate(cache);
         use(&TIMERS_ISR_ADAPTER);
+#ifdef OFF_STEP
+        unsigned n_all = n_count;
+        if (!cache) { n_count = 1; d_step = OFF_STEP; }
+#endif
         if (S1_CLASS != 4) sweep_scen(&results.r[cache][0], 1);
         if (S2_CLASS != 4) sweep_scen(&results.r[cache][1], 0);
+#ifdef OFF_STEP
+        n_count = n_all; d_step = 1;
+#endif
     }
     results.done = 1;
     board_idle();

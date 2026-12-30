@@ -26,9 +26,10 @@ Usage (on lib-lab1, through the queue):
               every bundle and must not be written again.
   --smoke     every image sweeps N = 1 only (the run number's low byte, main.c
               SMOKE_MODE); the run files say so (mode "smoke")
-  --n1        the same sweep of N = 1 only, as a series (the Pico 2's, decided
-              2026-11-28: its full sweep from the QSPI flash with the cache off
-              takes days); the run files say mode "n1"
+  --n1        the same sweep of N = 1 only, as a series; the run files say mode
+              "n1" (the Pico 2's series from 2026-11-28 to tools-v1.21.50. From
+              tools-v1.21.51 its image itself sweeps N = 1 thinned with the cache
+              off, and N = 1, 10 and 100 at every place with it on: main.c)
   --adapter, --wait, --poll, --stall, --grace, --max-wait: as run-isr.py. Every look's trial counters are kept
               in the run file (progress), with the seconds since the start: the image sweeps each scenario's cases
               base by base, N = 1, 10 and 100 in that order; the N being swept is read from
@@ -37,7 +38,9 @@ Usage (on lib-lab1, through the queue):
   --from      where the bundle is (default build/b400/BOARD)
 
 OUTDIR gets run.log, build.json and bundle<N>.json and <adapter>.json for
-each run (schema "timers-isr-run/1").
+each run (schema "timers-isr-run/1"). Its "swept" says per cache state the
+numbers of pending alarms and the step between the places tried (decode.py);
+its "irq_wait_over" what each cache state's longest wait is the longest of.
 Environment: PROBE, VL_BOARD_LOCKED as run-one.py.
 Exit: 0 every run gave a file, 1 not, 2 the probe or the board failed.
 """
@@ -169,7 +172,7 @@ def main():
         if rc == 0 and "Verification successful" in out:
             say("boot stub: on the board, the bundle's")
         elif flash and boot_w:
-            out = v2.must(["download"] + pr + ["--preverify", boot], "the boot stub: flash write", limit=300)
+            out = v2.download(board, pr, boot, "boot stub", ["--preverify"], "the boot stub: flash write", limit=300)
             state["writes"] += 1
             say(f"boot stub: FLASH WRITE {state['writes']} of this run (it was not the bundle's): "
                 f"{(out.strip().splitlines() or [''])[-1]}")
@@ -190,7 +193,7 @@ def main():
                 if rc != 0 or "Verification successful" not in out:
                     raise v2.ProbeError(f"{name}: written in parts, but the flash is not the bundle: {out.strip()[-200:]}")
             else:
-                out = v2.must(["download"] + pr + ["--preverify", elf], f"{name}: flash write", limit=900)
+                out = v2.download(board, pr, elf, name, ["--preverify"], f"{name}: flash write", limit=900)
             state["writes"] += 1
             say(f"{name}: FLASH WRITE {state['writes']} of this run, {man['flash_pages_written']} units of {man['unit']} bytes, "
                 f"{time.time() - t0:.0f} s: {(out.strip().splitlines() or [''])[-1]}")
@@ -385,6 +388,8 @@ def record(board, res, im, man, built, nonce, took, state, attempt, probe_rs):
     return {"schema": SCHEMA, "kind": "timers-isr", "board": board, "board_id": res["board_id"],
             "board_decoded": rp.BOARD_IDS.get(res["board_id"]), "adapter": im["adapter"], "class": res["class"],
             "mode": "n1" if state["n1"] else "smoke" if state["smoke"] else "series", "n_max": res["n_max"],
+            "swept": res["swept"], "irq_wait_over": {c: "every place" if s["step"] == 1 else "the places tried"
+                                                     for c, s in res["swept"].items()},
             "bench_commit": built["bench_commit"], "toolchain_image": built["toolchain_image"], "toolchain": built["toolchain"],
             "libs_pinned": built["libs_pinned"], "clock_hz": res["clock_hz"],
             "image_base": im["base"], "image_bytes": im["bytes"], "image_sha256": im["image_sha256"], "fw_sha256": im["sha256"],
