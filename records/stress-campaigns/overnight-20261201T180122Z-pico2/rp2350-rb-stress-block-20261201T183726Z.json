@@ -1,0 +1,981 @@
+{
+ "schema": "nrf5340-rb-stress/0.2",
+ "transfers": 300000,
+ "params": {
+  "main_seed": "0x7c4f6dd3",
+  "isr_seed": "0xe7538745",
+  "timer_prescaler": 1,
+  "isr_period_cycles": [
+   320,
+   1336
+  ],
+  "cache_on": true,
+  "code_in_sram": false,
+  "board_id": 6,
+  "board_decoded": "Raspberry Pi Pico 2 H (RP2350A, Cortex-M33)",
+  "clock_hz": 150000000
+ },
+ "libs": [
+  {
+   "name": "pxq RingBuffer_PackedState (C++)",
+   "isr_to_main": {
+    "transferred": 300015,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 64741,
+    "empty_events": 312353,
+    "irqs": 189938
+   },
+   "main_to_isr": {
+    "transferred": 300009,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 197628,
+    "empty_events": 62836,
+    "irqs": 187871
+   },
+   "n/a": false
+  },
+  {
+   "name": "lwrb (C)",
+   "isr_to_main": {
+    "transferred": 300004,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 77333,
+    "empty_events": 150680,
+    "irqs": 202853
+   },
+   "main_to_isr": {
+    "transferred": 300007,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 109897,
+    "empty_events": 75131,
+    "irqs": 200669
+   },
+   "n/a": false
+  },
+  {
+   "name": "AndersKaloer Ring-Buffer (C)",
+   "isr_to_main": {
+    "transferred": 300013,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 64537,
+    "empty_events": 546867,
+    "irqs": 190301
+   },
+   "main_to_isr": {
+    "transferred": 300008,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 242999,
+    "empty_events": 59039,
+    "irqs": 184311
+   },
+   "n/a": false
+  },
+  {
+   "name": "ETL queue_spsc_isr (C++)",
+   "isr_to_main": {
+    "transferred": 300003,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 66374,
+    "empty_events": 443920,
+    "irqs": 192324
+   },
+   "main_to_isr": {
+    "transferred": 300020,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 235993,
+    "empty_events": 63538,
+    "irqs": 189056
+   },
+   "n/a": false
+  },
+  {
+   "name": "ETL queue_spsc_atomic (C++)",
+   "isr_to_main": {
+    "transferred": 300006,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 64780,
+    "empty_events": 405924,
+    "irqs": 190553
+   },
+   "main_to_isr": {
+    "transferred": 300003,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 242969,
+    "empty_events": 63320,
+    "irqs": 188757
+   },
+   "n/a": false
+  },
+  {
+   "name": "QuantumLeaps LFRB (C)",
+   "isr_to_main": {
+    "transferred": 300004,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 77994,
+    "empty_events": 234122,
+    "irqs": 204976
+   },
+   "main_to_isr": {
+    "transferred": 300004,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 148539,
+    "empty_events": 74870,
+    "irqs": 201376
+   },
+   "n/a": false
+  },
+  {
+   "name": "EmbeddedArtistry cbuf threadsafe (C)",
+   "isr_to_main": {
+    "transferred": 300004,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 78754,
+    "empty_events": 233873,
+    "irqs": 205575
+   },
+   "main_to_isr": {
+    "transferred": 300005,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 135060,
+    "empty_events": 73082,
+    "irqs": 199351
+   },
+   "n/a": false
+  },
+  {
+   "name": "micoring SPSC mode (C)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 104829,
+    "empty_events": 49496,
+    "irqs": 233654
+   },
+   "main_to_isr": {
+    "transferred": 300016,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 40447,
+    "empty_events": 102116,
+    "irqs": 230900
+   },
+   "n/a": false
+  },
+  {
+   "name": "kostyk348 lf_spsc (C)",
+   "isr_to_main": {
+    "transferred": 300009,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 84458,
+    "empty_events": 179080,
+    "irqs": 212331
+   },
+   "main_to_isr": {
+    "transferred": 300001,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 108201,
+    "empty_events": 81347,
+    "irqs": 208924
+   },
+   "n/a": false
+  },
+  {
+   "name": "diffstorm cb (C)",
+   "isr_to_main": {
+    "transferred": 300009,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 88684,
+    "empty_events": 147773,
+    "irqs": 216071
+   },
+   "main_to_isr": {
+    "transferred": 300003,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 86522,
+    "empty_events": 83188,
+    "irqs": 210469
+   },
+   "n/a": false
+  },
+  {
+   "name": "RIOT tsrb (C)",
+   "isr_to_main": {
+    "transferred": 300010,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 65576,
+    "empty_events": 435281,
+    "irqs": 190913
+   },
+   "main_to_isr": {
+    "transferred": 300014,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 226133,
+    "empty_events": 62021,
+    "irqs": 187135
+   },
+   "n/a": false
+  },
+  {
+   "name": "Contiki-NG ringbuf (C)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 74221,
+    "empty_events": 238814,
+    "irqs": 200571
+   },
+   "main_to_isr": {
+    "transferred": 300019,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 158934,
+    "empty_events": 72682,
+    "irqs": 198953
+   },
+   "n/a": false
+  },
+  {
+   "name": "rigtorp SPSCQueue (C++)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 72292,
+    "empty_events": 287804,
+    "irqs": 198652
+   },
+   "main_to_isr": {
+    "transferred": 300001,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 164341,
+    "empty_events": 69154,
+    "irqs": 195004
+   },
+   "n/a": false
+  },
+  {
+   "name": "wizard97 as shipped (C++)",
+   "isr_to_main": {
+    "transferred": 300005,
+    "errors": 2360,
+    "first_error_at": 1,
+    "first_error_got": 2,
+    "first_error_want": 1,
+    "full_events": 66108,
+    "empty_events": 373393,
+    "irqs": 192904
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 2918,
+    "first_error_at": 52,
+    "first_error_got": 49,
+    "first_error_want": 52,
+    "full_events": 216077,
+    "empty_events": 62764,
+    "irqs": 188322
+   },
+   "n/a": false
+  },
+  {
+   "name": "wizard97 + PRIMASK macros (C++)",
+   "isr_to_main": {
+    "transferred": 300012,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 69529,
+    "empty_events": 317833,
+    "irqs": 195777
+   },
+   "main_to_isr": {
+    "transferred": 300003,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 183663,
+    "empty_events": 67796,
+    "irqs": 193715
+   },
+   "n/a": false
+  },
+  {
+   "name": "polycratia spscring (C++)",
+   "isr_to_main": {
+    "transferred": 300003,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 59780,
+    "empty_events": 555764,
+    "irqs": 185182
+   },
+   "main_to_isr": {
+    "transferred": 300001,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 291252,
+    "empty_events": 57590,
+    "irqs": 182441
+   },
+   "n/a": false
+  },
+  {
+   "name": "rt-spsc (C++)",
+   "isr_to_main": {
+    "transferred": 300001,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 66911,
+    "empty_events": 362657,
+    "irqs": 192894
+   },
+   "main_to_isr": {
+    "transferred": 300003,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 212249,
+    "empty_events": 64852,
+    "irqs": 190411
+   },
+   "n/a": false
+  },
+  {
+   "name": "Zephyr ring_buf (C)",
+   "isr_to_main": {
+    "transferred": 300007,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 67289,
+    "empty_events": 266176,
+    "irqs": 192577
+   },
+   "main_to_isr": {
+    "transferred": 300013,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 174068,
+    "empty_events": 64392,
+    "irqs": 189254
+   },
+   "n/a": false
+  },
+  {
+   "name": "Zephyr ring_buf, CONFIG_SMP (C)",
+   "isr_to_main": {
+    "transferred": 300008,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 70755,
+    "empty_events": 219678,
+    "irqs": 196314
+   },
+   "main_to_isr": {
+    "transferred": 300011,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 147946,
+    "empty_events": 68995,
+    "irqs": 194244
+   },
+   "n/a": false
+  },
+  {
+   "name": "DNedic lockfree spsc::RingBuf (C++)",
+   "isr_to_main": {
+    "transferred": 300006,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 66219,
+    "empty_events": 421620,
+    "irqs": 191708
+   },
+   "main_to_isr": {
+    "transferred": 300002,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 228529,
+    "empty_events": 62187,
+    "irqs": 187521
+   },
+   "n/a": false
+  },
+  {
+   "name": "ETL queue_spsc_locked (C++)",
+   "isr_to_main": {
+    "transferred": 300006,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 80320,
+    "empty_events": 194274,
+    "irqs": 207360
+   },
+   "main_to_isr": {
+    "transferred": 300003,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 123233,
+    "empty_events": 77595,
+    "irqs": 204238
+   },
+   "n/a": false
+  },
+  {
+   "name": "FreeRTOS stream buffer (C)",
+   "isr_to_main": {
+    "transferred": 300002,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 79759,
+    "empty_events": 192080,
+    "irqs": 205669
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 84980,
+    "empty_events": 73259,
+    "irqs": 198621
+   },
+   "n/a": false
+  },
+  {
+   "name": "Arduino RingBufferN as shipped (C++)",
+   "isr_to_main": {
+    "transferred": 300003,
+    "errors": 4088,
+    "first_error_at": 4165,
+    "first_error_got": 196,
+    "first_error_want": 69,
+    "full_events": 71906,
+    "empty_events": 321539,
+    "irqs": 199356
+   },
+   "main_to_isr": {
+    "transferred": 300006,
+    "errors": 3280,
+    "first_error_at": 4140,
+    "first_error_got": 173,
+    "first_error_want": 44,
+    "full_events": 183483,
+    "empty_events": 69274,
+    "irqs": 195598
+   },
+   "n/a": false
+  },
+  {
+   "name": "Arduino SafeRingBufferN (C++)",
+   "isr_to_main": {
+    "transferred": 300013,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 77797,
+    "empty_events": 246126,
+    "irqs": 204790
+   },
+   "main_to_isr": {
+    "transferred": 300002,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 159432,
+    "empty_events": 75646,
+    "irqs": 202254
+   },
+   "n/a": false
+  },
+  {
+   "name": "RT-Thread rt_ringbuffer, no lock (C)",
+   "isr_to_main": {
+    "transferred": 300006,
+    "errors": 176,
+    "first_error_at": 641,
+    "first_error_got": 1,
+    "first_error_want": 129,
+    "full_events": 65299,
+    "empty_events": 252983,
+    "irqs": 182152
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 126,
+    "first_error_at": 2944,
+    "first_error_got": 0,
+    "first_error_want": 128,
+    "full_events": 183930,
+    "empty_events": 66304,
+    "irqs": 191398
+   },
+   "n/a": false
+  },
+  {
+   "name": "RT-Thread rt_ringbuffer + interrupt lock (C)",
+   "isr_to_main": {
+    "transferred": 300002,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 68419,
+    "empty_events": 257356,
+    "irqs": 193958
+   },
+   "main_to_isr": {
+    "transferred": 300006,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 172445,
+    "empty_events": 64767,
+    "irqs": 189818
+   },
+   "n/a": false
+  },
+  {
+   "name": "Mbed CE CircularBuffer (C++)",
+   "isr_to_main": {
+    "transferred": 300014,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 75511,
+    "empty_events": 183265,
+    "irqs": 201346
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 126361,
+    "empty_events": 72114,
+    "irqs": 197566
+   },
+   "n/a": false
+  },
+  {
+   "name": "moodycamel ReaderWriterQueue (C++)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 79843,
+    "empty_events": 193004,
+    "irqs": 206746
+   },
+   "main_to_isr": {
+    "transferred": 300001,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 118477,
+    "empty_events": 76638,
+    "irqs": 203151
+   },
+   "n/a": false
+  },
+  {
+   "name": "heapless spsc::Queue (Rust)",
+   "isr_to_main": {
+    "transferred": 300006,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 70724,
+    "empty_events": 342826,
+    "irqs": 196898
+   },
+   "main_to_isr": {
+    "transferred": 300001,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 177393,
+    "empty_events": 68005,
+    "irqs": 193955
+   },
+   "n/a": false
+  },
+  {
+   "name": "bbqueue (Rust)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 79935,
+    "empty_events": 141455,
+    "irqs": 205730
+   },
+   "main_to_isr": {
+    "transferred": 300009,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 99919,
+    "empty_events": 76123,
+    "irqs": 201436
+   },
+   "n/a": false
+  },
+  {
+   "name": "embassy-sync Pipe (Rust)",
+   "isr_to_main": {
+    "transferred": 300004,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 94281,
+    "empty_events": 49551,
+    "irqs": 220282
+   },
+   "main_to_isr": {
+    "transferred": 300003,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 44094,
+    "empty_events": 93246,
+    "irqs": 218873
+   },
+   "n/a": false
+  },
+  {
+   "name": "broken (negative control)",
+   "isr_to_main": {
+    "transferred": 300000,
+    "errors": 282,
+    "first_error_at": 4351,
+    "first_error_got": 127,
+    "first_error_want": 255,
+    "full_events": 60029,
+    "empty_events": 533333,
+    "irqs": 185165
+   },
+   "main_to_isr": {
+    "transferred": 300013,
+    "errors": 650,
+    "first_error_at": 4275,
+    "first_error_got": 51,
+    "first_error_want": 179,
+    "full_events": 284024,
+    "empty_events": 56039,
+    "irqs": 180948
+   },
+   "n/a": false
+  },
+  {
+   "name": "mutant: shared count, no lock",
+   "isr_to_main": {
+    "transferred": 300007,
+    "errors": 3505,
+    "first_error_at": 4156,
+    "first_error_got": 188,
+    "first_error_want": 60,
+    "full_events": 70303,
+    "empty_events": 333812,
+    "irqs": 198165
+   },
+   "main_to_isr": {
+    "transferred": 300002,
+    "errors": 2574,
+    "first_error_at": 4131,
+    "first_error_got": 163,
+    "first_error_want": 35,
+    "full_events": 195784,
+    "empty_events": 65473,
+    "irqs": 191354
+   },
+   "n/a": false
+  },
+  {
+   "name": "mutant: shared count, pop without lock",
+   "isr_to_main": {
+    "transferred": 300003,
+    "errors": 3468,
+    "first_error_at": 4107,
+    "first_error_got": 139,
+    "first_error_want": 11,
+    "full_events": 70837,
+    "empty_events": 329962,
+    "irqs": 199007
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 194112,
+    "empty_events": 69441,
+    "irqs": 195455
+   },
+   "n/a": false
+  },
+  {
+   "name": "mutant: full test misses the wrap",
+   "isr_to_main": {
+    "transferred": 300011,
+    "errors": 104,
+    "first_error_at": 4224,
+    "first_error_got": 0,
+    "first_error_want": 128,
+    "full_events": 63701,
+    "empty_events": 353596,
+    "irqs": 194628
+   },
+   "main_to_isr": {
+    "transferred": 300000,
+    "errors": 371,
+    "first_error_at": 256,
+    "first_error_got": 128,
+    "first_error_want": 0,
+    "full_events": 158064,
+    "empty_events": 75518,
+    "irqs": 202213
+   },
+   "n/a": false
+  },
+  {
+   "name": "mutant: drain re-reads head",
+   "isr_to_main": {
+    "transferred": 300009,
+    "errors": 10447,
+    "first_error_at": 8,
+    "first_error_got": 14,
+    "first_error_want": 8,
+    "full_events": 65601,
+    "empty_events": 498284,
+    "irqs": 203716
+   },
+   "main_to_isr": {
+    "transferred": 300008,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 218578,
+    "empty_events": 62612,
+    "irqs": 188177
+   },
+   "n/a": false
+  }
+ ],
+ "time": "2026-12-01T18:37:26Z",
+ "host": "lib-lab1",
+ "board": "Raspberry Pi Pico 2 H",
+ "core": "RP2350 Cortex-M33, 150 MHz",
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "limit_s": 1800,
+  "unfinished": [],
+  "not_run": []
+ },
+ "params_at_runtime": true,
+ "run_params": "go mode=2 sweep=0 smp=0 main_seed=0x7c4f6dd3 isr_seed=0xe7538745 prescaler=1 cache=1 transfers=300000",
+ "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000000 smp=0x00000000 main_seed=0x7c4f6dd3 isr_seed=0xe7538745 prescaler=0x00000001 cache=0x00000001 transfers=0x000493e0 reps=0x00000010",
+ "images": {
+  "kind": "per_library"
+ },
+ "build_flags": "",
+ "code_location": "flash",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "e7b3fce1589d654331721ba0d2ff0ec8df40007c90f57eeabf4102ffe8a868d1",
+ "source_commit": "3fd09d80f9c2",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "pxq-ringbuffer-cortex 6cd6a76fe8d6",
+  "lwrb b8534fd15925",
+  "anders-ringbuffer 8de8fff55a0b",
+  "etl 7d604f2e4f7f",
+  "qp-lfrb eff2f1031e7d",
+  "rigtorp-spscqueue cd49c7cb430f",
+  "wizard97-ringbuf 5cd8410c162a",
+  "embeddedartistry 9733be2eacdc",
+  "micoring a6f91ee2991a",
+  "kostyk-lockfree 38649b8f964e",
+  "polycratia-spscring 2cf940c758ef",
+  "rt-spsc 5454de55a2a1",
+  "diffstorm-cb 11e05d60462a",
+  "riot 9c9a6abec901",
+  "contiki-ng a3c7119915a5",
+  "lockfree-dnedic ae6c4df12453",
+  "zephyr-ringbuf 41d10b597304",
+  "freertos-kernel 89592801dd8b",
+  "arduino-api cd91833d90b4",
+  "arduino-renesas 424e86eff92d",
+  "rt-thread 99428a1e7f74",
+  "mbed-ce a4c70564a534",
+  "moodycamel-rwq 8b2176698e9b",
+  "heapless e1b4a3f3cf37",
+  "bbqueue f212a93ff372",
+  "embassy 84444a19eb57"
+ ],
+ "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR)",
+ "smp": false,
+ "starved": [],
+ "did_not_finish": [],
+ "not_run": [],
+ "partial": false,
+ "mutants_caught": {
+  "mutant: shared count, no lock": {
+   "isr_to_main": true,
+   "main_to_isr": true
+  },
+  "mutant: shared count, pop without lock": {
+   "isr_to_main": true,
+   "main_to_isr": false
+  },
+  "mutant: full test misses the wrap": {
+   "isr_to_main": true,
+   "main_to_isr": true
+  },
+  "mutant: drain re-reads head": {
+   "isr_to_main": true,
+   "main_to_isr": false
+  }
+ },
+ "public_extract_of": {
+  "file": "rp2350-rb-stress-block-20261201T183726Z.json",
+  "sha256": "53f639f3e7ba71180db8629f212cb5a688f7b1103f0b3a812abbdf435074e620"
+ }
+}

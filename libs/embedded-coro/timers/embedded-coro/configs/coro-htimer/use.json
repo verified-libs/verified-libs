@@ -1,0 +1,103 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "主循环对硬定时器的增删启停操作通过注入的嵌套临界区锁保护",
+  "where": "inc/co_htimer.h:9 at d2d7b3b"
+ },
+ "config": "adapter_coro_htimer",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "nothing stated: never early is judged",
+    "where": "inc/co_htimer.h at d2d7b3b (no statement)"
+   }
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "the interrupt \"递增内部 tick 并遍历触发所有到期硬定时器回调\" (counts the tick and calls every due timer); no bound on how late. A timer once started stays in the list until co_htimer_remove: the walk grows with every timer ever started",
+    "where": "inc/co_htimer.h:80; src/co_htimer.c:78, 150-170, 210-234 at d2d7b3b"
+   },
+   "quote": "递增内部 tick 并遍历触发所有到期硬定时器回调",
+   "where": "inc/co_htimer.h:80 at d2d7b3b"
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "nothing stated",
+    "where": "inc/co_htimer.h, README.md at d2d7b3b (no statement)"
+   }
+  },
+  "stop": {
+   "class": "not applicable (the adapter gives no answer)",
+   "note": {
+    "text": "co_htimer_stop: CO_OK or an error of its arguments; not whether the timer was running",
+    "where": "inc/co_htimer.h:113-116 at d2d7b3b"
+   },
+   "quote": "暂停硬定时器",
+   "where": "inc/co_htimer.h:114 at d2d7b3b"
+  }
+ },
+ "cores": {
+  "1": {
+   "quote": "主循环对硬定时器的增删启停操作通过注入的嵌套临界区锁保护",
+   "where": "inc/co_htimer.h:9 at d2d7b3b"
+  }
+ },
+ "full_name": "embedded-coro, hard timers (C)",
+ "id": "coro-htimer",
+ "interrupts": {
+  "quote": "主循环对硬定时器的增删启停操作通过注入的嵌套临界区锁保护",
+  "where": "inc/co_htimer.h:9 at d2d7b3b"
+ },
+ "kind": "timers",
+ "lang": "C",
+ "licence": "MIT",
+ "masks": {
+  "quote": "takes interrupts off as built (its port, driver or library)",
+  "where": "src/co_htimer.c:10-28 (its lock hook); our port kinds/timers/adapter_coro_htimer.c at d2d7b3b"
+ },
+ "name": "embedded-coro, hard timers",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "within its documentation",
+   "note": {
+    "text": "\"主循环对硬定时器的增删启停操作通过注入的嵌套临界区锁保护，与硬件中断零竞态\" (the main loop's calls are under the injected lock)",
+    "where": "inc/co_htimer.h:9 at d2d7b3b"
+   },
+   "quote": "主循环对硬定时器的增删启停操作通过注入的嵌套临界区锁保护",
+   "where": "inc/co_htimer.h:9 at d2d7b3b"
+  },
+  "S2": {
+   "class": "outside its documentation",
+   "note": {
+    "text": "from an interrupt only co_htimer_restart_isr, \"仅限同源 ISR 回调中调用\" (only in a callback of the same interrupt); start and stop are the main loop's",
+    "where": "inc/co_htimer.h:9, 109 at d2d7b3b"
+   },
+   "quote": "仅限同源 ISR 回调中调用",
+   "where": "inc/co_htimer.h:109 at d2d7b3b"
+  }
+ },
+ "schema": "vl-use/1"
+}

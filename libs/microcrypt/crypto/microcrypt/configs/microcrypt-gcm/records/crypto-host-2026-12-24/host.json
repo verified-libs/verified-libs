@@ -1,0 +1,128 @@
+{
+ "schema": "crypto-host/1",
+ "adapter": "adapter_microcrypt_gcm",
+ "time": "2026-12-24T16:15:43Z",
+ "bench_commit": "569541fe9361",
+ "toolchain_image": "localhost/verified-libs/toolchain:2026-12-02",
+ "host_builds": [
+  "x86_64",
+  "x86_64 with the address and undefined-behaviour sanitizers",
+  "i386"
+ ],
+ "sets": [
+  {
+   "name": "Wycheproof, valid",
+   "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 40,
+   "passed": 40
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "source": "aes_gcm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 27,
+   "passed": 27
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 375,
+   "passed": 375
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "source": "gcmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 375,
+   "passed": 375
+  },
+  {
+   "name": "long messages",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 1,
+   "passed": 1
+  },
+  {
+   "name": "generated lengths",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 805,
+   "passed": 805
+  },
+  {
+   "name": "in place, host only",
+   "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 805,
+   "passed": 805
+  },
+  {
+   "name": "refusals",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 308,
+   "passed": 308
+  },
+  {
+   "name": "pointer offsets and repeated calls",
+   "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+   "vectors": 231,
+   "passed": 231
+  }
+ ],
+ "pass": true,
+ "board_sets_on_host": {
+  "vectors": 461,
+  "passed": 461,
+  "builds": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "rows": {
+  "adapter_microcrypt_gcm": {}
+ },
+ "not_defined_by_c": [],
+ "primitive": "aes-gcm",
+ "not_taken": [
+  {
+   "name": "Wycheproof, valid",
+   "vectors": 189,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "Wycheproof, changed tags",
+   "vectors": 54,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "Wycheproof, empty nonces",
+   "vectors": 6,
+   "why": "a nonce without a byte, which AES-GCM does not have"
+  },
+  {
+   "name": "NIST CAVP, encrypt",
+   "vectors": 23250,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "NIST CAVP, decrypt",
+   "vectors": 23250,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "counter wrap, ours",
+   "vectors": 279,
+   "why": "a key, nonce or tag length the library does not take"
+  },
+  {
+   "name": "in place",
+   "vectors": 805,
+   "why": "not in this build: the boards' images give separate buffers"
+  },
+  {
+   "name": "streamed",
+   "vectors": 1407,
+   "why": "the library has no streamed form"
+  }
+ ],
+ "refused_output": [
+  "zeroed"
+ ]
+}

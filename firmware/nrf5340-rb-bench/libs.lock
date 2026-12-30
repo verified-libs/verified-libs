@@ -1,0 +1,30 @@
+# Libraries under test, pinned by commit.
+# Format: name url commit [path ...]
+# Optional paths: sparse checkout of only these files (large repos).
+# The sources are fetched by fetch-libs.sh into build/libs/ and never copied
+# into this repo.
+pxq-ringbuffer-cortex https://github.com/pxq-dk/RingBuffer-Cortex.git          6cd6a76fe8d600b424fc3511105b9b15dcd5d989
+lwrb                  https://github.com/MaJerle/lwrb.git                       b8534fd15925a0947e1819dc39ac2e8796e02a7b
+anders-ringbuffer     https://github.com/AndersKaloer/Ring-Buffer.git           8de8fff55a0baee4fef2a1c6a82d258a27c3c0ba
+# wave 2 (2026-11-06)
+qp-lfrb               https://github.com/QuantumLeaps/lock-free-ring-buffer.git a31da4c7bca44f27264814b1d5eb68bc9c100f7a
+rigtorp-spscqueue     https://github.com/rigtorp/SPSCQueue.git                  cd49c7cb430fbb298d981c1793c0d46348c4c9d5
+wizard97-ringbuf      https://github.com/wizard97/Embedded_RingBuf_CPP.git      5cd8410c162acf2ab377357129db2850b1622007
+embeddedartistry      https://github.com/embeddedartistry/embedded-resources.git 9733be2eacdc3ede53b593dda9580ac21ca2283a /examples/c/circular_buffer/ /LICENSE
+micoring              https://github.com/Vanderhell/micoring.git                253fd7a7eea8eaa7f252f954a24b4203249a83a2
+kostyk-lockfree       https://github.com/kostyk348/lockfree.git                 38649b8f964eb0a762c19dcac913b9a21b42e187
+polycratia-spscring   https://github.com/polycratia/spscring.git                f6e9d97b3fca5542b1a0d24a7d00c22e9eca3e77
+rt-spsc               https://github.com/Saikiran4255/rt-spsc.git               5454de55a2a1ac138a4bb52c21f42be7b2741a87
+riot                  https://github.com/RIOT-OS/RIOT.git                       9c9a6abec901838b1637ef9308427b50ef59ce5c /sys/tsrb/ /sys/include/tsrb.h /sys/include/turb.h /LICENSE
+lockfree-dnedic       https://github.com/DNedic/lockfree.git                    df364d1c4bb8339810caaec5fca51307e91ad83b /lockfree/ /LICENSE
+# wave 4 (2026-11-12)
+arduino-api           https://github.com/arduino/ArduinoCore-API.git            cd91833d90b4fe50e428021ba5051e2b7ceafc84 /api/RingBuffer.h /LICENSE
+arduino-renesas       https://github.com/arduino/ArduinoCore-renesas.git        424e86eff92d37f72123c2b641dd8bbf06a38b47 /cores/arduino/SafeRingBuffer.h /cores/arduino/sync.h /LICENSE
+rt-thread             https://github.com/RT-Thread/rt-thread.git                99428a1e7f7447955aa860f7c969273a12095b8f /components/drivers/ipc/ringbuffer.c /components/drivers/include/ipc/ringbuffer.h /LICENSE
+mbed-ce               https://github.com/mbed-ce/mbed-os.git                    a4c70564a53408e748c7bd77c7fc08af2b7297dd /platform/include/platform/CircularBuffer.h /LICENSE.md /LICENSE-apache-2.0.txt
+moodycamel-rwq        https://github.com/cameron314/readerwriterqueue.git       8b2176698e9bdaba653cdc20c32b54737a934b47
+# Rust (2026-11-13): linked into the same firmware as a static library built
+# from ../rust-adapters (cargo --offline, every crate from these checkouts).
+# their dependencies (versions as cargo would pick them from crates.io on 2026-11-13; sources from the projects' repositories)
+rs-cfg-if             https://github.com/rust-lang/cfg-if.git                   8b0a2b0fc1fa3b3741b9e72895f390cf499fe36f
+deaod-spsc-queue      https://github.com/Deaod/spsc_queue.git                   16aaae9f832a869a31f1e435f454cecc0d2b0065

@@ -1,0 +1,296 @@
+{
+ "schema": "timers-sizes/1",
+ "kind": "timers",
+ "board": "stm32h723",
+ "cpu": "cortex-m7",
+ "opt": "-O2",
+ "timer_n": 128,
+ "bench_commit": "89f62edea546",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "wheel-machines 4ead3f30ff0fba8ae172c135cfcd29c8ca07a2fb"
+ ],
+ "fixed_bytes": 5944,
+ "fixed_sha256": "8721d6352414755b534edab337976a0e98e5ddfc05315e00c72bbebe852f4ee8",
+ "null": {
+  "sha256": "88e3e64e460fdd1365359afc047d31c1ac4ef2e002e56bfac6b4065a4b9628a1",
+  "place": 0,
+  "base": "0x08001000"
+ },
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "rows": {
+  "adapter_wheel_machines": {
+   "name": "wheel-machines (Rust)",
+   "kind": "rust",
+   "flash_bytes": 13914,
+   "code_bytes": 5426,
+   "const_bytes": 8488,
+   "ram_static_bytes": 16,
+   "ram_per_alarm_bytes": 63,
+   "adapter_per_alarm_bytes": 24,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_wheel_machines.o",
+     ".text.wm_start",
+     4,
+     "code"
+    ],
+    [
+     "adapter_wheel_machines.o",
+     ".text.wm_stop",
+     4,
+     "code"
+    ],
+    [
+     "core-6119f7658d0e2b88.core.a04452e7a6977f72-cgu.0.rcgu.o",
+     ".rodata..Lanon.8f9524b140ac102131c9eaefbf2d275f.193",
+     200,
+     "const"
+    ],
+    [
+     "core-6119f7658d0e2b88.core.a04452e7a6977f72-cgu.0.rcgu.o",
+     ".text._RNvMsa_NtCsdL60sMqCy64_4core3fmtNtB5_9Formatter12pad_integral",
+     686,
+     "code"
+    ],
+    [
+     "core-6119f7658d0e2b88.core.a04452e7a6977f72-cgu.0.rcgu.o",
+     ".text._RNvNtNtCsdL60sMqCy64_4core3str5count14do_count_chars",
+     1218,
+     "code"
+    ],
+    [
+     "core-6119f7658d0e2b88.core.a04452e7a6977f72-cgu.0.rcgu.o",
+     ".text._RNvNvMsa_NtCsdL60sMqCy64_4core3fmtNtB7_9Formatter12pad_integral12write_prefix",
+     68,
+     "code"
+    ],
+    [
+     "core-6119f7658d0e2b88.core.a04452e7a6977f72-cgu.0.rcgu.o",
+     ".text._RNvXs8_NtNtNtCsdL60sMqCy64_4core3fmt3num3impmNtB9_7Display3fmt",
+     228,
+     "code"
+    ],
+    [
+     "core-6119f7658d0e2b88.core.a04452e7a6977f72-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCsdL60sMqCy64_4core9panicking18panic_bounds_check",
+     40,
+     "code"
+    ],
+    [
+     "core-6119f7658d0e2b88.core.a04452e7a6977f72-cgu.0.rcgu.o",
+     ".text.unlikely._RNvNtCsdL60sMqCy64_4core9panicking9panic_fmt",
+     28,
+     "code"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".bss._RNvCs538fLEdq6nr_24vl_timers_wheel_machines5WHEEL",
+     8080,
+     "alarm"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".bss._RNvCs538fLEdq6nr_24vl_timers_wheel_machines7HANDLES",
+     3072,
+     "adapter"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.1",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.10",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.11",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.13",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.14",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.2",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.3",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.4",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.5",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.6",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.7",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.8",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata..Lanon.beb6e39a20b1f1bb6b27f4c79b6c5c54.9",
+     16,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".rodata._RNvCs538fLEdq6nr_24vl_timers_wheel_machines5EMPTY",
+     8080,
+     "const"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".text._RNvCs5fGHjzWXRav_7___rustc17rust_begin_unwind",
+     8,
+     "code"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".text._RNvMs3_Cs1dkcIXcDve1_14wheel_machinesINtB5_5WheelmKj80_E6unlinkCs538fLEdq6nr_24vl_timers_wheel_machines",
+     310,
+     "code"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".text._RNvMs3_Cs1dkcIXcDve1_14wheel_machinesINtB5_5WheelmKj80_E9push_backCs538fLEdq6nr_24vl_timers_wheel_machines",
+     248,
+     "code"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".text.vl_wheel_init",
+     226,
+     "code"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".text.vl_wheel_poll",
+     1608,
+     "code"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".text.vl_wheel_start",
+     544,
+     "code"
+    ],
+    [
+     "vl_timers_wheel_machines-d2ee7ceff6a1a89b.vl_timers_wheel_machines.3ad3a27ef82bbb07-cgu.0.rcgu.o",
+     ".text.vl_wheel_stop",
+     206,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x08024000",
+     "sha256": "b2625078600d573faab7841c4d6cf7eeb7e199cd3611af3edace74490a1069a5",
+     "image_sha256": "adc8129b784d161791e6376ee39f52cef5e6b4258d05b42e23ad8278419d4dc4"
+    },
+    {
+     "place": 4,
+     "base": "0x0802d000",
+     "sha256": "cf49f995f340464cca021c172002b703cf8b480b84fdcf293fb2f0431e4a16f3",
+     "image_sha256": "a0e9695cb531905a3f96d3e2f54650dc716ad419e504514058378a6df5082fa8"
+    },
+    {
+     "place": 8,
+     "base": "0x08036000",
+     "sha256": "d6b343413b84b31872571d464f2fd82be8cdcea9e50e73385136e4d845590fdd",
+     "image_sha256": "fc36b6bfa97bec43bfd11e7497bf95741c87614ae0dfc88f6b6d919b76889d53"
+    },
+    {
+     "place": 12,
+     "base": "0x08041000",
+     "sha256": "5932f41da732143cdbac5614fac71849d236c00e506c079bf32b0cce09f72a1c",
+     "image_sha256": "4cb65dbccdaa52a2cbeb7bd7402cb9fc24d80a02f5a0a3a2e40a548d7b696d21"
+    },
+    {
+     "place": 16,
+     "base": "0x0804a000",
+     "sha256": "c93134d6969d838a0b8df57506380b66017f16b82a845c71dbb1161b7a3b1a72",
+     "image_sha256": "c11bada531d7f92cadaeb259abef7efc41b800751b3ce45241f390088e91a78e"
+    },
+    {
+     "place": 20,
+     "base": "0x08053000",
+     "sha256": "dc3062aff8a36e8e069da967919788f8b3688357e9b465c7ce3c1d2d2e118030",
+     "image_sha256": "2cfbeba89889c441187c5038b7849a76cf6486dc086e0c6873cea53d806b98f5"
+    },
+    {
+     "place": 24,
+     "base": "0x0805c000",
+     "sha256": "2860e80541ef07009a55fd090575af3c788671bcacff0254753ea40204f435c1",
+     "image_sha256": "38b67549dd9d0fe8192a22d80dd6f3699fb5eb89effbabef89f610950a6327ea"
+    },
+    {
+     "place": 28,
+     "base": "0x08065000",
+     "sha256": "0518bf8f73b4ba42e2151d9a7b64d15ab8187ac9efb94ae94b2346713e715a62",
+     "image_sha256": "c44249a40f6145b7487f77f46bdfdc72c7d345ef0771654a546b9d6e3591318e"
+    }
+   ]
+  }
+ }
+}

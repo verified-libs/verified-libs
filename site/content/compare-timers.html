@@ -1,0 +1,71 @@
+<!-- kind chooser -->
+<h1>Compare software timers</h1>
+<p>Software timer libraries in C and Rust, compared side by side on Cortex-M0+, M4, M7 and M33 microcontrollers. Each keeps
+many alarms on one hardware timer. For each: what an interrupt at every cycle of a start or a stop showed, the flash and
+RAM it takes, and the cycles of a call. More:
+<a href="results-timers.html">all results</a>, <a href="method-timers.html">the method</a>.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same rows are in the tables on the
+<a href="results-timers.html">software timer results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="tm-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Board <select id="tm-board"></select></label></div>
+<div class="pick-row" id="tm-config-l"><label class="pick-label" for="tm-config" id="pl-config">Configuration</label><div><select id="tm-config"></select></div></div>
+<div class="pick-row"><span class="pick-label" id="pl-view">Show</span><div class="seg" data-for="tm-view" role="group" aria-labelledby="pl-view"></div><label class="vh">Show <select id="tm-view"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-n">Pending alarms</span><div class="seg" data-for="tm-n" role="group" aria-labelledby="pl-n"></div><label class="vh">Pending alarms <select id="tm-n"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cache">Cache</span><div class="seg" data-for="tm-cache" role="group" aria-labelledby="pl-cache"></div><label class="vh">Cache <select id="tm-cache"></select></label></div>
+<div class="pick-row" id="tm-op-l"><span class="pick-label" id="pl-op">Operation</span><div class="seg" data-for="tm-op" role="group" aria-labelledby="pl-op"></div><label class="vh">Operation <select id="tm-op"></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Filters</span>
+<label class="chip">Language <select id="tm-lang"><option value="">any</option><option value="C">C</option><option value="Rust">Rust</option></select></label>
+<label class="chip">Rows <select id="tm-class"><option value="">any</option><option value="within">within its documentation</option><option value="ours">ours and our controls</option></select></label>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important; per call, on one board)</summary>
+<p id="tm-wnote" class="mute"></p>
+<div class="wbox" id="tm-weights"></div>
+<button type="button" class="wreset" id="tm-reset">Reset weights and choices</button>
+</details>
+</form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<ul>
+<li>The interrupt sweep: while the main context starts or stops an alarm, the timer interrupt runs the expiry, or the
+interrupt starts or stops an alarm itself. It lands at every cycle of main's call, cache off and on;
+on the Pico 2 <a href="method-timers.html#what-differs-per-board">fewer places</a>.</li>
+<li>"Not applicable": the library's documentation does not cover that use. The cell gives the reason.</li>
+<li>Our own rows stand last. Our controls have a fault put in on purpose, which must be caught.</li>
+<li>Cycles per call are those of a call that nothing interrupts: the lowest and highest mean over eight placements of the
+code, in the first of two passes. Two rows differ only where their ranges do not overlap.</li>
+<li>The time is virtual, so nothing here says how accurate a timer is.</li>
+</ul>
+<p class="mute" id="cmp-note-more-p"><strong>In this view:</strong> <span id="cmp-note-more"></span></p>
+</details>
+<p id="cmp-note"></p>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<div class="tw wide"><table id="cmp-table" class="cmp" data-compact="Start (|Stop (|Expiry|?Configuration|?Board|?Score ; : N = |?Configuration|?Board|?Score ; Timer interrupt|Interrupt starts|?Configuration|?Board|?Score"></table></div>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="colours"><summary><strong>Colours of the interrupt sweep</strong></summary>
+<p><span class="v-ok">passed</span> <span class="v-ok">caught</span>: passed within its documentation, or our control
+caught. <span class="v-bad">FAIL</span> <span class="v-bad">NOT CAUGHT</span>: a failure within its documentation, or our
+control not caught.</p>
+</details>
+<details id="columns"><summary><strong>What the columns mean</strong></summary>
+<ul>
+<li>Flash and static RAM: what a configuration adds to the board's image at <code>-O2</code>, with our adapter, without the
+alarm objects and kernel stubs (<a href="method-timers.html#one-context">method</a>).</li>
+<li>RAM at N: the static RAM plus N times the RAM per alarm. In brackets: the library's plus our adapter's own.</li>
+<li>First, middle, last: when the alarm started or stopped is due. Tick: a periodic tick with nothing due. Poll: the
+expiry in the main loop.</li>
+<li>Longest wait: the most an interrupt waited because the configuration takes interrupts off, for these calls only.</li>
+<li>Instructions reached: the configuration's own instructions an interrupt landed on, or could land on at all where its
+code runs with interrupts off (<a href="method-timers.html#the-interrupt-sweep-on-the-boards">method</a>).</li>
+</ul>
+</details>
+<details id="score"><summary><strong>How the score is computed</strong></summary>
+<p>For each value with a weight, a row gets the smallest value shown divided by its own. The score is the weighted mean of
+these, times 100, as a range. RAM is taken at the pending alarms chosen; start, stop and expiry are each the mean over the
+operations a configuration has. The score says nothing about the sweep's verdicts, the kernel stubs, language, licence or
+the API (<a href="method-timers.html#the-comparison-pages-score">method</a>).</p>
+</details>
+</div>
