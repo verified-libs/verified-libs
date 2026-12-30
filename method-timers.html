@@ -35,7 +35,8 @@ one-shot alarms, 128 of them, behind the same small interface
 <p>The time is virtual: it is the test's own count, the same on the host and on the boards. So nothing here says how
 accurate a timer is on a chip. A compare written at or behind the count is missed until the count comes round.</p>
 <p><span id="the-libraries-and-their-versions"></span>Every library is compiled unchanged. Ours are the ports and
-drivers on the test's time, embassy-time's time driver and rtic-time's backend.</p>
+drivers on the test's time, embassy-time's time driver, rtic-time's backend and the ticker interface of Mbed
+CE's queue.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -90,11 +91,46 @@ drivers on the test's time, embassy-time's time driver and rtic-time's backend.<
 <td>32 bits</td>
 </tr>
 <tr>
+<td>app_timer, its default and its three counter options</td>
+<td>MIT</td>
+<td>1.0.1 (<code>63f5dce</code>)</td>
+<td>in the timer interrupt</td>
+<td>32 bits</td>
+</tr>
+<tr>
 <td>timeout.c, timing wheel</td>
 <td>MIT</td>
 <td><code>671d204</code> (TIMEOUT_VERSION 0x20160226; no tag named)</td>
 <td>in the main loop</td>
 <td>64 bits</td>
+</tr>
+<tr>
+<td>Mbed CE's ticker queue, behind <code>Timeout</code> and <code>Ticker</code></td>
+<td>Apache-2.0</td>
+<td><code>016ad04</code> (no release tag)</td>
+<td>in the timer interrupt</td>
+<td>32 bits</td>
+</tr>
+<tr>
+<td>wheel-machines, hierarchical timing wheel (Rust)</td>
+<td>MIT</td>
+<td>0.8.0 (<code>4ead3f3</code>)</td>
+<td>in the main loop</td>
+<td>64 bits</td>
+</tr>
+<tr>
+<td>embedded-coro, hard timers</td>
+<td>MIT</td>
+<td>1.0.0 (<code>d2d7b3b</code>)</td>
+<td>in the periodic tick interrupt</td>
+<td>32 bits</td>
+</tr>
+<tr>
+<td>embedded-coro, soft timers</td>
+<td>MIT</td>
+<td>1.0.0 (<code>d2d7b3b</code>)</td>
+<td>in the main loop</td>
+<td>32 bits</td>
 </tr>
 </tbody>
 </table></div>
@@ -130,10 +166,13 @@ placements: the adapter's code moved by 0, 4 ... 28 bytes
 </table></div>
 <p>Each is timed 256 times at 1, 10 and 100 pending alarms, with the cache off, then on, each call from a new
 start state. A number on the pages is the mean, less the cost of reading the cycle counter, as the range
-over the placements, first pass. Our reference without a lock is timed in the same images.</p>
+over the placements, first pass. Our reference without a lock is timed in the same images. On the Raspberry Pi
+Pico 2 the rows measured since tools-v1.21.51 have 16 calls with the cache off, not 256: in every row measured
+before, all 256 took the same number of cycles there.</p>
 <p>A timed call includes the library's calls into the test's time source, which stands where a board's timer
-driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, our
-reference); one that only polls does not (MultiTimer, lwIP).</p>
+driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, app_timer, Mbed
+CE's ticker queue, our reference); one that only polls does not (MultiTimer, lwIP, wheel-machines, embedded-coro's
+soft timers).</p>
 <h2 id="bytes">Bytes</h2>
 <p>Read from the same images at <code>-O2</code>, against a null image: the same program with an adapter that does
 nothing.</p>
@@ -191,8 +230,8 @@ nothing.</p>
 <p><strong>What a pass means.</strong> A point the library documents is judged: a pass, or a finding. A point it says nothing
 about is observed and reported, never failed; C1 and C4 are judged for every library
 (<a href="results-timers.html#what-each-library-documents">what each documents</a>). ThreadX documents one tick early,
-so C2 allows it one tick. No library states a bound on lateness. A pass is not a proof: a trial
-covers the states it tried.</p>
+so C2 allows it one tick. Only wheel-machines states a bound on lateness: once it
+is caught up, every alarm due has fired. A pass is not a proof: a trial covers the states it tried.</p>
 <p><strong>On the host</strong> the scenario test runs 64 random sequences of 20,000 steps for each start of the count (0 and,
 below 64 bits, just before the top), with and without time passing inside a call, plain and with ASan and UBSan.
 Then an interrupt comes at every instruction of main's call (x86 trap flag). Every library passes every judged
@@ -221,9 +260,10 @@ point there; what was observed of the points not documented is in the
 </tbody>
 </table></div>
 <p>An interrupt comes at every cycle of main's call, one delay at a time
-(<a href="method-pools.html#use-from-interrupts">how</a>), with the cache off and on, at 1, 10 and 100 pending alarms. Every
-trial is judged by the same code as on the host. A trial that faults is a failed trial. A NULL pointer does not
-fault on a Cortex-M, so a broken list faults a step or two later than on the host.</p>
+(<a href="method-pools.html#use-from-interrupts">how</a>), with the cache off and on, at 1, 10 and 100 pending alarms (fewer on
+<a href="#what-differs-per-board">the Pico 2</a>). Every trial is judged by the same code as on the host. A trial that faults is
+a failed trial. A NULL pointer does not fault on a Cortex-M, so a broken list faults a step or two later than on the
+host.</p>
 <p><strong>Which results are shown.</strong> A library is tested only in the use its documentation covers. Any other cell says "not
 applicable", with the reason.</p>
 <p><strong>The controls.</strong> Two builds of ours must be caught on every board: the reference without a lock (S1 and S2), and
@@ -236,8 +276,10 @@ its queue with interrupts off, it shows where an interrupt could land at all, no
 all trials of the series' run on that board, those of a scenario not shown for the library included.</p>
 <h2 id="what-differs-per-board">What differs per board</h2>
 <ul>
-<li>On the Raspberry Pi Pico 2 the sweep has 1 pending alarm only: with the cache off its code runs from the QSPI
-    flash, and the full sweep would take days.</li>
+<li>On the Raspberry Pi Pico 2 the full sweep is with the cache on. With it off there is 1 pending alarm and an
+    interrupt at every 11th cycle, so the longest wait is the longest over the places tried. The cache is on there from
+    reset, and with it off the code runs many times slower, from the QSPI flash. Rows measured before tools-v1.21.51
+    have 1 pending alarm at every cycle, the cache off and on. The tables say which rows are which.</li>
 <li>What the cache switch covers and the flash wait states: <a href="method-crc.html#what-differs-per-board">the CRC method</a>.</li>
 </ul>
 <h2 id="what-is-not-measured">What is not measured</h2>
@@ -262,6 +304,14 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
+<li><span id="log-2026-12-30-app-timer"></span><strong>2026-12-30</strong>: app_timer 1.0.1, in four configurations. Three reported bugs are fixed in it
+    (<a href="finding-app-timer-counter-turn.html">the finding</a>).</li>
+<li><span id="log-2026-12-30-new-rows"></span><strong>2026-12-30</strong>: four new rows: Mbed CE's ticker queue, wheel-machines, and embedded-coro's hard timers and soft
+    timers.</li>
+<li><span id="log-2026-12-30-pico2"></span><strong>2026-12-30</strong>: from tools-v1.21.51 the Pico 2 is swept at 1, 10 and 100 pending alarms with the cache on, and at 1
+    and every 11th cycle with it off, where a call is timed 16 times (<a href="#what-differs-per-board">above</a>). Rows measured
+    before keep what they were measured with, and no library's number changes. The range of our reference without a lock is up
+    to 3 cycles wider on the Pico 2, since it is timed in the new rows' images too.</li>
 <li><span id="log-2026-12-29-not-shown"></span><strong>2026-12-29</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-28-not-shown"></span><strong>2026-12-28</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-27-not-shown"></span><strong>2026-12-27</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>

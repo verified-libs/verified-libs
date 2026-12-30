@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1. A turn of the counter was lost. With APP_TIMER_FREERUNNING_COUNTER or APP_TIMER_CONTINUOUS_COUNTER, a timer longer than one turn of the counter came a ...">
+<link rel="canonical" href="https://verified-libs.org/finding-app-timer-counter-turn.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Finding: app_timer, three ways to lose a timer or have it come late (fixed in v1.0.1) - verified-libs">
+<meta property="og:description" content="1. A turn of the counter was lost. With APP_TIMER_FREERUNNING_COUNTER or APP_TIMER_CONTINUOUS_COUNTER, a timer longer than one turn of the counter came a ...">
+<meta property="og:url" content="https://verified-libs.org/finding-app-timer-counter-turn.html">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>Finding: app_timer, three ways to lose a timer or have it come late (fixed in v1.0.1) - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x on" aria-current="page">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings" class="on" aria-current="page">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<main><h1 id="finding-app_timer-three-ways-to-lose-a-timer-or-have-it-come-late-fixed-in-v101">Finding: app_timer, three ways to lose a timer or have it come late (fixed in v1.0.1)</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Library</td>
+<td><a href="https://github.com/eriknyquist/app_timer">app_timer</a>, MIT</td>
+</tr>
+<tr>
+<td>Affected</td>
+<td><code>56f1c98</code> (v1.0.0, 2026-12-17)</td>
+</tr>
+<tr>
+<td>Fixed in</td>
+<td>v1.0.1 (<code>63f5dce</code>, 2026-12-28): <a href="https://github.com/eriknyquist/app_timer/commit/39f0784"><code>39f0784</code></a>, <a href="https://github.com/eriknyquist/app_timer/commit/c6f0344"><code>c6f0344</code></a>, <a href="https://github.com/eriknyquist/app_timer/commit/b3221a7"><code>b3221a7</code></a></td>
+</tr>
+<tr>
+<td>Found by</td>
+<td>reading the code, then small programs with a simulated counter</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="timeline">Timeline</h2>
+<ul>
+<li>2026-12-26: found at v1.0.0 and sent to the author by email. The author confirmed all three the same day.</li>
+<li>2026-12-28: v1.0.1 released.</li>
+<li>2026-12-29: our programs run again on both versions (below).</li>
+<li>2026-12-29 and 2026-12-30: v1.0.1 tested on the six boards: its four configurations pass both concurrency scenarios (five boards on 29 December with tools-v1.21.49, the
+    Pico 2 on 30 December with tools-v1.21.51).</li>
+</ul>
+<h2 id="what-happened-in-v100">What happened in v1.0.0</h2>
+<ol>
+<li><strong>A turn of the counter was lost.</strong> With <code>APP_TIMER_FREERUNNING_COUNTER</code> or <code>APP_TIMER_CONTINUOUS_COUNTER</code>, a timer longer than one turn of the counter came a whole turn
+    late, or never, when the expiry was handled one count late. On a simulated 16-bit counter a timer of 100,000 counts, handled one count late once, came at 165,536;
+    handled one count late every time, it had not come after 2,000,000 counts. The default was not affected.</li>
+<li><strong>A start from an interrupt that had waited was lost.</strong> When an interrupt of higher priority came while <code>app_timer_target_count_reached</code> ran and had to wait, and then
+    started the next timer to expire, the counter was not set for it. That timer never fired, or only when another running timer made the library look again.</li>
+<li><strong>A timer started twice.</strong> <code>app_timer_start</code> read the timer's state before it turned interrupts off. When an interrupt started the same timer in between, the timer was put
+    into the list twice: another timer did not fire, or the next <code>app_timer_start</code> did not return.</li>
+</ol>
+<h2 id="in-v101">In v1.0.1</h2>
+<ol>
+<li>With these two options the counter is set for at most half a turn at a time.</li>
+<li>The library notes that it has left the function before it turns interrupts on again.</li>
+<li>The state is read with interrupts off.</li>
+</ol>
+<p>The programs, on both versions:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>v1.0.0</th>
+<th>v1.0.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: 100,000 counts on a 16-bit counter, always one count late, either option</td>
+<td>not fired in 2,000,000 counts</td>
+<td>fired one count late</td>
+</tr>
+<tr>
+<td>2: an interrupt at each of the counts 900 to 1,100 starts a timer</td>
+<td>50 of 201 wrong</td>
+<td>0 of 201 wrong</td>
+</tr>
+<tr>
+<td>3: 80 programs with random timers, the interrupt inside <code>app_timer_start</code></td>
+<td>80 lose an expiry or hang</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>v1.0.1 also mends points the author found. Among them: a repeating timer's periods now count from when it was due, so one late expiry no longer moves the ones after it.</p></main>
+<footer><div>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</div></footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
