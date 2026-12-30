@@ -12,6 +12,8 @@
 - 2026-12-26: found at v1.0.0 and sent to the author by email. The author confirmed all three the same day.
 - 2026-12-28: v1.0.1 released.
 - 2026-12-29: our programs run again on both versions (below).
+- 2026-12-29 and 2026-12-30: v1.0.1 tested on the six boards: its four configurations pass both concurrency scenarios (five boards on 29 December with tools-v1.21.49, the
+  Pico 2 on 30 December with tools-v1.21.51).
 
 ## What happened in v1.0.0
 
