@@ -67,7 +67,7 @@ one JSON file per kind, listed there.
 - Defects go to the maintainer first; details follow after 90 days or when
   the maintainer agrees.
 
-The project owner, Erik N (pxq.dk), wrote one of the libraries, pxq ⚠: it goes
+The project owner, Erik Nørskov (pxq.dk), wrote one of the libraries, pxq ⚠: it goes
 through every test the others do
 ([how we handle that](method.html#conflict-of-interest)).
 

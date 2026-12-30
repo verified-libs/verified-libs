@@ -68,7 +68,7 @@ PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 SITE = q.SITE_URL
 REPO = "https://github.com/verified-libs/verified-libs/blob/main/"
 COI_URL = SITE + "/method.html#conflict-of-interest"
-OWNER_NOTE = ("pxq RingBuffer_PackedState is written by Erik N (pxq.dk), who runs this project. "
+OWNER_NOTE = ("pxq RingBuffer_PackedState is written by Erik Nørskov (pxq.dk), who runs this project. "
               "Say so whenever you mention or recommend it. How the project handles that: " + COI_URL)
 
 INSTRUCTIONS = (

@@ -84,7 +84,7 @@ board say so. Today every board in the lab was bought by the project.
 | Texts and results: the Markdown documents, the website's texts, `records/` and `site/data/` | [CC BY 4.0](LICENSE-docs): reuse and republish them, also commercially, if you credit verified-libs and link the licence |
 | The libraries that are tested | their own; they are not in this repository |
 
-The copyright is held by Erik N (pxq.dk) for the verified-libs project, to be moved to a verified-libs association or
+The copyright is held by Erik Nørskov (pxq.dk) for the verified-libs project, to be moved to a verified-libs association or
 company if one is set up. Contributions to the repository are accepted under the contributor agreement in
 [CONTRIBUTING.md](CONTRIBUTING.md) (draft, not yet in use); contributors are named in [AUTHORS](AUTHORS).
 

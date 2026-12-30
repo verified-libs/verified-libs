@@ -44,7 +44,7 @@ This summary is a help for reading. The agreement text below is what counts.
 
 ## Contributor agreement, version 1
 
-Between you (the "Contributor") and Erik N (pxq.dk), who holds the rights in
+Between you (the "Contributor") and Erik Nørskov (pxq.dk), who holds the rights in
 verified-libs for the project (the "Holder").
 
 "Contribution" means any code, documentation, text, data, database content,

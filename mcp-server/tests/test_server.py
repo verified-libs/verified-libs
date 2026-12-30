@@ -213,7 +213,7 @@ class Answers(unittest.TestCase):
         lst = self.tool("list_ring_buffers")
         self.assertEqual({c["name"] for c in lst["configurations"] if c["written_by_project_owner"]}, own)
         self.assertIn("conflict_of_interest", lst)
-        self.assertIn("Erik N (pxq.dk)", self.tool("about")["conflict_of_interest"])
+        self.assertIn("Erik Nørskov (pxq.dk)", self.tool("about")["conflict_of_interest"])
         for name in own:
             cfg = self.tool("get_ring_buffer", {"name": name})["configurations"]
             self.assertEqual(len(cfg), 1)
