@@ -8,7 +8,8 @@ Usage: python3 -I timerscompare.py [--part] OURS-DIR YOURS-DIR      (each a dire
 What is compared, per configuration and scenario (S1, S2):
   - the class (within or outside the library's documentation, ours, our control, not applicable): the same
     images give the same classes, so a difference says the images differ;
-  - the sweep: the largest number of pending alarms (1 in a smoke or on the Pico 2's series, 100 otherwise);
+  - the sweep: the largest number of pending alarms (1 in a smoke or in the Pico 2's records before tools-v1.21.51,
+    100 otherwise). Against such a record of the Pico 2 (mode "n1") a sweep with more is said, and its verdicts compared;
   - for a scenario judged (within its documentation, ours) or a control: the verdict (pass or FAIL; caught or
     not). That is what a record says about the library, and it must be the same.
 What is reported and not compared:
@@ -55,9 +56,10 @@ def compare(ours, yours, part=False):
             continue
         o, y, notes, same = ours[a], yours[a], [], True
         if o["n_max"] != y["n_max"]:
-            same = same and part
+            more = o.get("mode") == "n1" and y["n_max"] > o["n_max"]
+            same = same and (part or more)
             notes.append(f"the sweep: ours up to {o['n_max']} pending, yours up to {y['n_max']}"
-                         + (" (a part of the sweep: not compared)" if part else ""))
+                         + (" (a part of the sweep: not compared)" if part else " (a larger sweep than ours)" if more else ""))
         for scen in ("S1", "S2"):
             ko, ky = o["class"][scen], y["class"][scen]
             if ko != ky:
