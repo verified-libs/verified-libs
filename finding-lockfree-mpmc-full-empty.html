@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1. A call failed for no reason. Push and Pop read the queue&#x27;s counter first and the slot after it. When another thread or an interrupt used that slot in ...">
+<link rel="canonical" href="https://verified-libs.org/finding-lockfree-mpmc-full-empty.html">
+<meta property="og:site_name" content="verified-libs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Finding: DNedic lockfree, mpmc::Queue says full or empty when it is not, and can hang in an interrupt (fixed in 3.0.2) - verified-libs">
+<meta property="og:description" content="1. A call failed for no reason. Push and Pop read the queue&#x27;s counter first and the slot after it. When another thread or an interrupt used that slot in ...">
+<meta property="og:url" content="https://verified-libs.org/finding-lockfree-mpmc-full-empty.html">
+<meta property="og:image" content="https://verified-libs.org/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>Finding: DNedic lockfree, mpmc::Queue says full or empty when it is not, and can hang in an interrupt (fixed in 3.0.2) - verified-libs</title></head>
+<body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x on" aria-current="page">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings" class="on" aria-current="page">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
+<main><h1 id="finding-dnedic-lockfree-mpmcqueue-says-full-or-empty-when-it-is-not-and-can-hang-in-an-interrupt-fixed-in-302">Finding: DNedic lockfree, mpmc::Queue says full or empty when it is not, and can hang in an interrupt (fixed in 3.0.2)</h1>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Library</td>
+<td><a href="https://github.com/DNedic/lockfree">lockfree</a> by Djordje Nedic, MIT</td>
+</tr>
+<tr>
+<td>Affected</td>
+<td><code>mpmc::Queue</code> from 2.0.0 (2023-05-27), its first version, to 3.0.1 (<code>ae6c4df</code>, 2026-05-03). <code>mpmc::PriorityQueue</code> is built from it. The <code>spsc</code> classes are not affected.</td>
+</tr>
+<tr>
+<td>Fixed in</td>
+<td>3.0.2 (<code>df364d1</code>, 2026-12-30): <a href="https://github.com/DNedic/lockfree/commit/8274fe383240080eb7dd0618cea1622b4f92e905"><code>8274fe3</code></a></td>
+</tr>
+<tr>
+<td>Found by</td>
+<td>reading the code, then small programs with threads and with a timer signal as the interrupt</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="timeline">Timeline</h2>
+<ul>
+<li>2026-12-26: found at 3.0.1.</li>
+<li>2026-12-27: sent to the author by email.</li>
+<li>2026-12-30: the author released 3.0.2. Our programs ran again on 3.0.1 and 3.0.2 (below).</li>
+</ul>
+<h2 id="what-happened-up-to-301">What happened up to 3.0.1</h2>
+<ol>
+<li><strong>A call failed for no reason.</strong> <code>Push</code> and <code>Pop</code> read the queue's counter first and the slot after it. When another thread or an interrupt used that slot in between, the
+    call took the slot for full (<code>Push</code>) or empty (<code>Pop</code>) and returned <code>false</code>, although there was room or there were elements. A caller that tries again loses nothing. A caller
+    that drops an element on <code>false</code> lost it.</li>
+<li><strong>A call in an interrupt never returned.</strong> When an interrupt came in the middle of a <code>Push</code> and filled the queue, or in the middle of a <code>Pop</code> and emptied it, its last call
+    waited for a slot that only the interrupted call could finish.</li>
+</ol>
+<h2 id="in-302">In 3.0.2</h2>
+<p>The queue has a new algorithm: one ring of free slots and one of slots ready to read. A call that finds its counter out of date reads it again, and no call waits for another one
+to finish. The version's change log says that this takes more atomic operations per element. On our four boards with this queue (nRF5340, STM32G474, STM32H723, RP2350) one
+<code>Push</code> or <code>Pop</code> of a byte takes 2.2 to 3.7 times the cycles of 3.0.1. For a queue of 128 bytes, flash goes from 244–256 to 416–476 bytes and RAM from 1,036 to 1,172 bytes.</p>
+<p>The programs, on both versions:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>3.0.1</th>
+<th>3.0.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: two threads push, at most 800 of 1,024 places taken</td>
+<td>1,205 of 1,600,000 refused</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1: two threads pop, at least 200 elements inside</td>
+<td>1,685 of 1,200,000 refused</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2: a timer signal fills or empties a queue of 4</td>
+<td>hangs after 1 to 6 signals</td>
+<td>no hang after 100,050 signals</td>
+</tr>
+</tbody>
+</table></div>
+<p>A model check (GenMC) with two producers, and one with two consumers, finds the first fault in 3.0.1 and none in 3.0.2.</p>
+<p>Our board tests do not show that the two faults are gone: they passed on 3.0.1 too, because they try a refused call again and their interrupts make one call each.
+3.0.2 passes them too: 96 runs on the same four boards, with no element lost, doubled or wrong.</p></main>
+<footer><div>verified-libs &middot; contact@verified-libs.org &middot; built from the repository; every number links back to its source. Code MIT, texts and results CC&nbsp;BY&nbsp;4.0. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies and without a personal profile; fetches of the data files and of the MCP server are not counted.</div></footer>
+<script data-goatcounter="https://verified-libs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

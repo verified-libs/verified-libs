@@ -22,6 +22,10 @@
 (<a href="kinds.html">all kinds</a>). The ring buffers' method is on <a href="method.html">its own page</a>.</p>
 <h2 id="december-2026">December 2026</h2>
 <ul>
+<li><span id="log-2026-12-30-lockfree-3-0-2"></span><strong>2026-12-30, DNedic lockfree 3.0.1 to 3.0.2.</strong> <code>mpmc::Queue</code> has a new algorithm: one push or pop
+    takes 2.2 to 3.7 times the cycles. Flash 244–256 → 416–476 bytes, RAM 1,036 → 1,172 bytes. <code>spsc::RingBuf</code>: up to 12 %
+    more cycles, flash 440–508 → 460–524 bytes. <code>spsc::BipartiteBuf</code>: the same code in what we build. All tests ran again.
+    The two faults fixed in 3.0.2: <a href="finding-lockfree-mpmc-full-empty.html">finding</a>.</li>
 <li><span id="log-2026-12-30-not-shown"></span><strong>2026-12-30, Fewer rows in the tables, the comparison and the counts.</strong> No other number changes.</li>
 <li><span id="log-2026-12-29-ranges"></span><strong>2026-12-29, Ranges in the notes of the results page counted again.</strong> They had not followed the
     tables. No measurement changed.</li>
@@ -55,7 +59,7 @@
 <li><span id="log-2026-12-21-isr-one-day"></span><strong>2026-12-21, Stress campaigns of one day with the same library version are
     counted together.</strong> Cells on five boards counted 13 runs instead of 9, still without an error.</li>
 <li><span id="log-2026-12-15-results-records"></span><strong>2026-12-15, The results page reads the newest records, as the
-    comparison does.</strong> Cells on the Pico 2 move by one cycle: RT-Thread with interrupt lock push 58 → 59. No measurement changed.</li>
+    comparison does.</strong> Cells on the Pico 2 move by one cycle: DNedic <code>spsc::RingBuf</code> push 83 → 84, RT-Thread with interrupt lock push 58 → 59. No measurement changed.</li>
 <li><span id="log-2026-12-15-contract-crates"></span><strong>2026-12-15, The contract check builds each Rust library from its own
     crate.</strong> Since the change below it had stopped before checking any library. No shown result changes.</li>
 <li><span id="log-2026-12-15-rust-crates"></span><strong>2026-12-15, Each Rust library is built as its own crate</strong>; before, all in
@@ -73,17 +77,22 @@
     (tools v1.17.1). 15 configurations get a size for the first time; of 39 with an earlier one 33 are the same. rigtorp
     <code>SPSCQueue</code>: RAM 64 bytes less, flash 12 to 48 more. Five others move by 4 bytes of flash on some boards.</li>
 <li><span id="log-2026-12-12-one-core-mpmc"></span><strong>2026-12-12, MPMC on one core measured, MPSC and SPMC again</strong>, for
-    lwrb with a PRIMASK lock and pxq
-    <code>Topology::MPMC</code>: 8 runs per board and mode, 0 errors in every valid run.</li>
+    DNedic's <code>mpmc::Queue</code>, lwrb with a PRIMASK lock and pxq
+    <code>Topology::MPMC</code>: 8 runs per board and mode, 0 errors in every valid run. DNedic's is no longer listed on the two
+    Cortex-M0+ boards: it does not link there.</li>
+<li><span id="log-2026-12-11-bip-buffers-all-boards"></span><strong>2026-12-11, DNedic
+    <code>spsc::BipartiteBuf</code> on all six boards</strong>: speed, and the ISR stress test with 17 runs per board and 0 errors. On four
+    boards the option registers were read after the series, as each record notes. No other number changes.</li>
 <li><span id="log-2026-12-10-pico2-cross-core-locks"></span><strong>2026-12-10, pxq's six <code>Topology::CrossCore</code> lock forms on the
-    Pico 2's two cores</strong>: 24 runs, 8 per mode, 0 errors; four have speed rows.</li>
+    Pico 2's two cores</strong>: 24 runs, 8 per mode, 0 errors; four have speed rows. First results of the bip buffer above,
+    whose block call moves one contiguous region and can move fewer elements than asked.</li>
 <li><span id="log-2026-12-10-order-check-words"></span><strong>2026-12-10, Each two-interrupt count names the order check that
     ran</strong> (<a href="method.html#isr-stress-test">stress test</a>). No number changes.</li>
 <li><span id="log-2026-12-10-supported-configurations"></span><strong>2026-12-10, The comparison also lists configurations a
     library documents before we measure them</strong> (56, "Supported, not tested"), and each configuration only on the boards it
     applies to. No number changes.</li>
 <li><span id="log-2026-12-10-g474-exact"></span><strong>2026-12-10, The two-interrupt test on the NUCLEO-G474RE under the exact
-    order check</strong>: pxq's <code>MPMC</code>, <code>MPSC</code> and <code>SPMC</code>, and RIOT <code>tsrb</code>, 8 runs each, 0 errors.
+    order check</strong>: pxq's <code>MPMC</code>, <code>MPSC</code> and <code>SPMC</code>, RIOT <code>tsrb</code> and DNedic's <code>mpmc::Queue</code>, 8 runs each, 0 errors.
     These counts replace the earlier ones. From tools v1.7 the control is our own single-producer queue.</li>
 <li><span id="log-2026-12-10-one-row-one-configuration"></span><strong>2026-12-10, The comparison has one row per measured
     configuration, every cell from its own result file</strong> (48 rows, before 38). Results outside a configuration's documented
