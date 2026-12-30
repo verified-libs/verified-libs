@@ -15,7 +15,7 @@ import re
 
 # A results row's full name (its library and configuration columns) -> the library as libs.json names it.
 LIBRARY = [
-    ("pxq ", "pxq"), ("RIOT tsrb", "RIOT tsrb"),
+    ("pxq ", "pxq"), ("RIOT tsrb", "RIOT tsrb"), ("DNedic lockfree", "DNedic lockfree"),
     ("lwrb", "lwrb"), ("AndersKaloer Ring-Buffer", "AndersKaloer Ring-Buffer"),
     ("QP LFRB", "QuantumLeaps LFRB"), ("rigtorp SPSCQueue", "rigtorp SPSCQueue"),
     ("wizard97 RingBufCPP", "wizard97 RingBufCPP"), ("EmbeddedArtistry circular_buffer", "EmbeddedArtistry circular_buffer"),

@@ -325,11 +325,13 @@ The note under the record says what to do:
 | tools-v1.19.0 | `c0ab5766c421` | CRC++ |
 | tools-v1.20.0 | `11cdbf8c6d8b` | micoring, QuantumLeaps LFRB, RIOT, pxq, RT-Thread |
 | tools-v1.21.2 | `9e3f94880919` | lwrb |
+| tools-v1.21.18 | `577d8dd44789` | app_timer |
 | tools-v1.21.34 | `2b15ffd4e93e` | amosnier's sha-2, WjCryptLib |
 | tools-v1.21.36 | `6e1a23e849f6` | micoring |
 | tools-v1.21.37 | `762a6cfa02c4` | chachapoly, Monocypher |
 | tools-v1.21.38 | `cb29c2f749b2` | ChaChaSlide |
 | tools-v1.21.40 | `569541fe9361` | tiny-crypto-c, BearSSL, microcrypt, wolfCrypt, Cifra, Mbed TLS, aes_dust |
+| tools-v1.21.48 | `a9eed9077c42` | DNedic lockfree |
 
 In a clone of the public repository, for micoring's record of 2026-12-22 on the NUCLEO-G474RE:
 
@@ -363,6 +365,9 @@ Where the last `MATCH` line of a stress test's record names an older version of 
 
 | Library | Version of the tools | Commit of the tools | Commit of the library |
 |---|---|---|---|
+| lockfree-dnedic | tools-v1.10.2 | `c5fbe0d754b1` | `b778c0f3e668` |
+| lockfree-dnedic | tools-v1.10.4 | `9564d15baa17` | `30fa9196d2a7` |
+| lockfree-dnedic | tools-v1.21.48 | `a9eed9077c42` | `31a01d2a2190` |
 | lwrb | tools-v1.10.4 | `9564d15baa17` | `c35e8c83370a` |
 | pxq-ringbuffer-cortex | tools-v1.10.4 | `9564d15baa17` | `5dc6fafcdd8b` |
 

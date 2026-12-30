@@ -532,6 +532,7 @@ with overwrite, blocking calls, element types and zero-copy too: the
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
 | lwrb | yes | no; its documentation: only with the application's own lock (`docs/user-manual/thread-safety.rst:37-48`); timed so (a PRIMASK lock around every write and read, one core) as its MPSC, SPMC and MPMC modes, in the comparison page's views of them |
+| DNedic lockfree | yes | another class, `mpmc::Queue`: in the table below |
 | <!-- v:spsc-only -->QP LFRB, micoring, rigtorp, polycratia, rt-spsc, moodycamel<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
 | Embedded Artistry | threadsafe: yes; basic: not stated | threadsafe: no (one producer and one consumer); basic: not stated |
 | Mbed CE CircularBuffer | "Interrupt safe" (every call in a critical section) | not stated |
