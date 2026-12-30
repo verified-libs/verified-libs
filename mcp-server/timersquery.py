@@ -181,7 +181,7 @@ def sweep(bd):
 
 
 def swept(cell, always=False):
-    """what a row's sweep has less than the whole one, after its name (compare-timers.js swept)"""
+    """what a row's sweep was, where it is not the whole one, after its name (compare-timers.js swept)"""
     return f" ({cell['sweep']})" if cell and cell["sweep"] and (always or cell["marked"]) else ""
 
 

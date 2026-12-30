@@ -159,12 +159,14 @@ def _state(s):
 
 
 def sweep_note(sw):
-    """what a row's sweep has less than the whole one (1, 10 and 100 pending alarms at every cycle, the cache off and on);
-    None where it is the whole one"""
-    less = {c: _state(sw[c]) for c in ("off", "on") if sw[c] != {"n": CYCLE_NS, "step": 1}}
-    if len(less) == 2 and less["off"] == less["on"]:
-        return less["off"]
-    return "; ".join(f"cache {c}: {x}" for c, x in less.items()) or None
+    """what a row's sweep was, where it is not the whole one (1, 10 and 100 pending alarms at every cycle, the cache off
+    and on); None where it is"""
+    if all(sw[c] == {"n": CYCLE_NS, "step": 1} for c in ("off", "on")):
+        return None
+    if sw["off"] == sw["on"]:
+        return _state(sw["on"])
+    off = _state(sw["off"]).replace(" pending alarms", "").replace(" pending alarm", "")
+    return f"cache on: {_state(sw['on'])}; cache off: {off}"
 
 
 def _thinned(sw):
@@ -181,20 +183,19 @@ THINNED_WAIT = "longest wait with the cache off is the longest over the places t
 
 
 def board_sweep(sweeps):
-    """(the words after "the sweep at", further sentences, the sweeps whose rows carry their note) of the sweeps of a
-    board's rows. With more than one, the rows of the first (the smallest without a thinned part) stand as they are and
-    each other's are marked with their note (sweep_note)"""
+    """(the words after "the sweep at", further sentences, whether each row carries its note) of the sweeps of a board's
+    rows. With more than one, every row says its own (sweep_note)"""
     kinds = []
-    for sw in sorted(sweeps, key=lambda s: (_thinned(s), len(s["on"]["n"]), len(s["off"]["n"]))):
+    for sw in sweeps:
         if sw not in kinds:
             kinds.append(sw)
-    more = ["Its " + THINNED_WAIT + "."] if _thinned(kinds[0]) else []
-    for sw in kinds[1:]:
-        note = sweep_note(sw)   # what is the whole sweep's in it is said here, the rest in the rows' note
-        said = [f" had {_state(sw['on'])} at every cycle with the cache on"] if sw["on"]["step"] == 1 and sw["on"] != sw["off"] else []
-        said += [f"{'; their' if said else ': their'} {THINNED_WAIT}"] if _thinned(sw) else []
-        more.append(f"Rows marked “{note}”" + "".join(said) + ".")
-    return _sweep_words(kinds[0]), " ".join(more), kinds[1:]
+    wait = [THINNED_WAIT[0].upper() + THINNED_WAIT[1:]] if any(map(_thinned, kinds)) else []
+    if len(kinds) == 1:
+        return _sweep_words(kinds[0]), "".join(f"{w}." for w in wait), False
+    same = sorted((sw for sw in kinds if sw["off"] == sw["on"]), key=lambda sw: len(sw["on"]["n"]))
+    more = [f"“{sweep_note(sw) or 'No note'}”: at every cycle, the cache off and on." for sw in same if sw["on"]["step"] == 1]
+    more += [f"With “every {n}th cycle”, the {THINNED_WAIT}." for n in sorted({s["step"] for sw in kinds for s in sw.values()} - {1})]
+    return "the pending alarms each row names", " ".join(more + ["Compare the longest waits of rows with the same alarms."]), True
 
 
 def cover_cell(v):

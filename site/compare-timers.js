@@ -286,8 +286,8 @@
     var cb = (D.cycles || {})[board];
     return !!(bytes(board, adapter) || (cb && (cb.rows[adapter] || cb.not_timed[adapter] !== undefined)));
   }
-  // what a row's sweep has less than the whole one (the data's words): with every board always, on one board where the
-  // line above the table says another sweep
+  // what a row's sweep was, where it is not the whole one (the data's words): with every board always, on one board where
+  // its rows differ
   function swept(cell, always) { return cell && cell.sweep && (always || cell.marked) ? " (" + cell.sweep + ")" : ""; }
   function row(first, cell, z, c, named) {
     var tr = el("tr");

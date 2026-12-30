@@ -158,11 +158,11 @@ def data(root=ROOT):
                 cell.update(wait="not applicable", coverage="not applicable", record=None)
             cells.setdefault(b, {})[use["config"]] = cell
         # what each row's sweep was: the board's line, and the row's own note where it is not the whole sweep; marked:
-        # the board's line says another sweep, so the row's note stands in the board's table too
-        boards[b]["sweep"], boards[b]["sweep_more"], others = t.board_sweep(sweeps.values())
+        # the board's rows differ, so each row's note stands in the board's table too
+        boards[b]["sweep"], boards[b]["sweep_more"], differ = t.board_sweep(sweeps.values())
         for a, cell in cells[b].items():
             sw = sweeps.get(a)
-            cell.update(sweep=t.sweep_note(sw) if sw else None, marked=sw in others, thinned=bool(sw) and t._thinned(sw))
+            cell.update(sweep=t.sweep_note(sw) if sw else None, marked=bool(sw) and differ, thinned=bool(sw) and t._thinned(sw))
     configs, claims = [], []
     for i, use, res, mine in shown:
         if mine and use["role"] == "baseline" and not any(r["test"] == "isr" for r in res.values()):
