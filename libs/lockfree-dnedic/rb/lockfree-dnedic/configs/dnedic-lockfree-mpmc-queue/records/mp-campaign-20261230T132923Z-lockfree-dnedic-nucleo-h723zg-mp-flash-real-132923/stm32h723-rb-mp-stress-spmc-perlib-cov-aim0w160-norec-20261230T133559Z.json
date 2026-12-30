@@ -1,0 +1,154 @@
+{
+ "schema": "rb-mp-stress/0.1",
+ "mode": "SPMC: main produces, interrupts A (low prio) and B (high prio) consume",
+ "transfers": 1000000,
+ "params": {
+  "board": "NUCLEO-H723ZG",
+  "clock_hz": 520000000,
+  "timer_prescaler": 1,
+  "main_seed": "0x6dff2a34",
+  "seed_a": "0x3ba1dca2",
+  "seed_b": "0x582f9de7",
+  "code_in_sram": false
+ },
+ "smp": false,
+ "order_check": "sequence (32-bit, reconstructed from the producer's count; seqcheck.h)",
+ "libs": [
+  {
+   "name": "DNedic lockfree mpmc::Queue",
+   "transferred": 1000000,
+   "errors": 0,
+   "first_error_at": 0,
+   "first_error_got": 0,
+   "first_error_want": 0,
+   "full_or_empty_a": 4664243,
+   "full_or_empty_b": 4172142,
+   "irqs_a": 5074639,
+   "irqs_b": 4762040,
+   "moved_a": 410396,
+   "moved_b": 589898,
+   "mismatch": 0,
+   "seq_outside_window": 0,
+   "seq_max_gap": 29,
+   "n/a": false,
+   "absent": false,
+   "starved": false
+  },
+  {
+   "name": "control: an SPSC queue with two consumers",
+   "transferred": 1000002,
+   "errors": 0,
+   "first_error_at": 0,
+   "first_error_got": 0,
+   "first_error_want": 0,
+   "full_or_empty_a": 3852688,
+   "full_or_empty_b": 3501603,
+   "irqs_a": 4313964,
+   "irqs_b": 4040577,
+   "moved_a": 461276,
+   "moved_b": 538974,
+   "mismatch": 24609,
+   "seq_outside_window": 0,
+   "seq_max_gap": 31,
+   "n/a": false,
+   "absent": false,
+   "starved": false
+  }
+ ],
+ "time": "2026-12-30T13:35:59Z",
+ "host": "lib-lab1",
+ "board": "NUCLEO-H723ZG",
+ "core": "Cortex-M7, 520 MHz (VOS0, 3 wait states; board.h BOARD_CLOCK_FAST, method version 3)",
+ "build_flags": "-DCOVERAGE=1 -DSEQ_CHECK=1",
+ "params_at_runtime": true,
+ "run_params": "mode=2 transfers=1000000 prescaler=1 main_seed=0x6dff2a34 seed_a=0x3ba1dca2 seed_b=0x582f9de7",
+ "code_location": "flash",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "8501ed0275bcc663b8158c044f31270808e02a8fa30f71206be31a3b4534b30b",
+ "source_commit": "11ba7234ac2f",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "with_extra": false,
+ "only_lib": null,
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "images": "per_lib",
+  "limit_s": 1800,
+  "libs_run": [
+   4,
+   7
+  ],
+  "unfinished": [],
+  "mpmc": true,
+  "drain_bound": true,
+  "bundle_libs": [
+   4,
+   7
+  ]
+ },
+ "images": {
+  "select_addr": "0x2001fff0",
+  "bundles": [
+   {
+    "bundle": 0,
+    "sha256": "021a3bcc5f210ee77ff5cf2f51a72d67ad7d69ddf9c7191873aae0d1da3e2d52",
+    "boot_sha256": "49e3d8ca3e0121fcf7302a4844ca6ca0431523e7d2eaeb8c1cdec6a402ca7424",
+    "flash_bytes": 19688,
+    "libs": [
+     68,
+     71
+    ]
+   }
+  ],
+  "libs": {
+   "68": {
+    "sha256": "a95b32d9601ed7c99007911b6b8475ff6551eb961f703ea21501318aaff21087",
+    "image_sha256": "81507afb0d9aac5d5a58106670ce6d405ed9e37d64b4be513e99d93f7e6fd595",
+    "base": "0x08001000",
+    "bytes": 7792,
+    "bundle": 0,
+    "dir": null
+   },
+   "71": {
+    "sha256": "583a02bbd5050884a0e610c2de9da40a06e361ef15281310c5b91eab6b1420b5",
+    "image_sha256": "ef72d24fb4aa9ed02f4fe8809408cf15931603ef8b61054a572e512fe630ba21",
+    "base": "0x08003000",
+    "bytes": 7400,
+    "bundle": 0,
+    "dir": null
+   }
+  }
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "mp_control": "tools",
+ "libs_pinned": [
+  "lockfree-dnedic df364d1c4bb8"
+ ],
+ "record_form": 2,
+ "member_copy": {
+  "of": "stm32h723-rb-mp-stress-spmc-perlib-cov-aim0w160-norec-20261230T133559Z.json",
+  "of_sha256": "90b86594d2712a975f8a0a55c747831c8f3c5767abea951c28ff2487151f2d10",
+  "kept": [
+   68,
+   71
+  ],
+  "made_by": "firmware/common/member_record.py"
+ }
+}
