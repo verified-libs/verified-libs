@@ -17,7 +17,7 @@
 <title>How we benchmark ring buffers on Cortex-M - verified-libs</title></head>
 <body><header class="top"><nav class="bar" aria-label="Site"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--acc)"/><path d="M9 16.5l4.6 4.6L23.5 11" style="fill:none;stroke:var(--acc-fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"/></svg>verified-libs</a><div class="links"><a href="kinds.html#ring-buffers" data-nav="kinds">Results</a><a href="compare.html" data-nav="compare">Compare</a><a href="method.html" data-nav="method" class="x on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce" class="x">Reproduce</a><a href="repeats.html" data-nav="repeats" class="x">Repeated by others</a><a href="findings.html" data-nav="findings" class="x">Findings</a><a href="reports.html" data-nav="reports" class="x">Reports</a></div><details class="menu"><summary><span>More</span></summary><div><a href="method.html" data-nav="method" class="on" aria-current="page">Method</a><a href="reproduce.html" data-nav="reproduce">Reproduce</a><a href="repeats.html" data-nav="repeats">Repeated by others</a><a href="findings.html" data-nav="findings">Findings</a><a href="reports.html" data-nav="reports">Reports</a></div></details></nav></header>
 <main><nav class="kindtabs" aria-label="Kind of library"><strong aria-current="page">Ring buffers</strong><a href="method-crc.html">CRC calculation</a><a href="method-pools.html">Memory pools</a><a href="method-timers.html">Software timers</a><a href="method-protobuf.html">Protocol Buffers</a><a href="method-crypto.html">Cryptographic primitives</a></nav><h1 id="method-how-the-embedded-ring-buffers-are-measured-and-tested">Method: how the embedded ring buffers are measured and tested</h1>
-<p>How we benchmark and test ring buffer (FIFO) libraries in C, C++ and Rust on
+<p>How we benchmark and test ring buffer (FIFO) libraries in C and C++ on
 six Cortex-M microcontroller boards: cycles per push and pop, flash and RAM,
 interrupt stress tests, and model checks with GenMC.</p>
 <p>The method of one of the six kinds of library so far (<a href="kinds.html">all kinds</a>);
@@ -144,8 +144,8 @@ stores the toolchain, flags, firmware hash and library commits (<code>libs.lock<
 the commit of our tools it was measured with. The version at a row can be newer:
 its library last passed our checks with that one (<a href="reproduce.html">reproduce</a>).</p>
 <p>From tools v1.21.42 on, the benchmark's C libraries, our adapters and pxq (C++)
-are compiled without <code>-ffreestanding</code>, before that with it; the other C++ and
-the Rust code never had it. With the flag GCC calls <code>memcpy</code> even for a copy of
+are compiled without <code>-ffreestanding</code>, before that with it; the other C++
+code never had it. With the flag GCC calls <code>memcpy</code> even for a copy of
 a few bytes. The stress tests' firmware has it in every version.</p>
 <p>On 2026-12-26 the speed and size of QuantumLeaps LFRB and of micoring's
 single-context form are from builds without the flag; those of the other C
@@ -199,8 +199,7 @@ measured again. We built every configuration both ways:</p>
 </tr>
 </tbody>
 </table></div>
-<p>A library the compiler inlines pays no call: heapless
-<code>spsc::Queue</code> and <code>mpmc::Queue</code>, Mbed CE
+<p>A library the compiler inlines pays no call: Mbed CE
 CircularBuffer, polycratia spscring and rt-spsc; of pxq ⚠ the single-byte push and
 pop. A library compiled on its own lies at least 6144 bytes from its caller, the
 same for every library. What that distance costs a single byte
@@ -237,8 +236,6 @@ same for every library. What that distance costs a single byte
 <li>On the three ST boards many numbers depend on where the code lies modulo 8
     bytes; the range shows it
     (<a href="report-2026-11-23-bench-v2-placement-period.html">report</a>).</li>
-<li>Rust libraries are compiled with rustc (same optimisation level, the core's
-    soft-float target) into the same C firmware and timed through the same code.</li>
 <li>Version 1, with all libraries in one firmware, is
     <a href="https://github.com/verified-libs/verified-libs/blob/main/records/README.md">archived</a>.</li>
 </ul>
@@ -410,8 +407,7 @@ model FIFO of the documented capacity
 </table></div>
 <ul>
 <li>A sanitizer run (AddressSanitizer, UndefinedBehaviorSanitizer, x86_64) has the
-    verdict "no sanitizer report", not "pass". It stops after the 16-bit crossings
-    and leaves out the Rust libraries.</li>
+    verdict "no sanitizer report", not "pass". It stops after the 16-bit crossings.</li>
 <li>Not reached: the wrap of a 64-bit counter on a 64-bit host.</li>
 <li>Not run: Nordic's <code>nrf_ringbuf</code>, whose licence (clause 4 of <code>nrf_ringbuf.h</code>)
     allows it only on Nordic's circuits.</li>
@@ -494,12 +490,13 @@ users can pick it.</p>
 <h2 id="change-log">Change log</h2>
 <p>The last three; all are in the <a href="changes.html">change log</a>.</p>
 <ul>
+<li><span id="log-2026-12-30-not-shown"></span><strong>2026-12-30, Fewer rows in the tables, the comparison and the counts.</strong> No other number changes.</li>
 <li><span id="log-2026-12-29-ranges"></span><strong>2026-12-29, Ranges in the notes of the results page counted again.</strong> They had not followed the
     tables. No measurement changed.</li>
 <li><span id="log-2026-12-29-not-shown"></span><strong>2026-12-29, Fewer rows in the tables, the comparison and the counts.</strong> No other number changes.</li>
-<li><span id="log-2026-12-28-not-shown"></span><strong>2026-12-28, Fewer rows in the tables, the comparison and the counts.</strong> No other number changes.</li>
 </ul>
-<p><span id="log-2026-12-27-shorter-texts"></span>
+<p><span id="log-2026-12-28-not-shown"></span>
+<span id="log-2026-12-27-shorter-texts"></span>
 <span id="log-2026-12-27-records-that-do-not-rebuild"></span>
 <span id="log-2026-12-27-not-shown"></span>
 <span id="log-2026-12-26-lfrb-4-1-0"></span>

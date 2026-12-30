@@ -318,11 +318,11 @@ reasons:</p>
 <ul>
 <li>The compiler flag <code>-ffreestanding</code>. Our tools now build the C libraries without it (<a href="method.html#toolchain">toolchain</a>):
     the cryptographic ones from v1.21.41 on, the ring buffers and the pools from v1.21.42 on. Some images changed a little,
-    and these records are from before: lwrb, ThreadX's block pool and pool-allocator on all six
+    and these records are from before: lwrb and pool-allocator on all six
     boards; pxq on the four boards that are not a Cortex-M0+; and on the two that are,
     RT-Thread's ring buffer and the SHA-256, ChaCha20-Poly1305 and AES-GCM records of the cryptographic C libraries except
     tiny-crypto-c.</li>
-<li>Some Rust configurations: heapless and atomic-pool among the pools, rtic-time, and
+<li>Some Rust configurations: atomic-pool among the pools, and
     embassy-time on the NUCLEO-G474RE and the NUCLEO-H723ZG. They were measured when the Rust adapters of a kind were built
     together as one crate; each library now has its own.</li>
 <li>An older record of a library that has been measured again. The release tree builds what was measured last.</li>
@@ -349,17 +349,17 @@ reasons:</p>
 <tr>
 <td>tools-v1.2</td>
 <td><code>56303ef785ba</code></td>
-<td>rtic-time, atomic-pool</td>
+<td>atomic-pool</td>
 </tr>
 <tr>
 <td>tools-v1.18.1</td>
 <td><code>7ae97bab1d30</code></td>
-<td>rtic-time, atomic-pool, heapless, embassy</td>
+<td>atomic-pool, embassy</td>
 </tr>
 <tr>
 <td>tools-v1.19.0</td>
 <td><code>c0ab5766c421</code></td>
-<td>ThreadX, CRC++</td>
+<td>CRC++</td>
 </tr>
 <tr>
 <td>tools-v1.20.0</td>
@@ -370,11 +370,6 @@ reasons:</p>
 <td>tools-v1.21.2</td>
 <td><code>9e3f94880919</code></td>
 <td>lwrb</td>
-</tr>
-<tr>
-<td>tools-v1.21.7</td>
-<td><code>7efdc3c1d5eb</code></td>
-<td>ThreadX</td>
 </tr>
 <tr>
 <td>tools-v1.21.34</td>
@@ -435,18 +430,6 @@ library's branch under <code>libs/&lt;library&gt;/&lt;kind&gt;/&lt;unit&gt;/file
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>heapless</td>
-<td>tools-v1.10.4</td>
-<td><code>9564d15baa17</code></td>
-<td><code>8eff893a551d</code></td>
-</tr>
-<tr>
-<td>heapless</td>
-<td>tools-v1.18.1</td>
-<td><code>7ae97bab1d30</code></td>
-<td><code>fd834ddbfaad</code></td>
-</tr>
 <tr>
 <td>lwrb</td>
 <td>tools-v1.10.4</td>

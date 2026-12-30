@@ -22,7 +22,7 @@
 stop, on six boards; every row comes from a record. A point a library documents is judged; a point it says nothing
 about is only observed and reported, never called failing. And the flash and RAM each configuration takes on each
 board, read from its built images. The same rows by board and configuration:</p>
-<p id="library-pages">Library pages: <a href="lib-app-timer.html">app_timer</a>, <a href="lib-embassy-sync-pipe.html">embassy-time-queue-utils</a>, <a href="lib-embedded-coro.html">embedded-coro</a>, <a href="lib-equeue.html">equeue</a>, <a href="lib-lwip.html">lwIP</a>, <a href="lib-mbed-ticker.html">Mbed CE ticker queue</a>, <a href="lib-multitimer.html">MultiTimer</a>, <a href="lib-rtic-time.html">rtic-time timer queue</a>, <a href="lib-threadx.html">ThreadX</a>, <a href="lib-timeout.html">timeout.c</a>, <a href="lib-wheel-machines.html">wheel-machines</a>.</p><p><strong><a href="compare-timers.html">Compare them →</a></strong></p>
+<p id="library-pages">Library pages: <a href="lib-app-timer.html">app_timer</a>, <a href="lib-embassy-sync-pipe.html">embassy-time-queue-utils</a>, <a href="lib-embedded-coro.html">embedded-coro</a>, <a href="lib-equeue.html">equeue</a>, <a href="lib-lwip.html">lwIP</a>, <a href="lib-mbed-ticker.html">Mbed CE ticker queue</a>, <a href="lib-multitimer.html">MultiTimer</a>, <a href="lib-timeout.html">timeout.c</a>, <a href="lib-wheel-machines.html">wheel-machines</a>.</p><p><strong><a href="compare-timers.html">Compare them →</a></strong></p>
 <p>Each part below opens with a click.</p>
 <details id="what-was-tested">
 <summary><strong>What was tested</strong>: the alarms, the time, the two scenarios</summary>
@@ -168,22 +168,6 @@ board it names, not a general ranking.</p>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
 <td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>tools v1.21.47</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_rtic.json"><span class="v-ok">passed</span>, 34454 trials</a> (within its documentation)</td>
-<td>not applicable (nothing about awaiting or dropping a delay in an interrupt)</td>
-<td style="text-align: right;">1153 / 675</td>
-<td style="text-align: right;">95 of 1420</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.48</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_threadx.json"><span class="v-ok">passed</span>, 28812 trials</a> (within its documentation)</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/nrf5340/adapter_threadx.json"><span class="v-ok">passed</span>, 170370 trials</a> (within its documentation)</td>
-<td style="text-align: right;">226 / 73</td>
-<td style="text-align: right;">25 of 381</td>
 </tr>
 <tr>
 <td>timeout.c, timing wheel (C)</td>
@@ -335,22 +319,6 @@ board it names, not a general ranking.</p>
 <td style="text-align: right;">not applicable</td>
 </tr>
 <tr>
-<td>rtic-time timer queue (Rust) (1 pending alarm)</td>
-<td>tools v1.21.47</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_rtic.json"><span class="v-ok">passed</span>, 65404 trials</a> (within its documentation)</td>
-<td>not applicable (nothing about awaiting or dropping a delay in an interrupt)</td>
-<td style="text-align: right;">1150 / 30</td>
-<td style="text-align: right;">95 of 1420</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C) (1 pending alarm)</td>
-<td>tools v1.21.48</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_threadx.json"><span class="v-ok">passed</span>, 76178 trials</a> (within its documentation)</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/rp2350/adapter_threadx.json"><span class="v-ok">passed</span>, 459720 trials</a> (within its documentation)</td>
-<td style="text-align: right;">2219 / 162</td>
-<td style="text-align: right;">25 of 381</td>
-</tr>
-<tr>
 <td>timeout.c, timing wheel (C)</td>
 <td>tools v1.21.47</td>
 <td>not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))</td>
@@ -497,22 +465,6 @@ board it names, not a general ranking.</p>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
 <td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>tools v1.21.47</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_rtic.json"><span class="v-ok">passed</span>, 37210 trials</a> (within its documentation)</td>
-<td>not applicable (nothing about awaiting or dropping a delay in an interrupt)</td>
-<td style="text-align: right;">1199 / 825</td>
-<td style="text-align: right;">92 of 1415</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.48</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_threadx.json"><span class="v-ok">passed</span>, 28406 trials</a> (within its documentation)</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g474/adapter_threadx.json"><span class="v-ok">passed</span>, 157776 trials</a> (within its documentation)</td>
-<td style="text-align: right;">197 / 122</td>
-<td style="text-align: right;">25 of 381</td>
 </tr>
 <tr>
 <td>timeout.c, timing wheel (C)</td>
@@ -663,22 +615,6 @@ board it names, not a general ranking.</p>
 <td style="text-align: right;">not applicable</td>
 </tr>
 <tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>tools v1.21.47</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_rtic.json"><span class="v-ok">passed</span>, 40394 trials</a> (within its documentation)</td>
-<td>not applicable (nothing about awaiting or dropping a delay in an interrupt)</td>
-<td style="text-align: right;">1396 / 448</td>
-<td style="text-align: right;">73 of 1434</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.48</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_threadx.json"><span class="v-ok">passed</span>, 33288 trials</a> (within its documentation)</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32h723/adapter_threadx.json"><span class="v-ok">passed</span>, 197208 trials</a> (within its documentation)</td>
-<td style="text-align: right;">298 / 76</td>
-<td style="text-align: right;">19 of 384</td>
-</tr>
-<tr>
 <td>timeout.c, timing wheel (C)</td>
 <td>tools v1.21.47</td>
 <td>not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))</td>
@@ -827,22 +763,6 @@ board it names, not a general ranking.</p>
 <td style="text-align: right;">not applicable</td>
 </tr>
 <tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>tools v1.21.47</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_rtic.json"><span class="v-ok">passed</span>, 36752 trials</a> (within its documentation)</td>
-<td>not applicable (nothing about awaiting or dropping a delay in an interrupt)</td>
-<td style="text-align: right;">1350 / 945</td>
-<td style="text-align: right;">104 of 1781</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.48</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_threadx.json"><span class="v-ok">passed</span>, 26282 trials</a> (within its documentation)</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/stm32g0b1/adapter_threadx.json"><span class="v-ok">passed</span>, 156252 trials</a> (within its documentation)</td>
-<td style="text-align: right;">157 / 131</td>
-<td style="text-align: right;">31 of 489</td>
-</tr>
-<tr>
 <td>timeout.c, timing wheel (C)</td>
 <td>tools v1.21.47</td>
 <td>not applicable (the expired timeouts are taken by timeouts_get, which the caller runs (the main loop))</td>
@@ -989,22 +909,6 @@ board it names, not a general ranking.</p>
 <td>not applicable (nothing about interrupts)</td>
 <td style="text-align: right;">not applicable</td>
 <td style="text-align: right;">not applicable</td>
-</tr>
-<tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>tools v1.21.47</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_rtic.json"><span class="v-ok">passed</span>, 34786 trials</a> (within its documentation)</td>
-<td>not applicable (nothing about awaiting or dropping a delay in an interrupt)</td>
-<td style="text-align: right;">1343 / 949</td>
-<td style="text-align: right;">104 of 1781</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>tools v1.21.48</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_threadx.json"><span class="v-ok">passed</span>, 23694 trials</a> (within its documentation)</td>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers-isr/400/samd20/adapter_threadx.json"><span class="v-ok">passed</span>, 140880 trials</a> (within its documentation)</td>
-<td style="text-align: right;">135 / 119</td>
-<td style="text-align: right;">31 of 489</td>
 </tr>
 <tr>
 <td>timeout.c, timing wheel (C)</td>
@@ -1527,90 +1431,6 @@ board it names, not a general ranking.</p>
 <td>outside its documentation</td>
 </tr>
 <tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>C2</td>
-<td>delay: "Delay for at least some duration of time" (one tick added)</td>
-<td>rtic-time/src/timer_queue.rs:176-186 at fdb6fdb</td>
-<td>judged</td>
-</tr>
-<tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>C2a</td>
-<td>no bound on how late stated (delay waits "one period longer", by its comment)</td>
-<td>rtic-time/src/timer_queue.rs:176-186 at fdb6fdb</td>
-<td>observed</td>
-</tr>
-<tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>C3</td>
-<td>nothing stated about the order of the wakes ("The internal priority queue")</td>
-<td>rtic-time/src/timer_queue.rs:48-50 at fdb6fdb</td>
-<td>observed</td>
-</tr>
-<tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>stop's answer</td>
-<td>a stop is the drop of the future: no answer ("The links are deallocated on <code>drop</code>")</td>
-<td>rtic-time/src/timer_queue.rs:55-57 at fdb6fdb</td>
-<td>not applicable (no answer)</td>
-</tr>
-<tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>S1</td>
-<td>on_monotonic_interrupt: "Call this in the interrupt handler of the hardware timer"; the queue "uses global critical sections"</td>
-<td>rtic-time/src/timer_queue.rs:48-50,95-100 at fdb6fdb</td>
-<td>within its documentation</td>
-</tr>
-<tr>
-<td>rtic-time timer queue (Rust)</td>
-<td>S2</td>
-<td>nothing about awaiting or dropping a delay in an interrupt</td>
-<td>rtic-time/src/timer_queue.rs at fdb6fdb (no statement)</td>
-<td>outside its documentation</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>C2</td>
-<td>“could be up to one tick early”</td>
-<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md (Application Timers, Timer Accuracy)</td>
-<td>judged (one tick early allowed)</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>C2a</td>
-<td>no bound on how late stated</td>
-<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter3.md, https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (no statement)</td>
-<td>observed</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>C3</td>
-<td>"The expiration routines of timers that expire at the same time are executed in the order they were activated"; across expiration times nothing stated</td>
-<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate)</td>
-<td>judged for the same time; observed across times</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>stop's answer</td>
-<td>tx_timer_deactivate: "If the timer is already deactivated, this service has no effect"; TX_SUCCESS either way</td>
-<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_deactivate)</td>
-<td>not applicable (no answer)</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>S1</td>
-<td>TX_TIMER_PROCESS_IN_ISR: expired timers processed in the timer interrupt; activate and deactivate "Allowed From: Initialization, threads, timers, and ISRs"</td>
-<td>common/inc/tx_timer.h at b2868c3; https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate)</td>
-<td>within its documentation</td>
-</tr>
-<tr>
-<td>ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</td>
-<td>S2</td>
-<td>activate and deactivate allowed from ISRs; tx_timer_change "Threads, timers, and ISRs"</td>
-<td>https://raw.githubusercontent.com/eclipse-threadx/rtos-docs/refs/heads/main/rtos-docs/threadx/chapter4.md (tx_timer_activate, tx_timer_deactivate, tx_timer_change)</td>
-<td>within its documentation</td>
-</tr>
-<tr>
 <td>timeout.c, timing wheel (C)</td>
 <td>C2</td>
 <td>nothing stated: never early is judged</td>
@@ -1819,22 +1639,6 @@ null image built the same way whose timer calls do nothing:</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/nrf5340.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">4497</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/nrf5340.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">1056</td>
-<td style="text-align: right;">172</td>
-<td style="text-align: right;">44</td>
-<td style="text-align: right;">named, not linked</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/nrf5340.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">2604</td>
@@ -1972,22 +1776,6 @@ null image built the same way whose timer calls do nothing:</p>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
 <td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/rp2350.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">4497</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/rp2350.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">1056</td>
-<td style="text-align: right;">172</td>
-<td style="text-align: right;">44</td>
-<td style="text-align: right;">named, not linked</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/rp2350.json">timeout.c, timing wheel (C)</a></td>
@@ -2129,22 +1917,6 @@ null image built the same way whose timer calls do nothing:</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/stm32g474.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">4475</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32g474.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">1056</td>
-<td style="text-align: right;">172</td>
-<td style="text-align: right;">44</td>
-<td style="text-align: right;">named, not linked</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/stm32g474.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">2516</td>
@@ -2282,22 +2054,6 @@ null image built the same way whose timer calls do nothing:</p>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
 <td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/stm32h723.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">4511</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32h723.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">1060</td>
-<td style="text-align: right;">172</td>
-<td style="text-align: right;">44</td>
-<td style="text-align: right;">named, not linked</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/stm32h723.json">timeout.c, timing wheel (C)</a></td>
@@ -2439,22 +2195,6 @@ null image built the same way whose timer calls do nothing:</p>
 <td style="text-align: right;">–</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/stm32g0b1.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">4545</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/stm32g0b1.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">1188</td>
-<td style="text-align: right;">172</td>
-<td style="text-align: right;">44</td>
-<td style="text-align: right;">named, not linked</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/stm32g0b1.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">3056</td>
@@ -2592,22 +2332,6 @@ null image built the same way whose timer calls do nothing:</p>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">24</td>
 <td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/rtic-time/timers/rtic-time/configs/rtic/records/timers-sizes/samd20.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">4545</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">32</td>
-<td style="text-align: right;">–</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/threadx/timers/threadx-timers/configs/threadx/records/timers-sizes/samd20.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">1188</td>
-<td style="text-align: right;">172</td>
-<td style="text-align: right;">44</td>
-<td style="text-align: right;">named, not linked</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/libs/timeout/timers/timeout/configs/timeout/records/timers-sizes/samd20.json">timeout.c, timing wheel (C)</a></td>
@@ -2783,26 +2507,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1010–2214</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">201–203</td>
-<td style="text-align: right;">201–203</td>
-<td style="text-align: right;">201–203</td>
-<td style="text-align: right;">472–487</td>
-<td style="text-align: right;">472–487</td>
-<td style="text-align: right;">472–487</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">491–519</td>
-<td style="text-align: right;">491–519</td>
-<td style="text-align: right;">491–519</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">171–172</td>
@@ -2958,26 +2662,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">313–333</td>
 <td style="text-align: right;">530–664</td>
 <td style="text-align: right;">2510–3814</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">201–203</td>
-<td style="text-align: right;">198–200</td>
-<td style="text-align: right;">493–495</td>
-<td style="text-align: right;">472–487</td>
-<td style="text-align: right;">430–449</td>
-<td style="text-align: right;">915–975</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">491–519</td>
-<td style="text-align: right;">468–501</td>
-<td style="text-align: right;">468–501</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -3137,26 +2821,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">4007–5410</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">172–174</td>
-<td style="text-align: right;">226–228</td>
-<td style="text-align: right;">809–811</td>
-<td style="text-align: right;">396–418</td>
-<td style="text-align: right;">490–506</td>
-<td style="text-align: right;">1416–1541</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">193–194</td>
-<td style="text-align: right;">491–519</td>
-<td style="text-align: right;">468–501</td>
-<td style="text-align: right;">468–501</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">171–172</td>
@@ -3302,26 +2966,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">82–96</td>
 <td style="text-align: right;">82–96</td>
 <td style="text-align: right;">82–96</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">114–117</td>
-<td style="text-align: right;">114–117</td>
-<td style="text-align: right;">114–117</td>
-<td style="text-align: right;">235–245</td>
-<td style="text-align: right;">235–245</td>
-<td style="text-align: right;">235–245</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">112–113</td>
-<td style="text-align: right;">112–113</td>
-<td style="text-align: right;">112–113</td>
-<td style="text-align: right;">276–282</td>
-<td style="text-align: right;">276–282</td>
-<td style="text-align: right;">276–282</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -3471,26 +3115,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">431–1046</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">114–117</td>
-<td style="text-align: right;">141–143</td>
-<td style="text-align: right;">347–349</td>
-<td style="text-align: right;">235–245</td>
-<td style="text-align: right;">288–300</td>
-<td style="text-align: right;">684–797</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">112–113</td>
-<td style="text-align: right;">113–114</td>
-<td style="text-align: right;">113–114</td>
-<td style="text-align: right;">276–282</td>
-<td style="text-align: right;">254–274</td>
-<td style="text-align: right;">254–274</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">98</td>
@@ -3638,26 +3262,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">774–1977</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">114–117</td>
-<td style="text-align: right;">159–161</td>
-<td style="text-align: right;">565–567</td>
-<td style="text-align: right;">235–245</td>
-<td style="text-align: right;">322–342</td>
-<td style="text-align: right;">1092–1308</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">112–113</td>
-<td style="text-align: right;">113–114</td>
-<td style="text-align: right;">113–114</td>
-<td style="text-align: right;">276–282</td>
-<td style="text-align: right;">254–274</td>
-<td style="text-align: right;">254–274</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">98</td>
@@ -3713,16 +3317,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">100–118</td>
 <td style="text-align: right;">421–487</td>
 <td style="text-align: right;">3481–4357</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">136–170</td>
-<td style="text-align: right;">136–170</td>
-<td style="text-align: right;">136–170</td>
 </tr>
 </tbody>
 </table></div>
@@ -3810,26 +3404,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1327–1359</td>
 <td style="text-align: right;">1714–1768</td>
 <td style="text-align: right;">1714–1768</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">211–221</td>
-<td style="text-align: right;">211–221</td>
-<td style="text-align: right;">211–221</td>
-<td style="text-align: right;">500–508</td>
-<td style="text-align: right;">500–508</td>
-<td style="text-align: right;">500–508</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/nrf5340/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">284–286</td>
-<td style="text-align: right;">284–286</td>
-<td style="text-align: right;">284–286</td>
-<td style="text-align: right;">752–764</td>
-<td style="text-align: right;">752–764</td>
-<td style="text-align: right;">752–764</td>
 </tr>
 <tr>
 <td>reference sorted list, no lock (ours; timed in the same images)</td>
@@ -4128,26 +3702,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">20884–20885</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">157–159</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">5387</td>
-<td style="text-align: right;">5387</td>
-<td style="text-align: right;">5387</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">5613–5752</td>
-<td style="text-align: right;">5613–5752</td>
-<td style="text-align: right;">5613–5752</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">126–127</td>
@@ -4303,26 +3857,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">3262–3263</td>
 <td style="text-align: right;">6159–6160</td>
 <td style="text-align: right;">33834–33835</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">163</td>
-<td style="text-align: right;">458</td>
-<td style="text-align: right;">5387</td>
-<td style="text-align: right;">4752</td>
-<td style="text-align: right;">9264</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">5613–5752</td>
-<td style="text-align: right;">5392–5531</td>
-<td style="text-align: right;">5392–5531</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -4482,26 +4016,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">46827–46828</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">136–137</td>
-<td style="text-align: right;">191</td>
-<td style="text-align: right;">774</td>
-<td style="text-align: right;">4498</td>
-<td style="text-align: right;">5243</td>
-<td style="text-align: right;">14046</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">150–151</td>
-<td style="text-align: right;">5613–5752</td>
-<td style="text-align: right;">5392–5531</td>
-<td style="text-align: right;">5392–5531</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">126–127</td>
@@ -4647,26 +4161,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1027–1029</td>
 <td style="text-align: right;">1027–1029</td>
 <td style="text-align: right;">1027–1029</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">83–84</td>
-<td style="text-align: right;">79</td>
-<td style="text-align: right;">79</td>
-<td style="text-align: right;">2425–2493</td>
-<td style="text-align: right;">2425–2493</td>
-<td style="text-align: right;">2425–2493</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">91</td>
-<td style="text-align: right;">86</td>
-<td style="text-align: right;">86</td>
-<td style="text-align: right;">3044–3046</td>
-<td style="text-align: right;">3044–3046</td>
-<td style="text-align: right;">3044–3046</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -4816,26 +4310,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">9927–9929</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">79</td>
-<td style="text-align: right;">106</td>
-<td style="text-align: right;">310</td>
-<td style="text-align: right;">2425–2493</td>
-<td style="text-align: right;">2900–2968</td>
-<td style="text-align: right;">7563–7631</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">86</td>
-<td style="text-align: right;">87</td>
-<td style="text-align: right;">87</td>
-<td style="text-align: right;">3044–3046</td>
-<td style="text-align: right;">2904–2906</td>
-<td style="text-align: right;">2904–2906</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">68–69</td>
@@ -4983,26 +4457,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">18649–18651</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">79</td>
-<td style="text-align: right;">122</td>
-<td style="text-align: right;">528</td>
-<td style="text-align: right;">2425–2493</td>
-<td style="text-align: right;">3294–3362</td>
-<td style="text-align: right;">12221–12289</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">86</td>
-<td style="text-align: right;">87</td>
-<td style="text-align: right;">87</td>
-<td style="text-align: right;">3044–3046</td>
-<td style="text-align: right;">2904–2906</td>
-<td style="text-align: right;">2904–2906</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">68–69</td>
@@ -5058,16 +4512,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">969–970</td>
 <td style="text-align: right;">4173–4174</td>
 <td style="text-align: right;">36213–36214</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">37–39</td>
-<td style="text-align: right;">37–39</td>
-<td style="text-align: right;">37–39</td>
-<td style="text-align: right;">1715–1997</td>
-<td style="text-align: right;">1715–1997</td>
-<td style="text-align: right;">1715–1997</td>
 </tr>
 </tbody>
 </table></div>
@@ -5155,26 +4599,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">15151–15635</td>
 <td style="text-align: right;">19109–19736</td>
 <td style="text-align: right;">19109–19736</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">150</td>
-<td style="text-align: right;">150</td>
-<td style="text-align: right;">150</td>
-<td style="text-align: right;">5758</td>
-<td style="text-align: right;">5758</td>
-<td style="text-align: right;">5758</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/rp2350/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">214–218</td>
-<td style="text-align: right;">214–218</td>
-<td style="text-align: right;">214–218</td>
-<td style="text-align: right;">8600–8957</td>
-<td style="text-align: right;">8600–8957</td>
-<td style="text-align: right;">8600–8957</td>
 </tr>
 <tr>
 <td>reference sorted list, no lock (ours; timed in the same images)</td>
@@ -5473,26 +4897,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1521–1811</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">304–312</td>
-<td style="text-align: right;">304–312</td>
-<td style="text-align: right;">304–312</td>
-<td style="text-align: right;">392–402</td>
-<td style="text-align: right;">392–402</td>
-<td style="text-align: right;">392–402</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">201–205</td>
-<td style="text-align: right;">201–205</td>
-<td style="text-align: right;">201–205</td>
-<td style="text-align: right;">402–412</td>
-<td style="text-align: right;">402–412</td>
-<td style="text-align: right;">402–412</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">260–294</td>
@@ -5648,26 +5052,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">227–234</td>
 <td style="text-align: right;">466–481</td>
 <td style="text-align: right;">2671–2911</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">304–312</td>
-<td style="text-align: right;">281–282</td>
-<td style="text-align: right;">629–636</td>
-<td style="text-align: right;">392–402</td>
-<td style="text-align: right;">379–386</td>
-<td style="text-align: right;">855–885</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">201–205</td>
-<td style="text-align: right;">199–203</td>
-<td style="text-align: right;">199–203</td>
-<td style="text-align: right;">402–412</td>
-<td style="text-align: right;">387–396</td>
-<td style="text-align: right;">387–396</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -5827,26 +5211,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">3819–4010</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">252–256</td>
-<td style="text-align: right;">310–317</td>
-<td style="text-align: right;">1006–1013</td>
-<td style="text-align: right;">347–350</td>
-<td style="text-align: right;">433</td>
-<td style="text-align: right;">1353–1421</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">201–205</td>
-<td style="text-align: right;">199–203</td>
-<td style="text-align: right;">199–203</td>
-<td style="text-align: right;">402–412</td>
-<td style="text-align: right;">387–396</td>
-<td style="text-align: right;">387–396</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">260–294</td>
@@ -5992,26 +5356,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">60–65</td>
 <td style="text-align: right;">60–65</td>
 <td style="text-align: right;">60–65</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">155–159</td>
-<td style="text-align: right;">155–159</td>
-<td style="text-align: right;">155–159</td>
-<td style="text-align: right;">188–190</td>
-<td style="text-align: right;">188–190</td>
-<td style="text-align: right;">188–190</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">148–165</td>
-<td style="text-align: right;">148–162</td>
-<td style="text-align: right;">148–162</td>
-<td style="text-align: right;">204–215</td>
-<td style="text-align: right;">204–215</td>
-<td style="text-align: right;">204–215</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -6161,26 +5505,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">715–860</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">155–159</td>
-<td style="text-align: right;">194–198</td>
-<td style="text-align: right;">494–502</td>
-<td style="text-align: right;">188–190</td>
-<td style="text-align: right;">246–249</td>
-<td style="text-align: right;">741–777</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">148–165</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">204–215</td>
-<td style="text-align: right;">199–206</td>
-<td style="text-align: right;">199–206</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">130–134</td>
@@ -6328,26 +5652,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1352–1644</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">155–159</td>
-<td style="text-align: right;">219–229</td>
-<td style="text-align: right;">805–813</td>
-<td style="text-align: right;">188–190</td>
-<td style="text-align: right;">292</td>
-<td style="text-align: right;">1263–1331</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">148–165</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">155</td>
-<td style="text-align: right;">204–215</td>
-<td style="text-align: right;">199–206</td>
-<td style="text-align: right;">199–206</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">130–134</td>
@@ -6403,16 +5707,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">84–85</td>
 <td style="text-align: right;">346–381</td>
 <td style="text-align: right;">2956–3351</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">97–99</td>
-<td style="text-align: right;">97–99</td>
-<td style="text-align: right;">97–99</td>
-<td style="text-align: right;">98–111</td>
-<td style="text-align: right;">98–111</td>
-<td style="text-align: right;">98–111</td>
 </tr>
 </tbody>
 </table></div>
@@ -6500,26 +5794,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1018–1019</td>
 <td style="text-align: right;">1318–1337</td>
 <td style="text-align: right;">1318–1337</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">229–236</td>
-<td style="text-align: right;">229–236</td>
-<td style="text-align: right;">229–236</td>
-<td style="text-align: right;">385–397</td>
-<td style="text-align: right;">385–397</td>
-<td style="text-align: right;">385–397</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g474/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">386–400</td>
-<td style="text-align: right;">386–400</td>
-<td style="text-align: right;">386–400</td>
-<td style="text-align: right;">557–559</td>
-<td style="text-align: right;">557–559</td>
-<td style="text-align: right;">557–559</td>
 </tr>
 <tr>
 <td>reference sorted list, no lock (ours; timed in the same images)</td>
@@ -6818,26 +6092,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">590–3310</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">184–185</td>
-<td style="text-align: right;">179–180</td>
-<td style="text-align: right;">179–180</td>
-<td style="text-align: right;">694–752</td>
-<td style="text-align: right;">663–738</td>
-<td style="text-align: right;">663–738</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">152–153</td>
-<td style="text-align: right;">157</td>
-<td style="text-align: right;">157</td>
-<td style="text-align: right;">618–704</td>
-<td style="text-align: right;">652–724</td>
-<td style="text-align: right;">652–724</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">83–84</td>
@@ -6993,26 +6247,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">371–440</td>
 <td style="text-align: right;">358–636</td>
 <td style="text-align: right;">854–3560</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">184–185</td>
-<td style="text-align: right;">180–181</td>
-<td style="text-align: right;">360–361</td>
-<td style="text-align: right;">694–752</td>
-<td style="text-align: right;">556–630</td>
-<td style="text-align: right;">1008–1190</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">152–153</td>
-<td style="text-align: right;">153–154</td>
-<td style="text-align: right;">153–154</td>
-<td style="text-align: right;">618–704</td>
-<td style="text-align: right;">612–690</td>
-<td style="text-align: right;">612–690</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -7172,26 +6406,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1100–3808</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">164–165</td>
-<td style="text-align: right;">195–196</td>
-<td style="text-align: right;">555–556</td>
-<td style="text-align: right;">586–594</td>
-<td style="text-align: right;">624–686</td>
-<td style="text-align: right;">1420–1804</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">152–153</td>
-<td style="text-align: right;">153–154</td>
-<td style="text-align: right;">153–154</td>
-<td style="text-align: right;">618–704</td>
-<td style="text-align: right;">612–690</td>
-<td style="text-align: right;">612–690</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">83–84</td>
@@ -7337,26 +6551,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">104–146</td>
 <td style="text-align: right;">104–146</td>
 <td style="text-align: right;">104–146</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">102–103</td>
-<td style="text-align: right;">102–103</td>
-<td style="text-align: right;">102–103</td>
-<td style="text-align: right;">326–368</td>
-<td style="text-align: right;">326–368</td>
-<td style="text-align: right;">326–368</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">111</td>
-<td style="text-align: right;">111</td>
-<td style="text-align: right;">111</td>
-<td style="text-align: right;">388–448</td>
-<td style="text-align: right;">388–448</td>
-<td style="text-align: right;">388–448</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -7506,26 +6700,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">292–1626</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">102–103</td>
-<td style="text-align: right;">158–159</td>
-<td style="text-align: right;">297–298</td>
-<td style="text-align: right;">326–368</td>
-<td style="text-align: right;">492–544</td>
-<td style="text-align: right;">904–1078</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">111</td>
-<td style="text-align: right;">97</td>
-<td style="text-align: right;">97</td>
-<td style="text-align: right;">388–448</td>
-<td style="text-align: right;">350–380</td>
-<td style="text-align: right;">350–380</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">67</td>
@@ -7673,26 +6847,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">438–3096</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">102–103</td>
-<td style="text-align: right;">174–176</td>
-<td style="text-align: right;">440–441</td>
-<td style="text-align: right;">326–368</td>
-<td style="text-align: right;">534–590</td>
-<td style="text-align: right;">1272–1642</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">111</td>
-<td style="text-align: right;">97</td>
-<td style="text-align: right;">97</td>
-<td style="text-align: right;">388–448</td>
-<td style="text-align: right;">350–380</td>
-<td style="text-align: right;">350–380</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">67</td>
@@ -7748,16 +6902,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">178–222</td>
 <td style="text-align: right;">296–528</td>
 <td style="text-align: right;">1196–3588</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">53–54</td>
-<td style="text-align: right;">53</td>
-<td style="text-align: right;">53</td>
-<td style="text-align: right;">206–286</td>
-<td style="text-align: right;">206–286</td>
-<td style="text-align: right;">206–286</td>
 </tr>
 </tbody>
 </table></div>
@@ -7845,26 +6989,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1770–1902</td>
 <td style="text-align: right;">2177–2270</td>
 <td style="text-align: right;">2186–2279</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">152</td>
-<td style="text-align: right;">152</td>
-<td style="text-align: right;">152</td>
-<td style="text-align: right;">622–668</td>
-<td style="text-align: right;">604–648</td>
-<td style="text-align: right;">604–648</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32h723/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">272–274</td>
-<td style="text-align: right;">272–274</td>
-<td style="text-align: right;">272–274</td>
-<td style="text-align: right;">1042–1144</td>
-<td style="text-align: right;">1042–1144</td>
-<td style="text-align: right;">1042–1144</td>
 </tr>
 <tr>
 <td>reference sorted list, no lock (ours; timed in the same images)</td>
@@ -8163,26 +7287,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1413–1601</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">301–304</td>
-<td style="text-align: right;">301–304</td>
-<td style="text-align: right;">301–304</td>
-<td style="text-align: right;">351–357</td>
-<td style="text-align: right;">351–357</td>
-<td style="text-align: right;">351–357</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">291–297</td>
-<td style="text-align: right;">293–297</td>
-<td style="text-align: right;">293–297</td>
-<td style="text-align: right;">332–334</td>
-<td style="text-align: right;">332–334</td>
-<td style="text-align: right;">332–334</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">332–343</td>
@@ -8338,26 +7442,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">215–225</td>
 <td style="text-align: right;">446–448</td>
 <td style="text-align: right;">2563–2651</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">301–304</td>
-<td style="text-align: right;">299–304</td>
-<td style="text-align: right;">703–803</td>
-<td style="text-align: right;">351–357</td>
-<td style="text-align: right;">358</td>
-<td style="text-align: right;">944–992</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">291–297</td>
-<td style="text-align: right;">299–304</td>
-<td style="text-align: right;">299–304</td>
-<td style="text-align: right;">332–334</td>
-<td style="text-align: right;">343</td>
-<td style="text-align: right;">343</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -8517,26 +7601,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">3693–3703</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">255–260</td>
-<td style="text-align: right;">341–359</td>
-<td style="text-align: right;">1151–1349</td>
-<td style="text-align: right;">298</td>
-<td style="text-align: right;">421–425</td>
-<td style="text-align: right;">1591–1685</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">291–297</td>
-<td style="text-align: right;">299–304</td>
-<td style="text-align: right;">299–304</td>
-<td style="text-align: right;">332–334</td>
-<td style="text-align: right;">343</td>
-<td style="text-align: right;">343</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">332–343</td>
@@ -8682,26 +7746,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">55–57</td>
 <td style="text-align: right;">55–57</td>
 <td style="text-align: right;">55–57</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">148–150</td>
-<td style="text-align: right;">148–150</td>
-<td style="text-align: right;">148–150</td>
-<td style="text-align: right;">170–172</td>
-<td style="text-align: right;">170–172</td>
-<td style="text-align: right;">170–172</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">153–160</td>
-<td style="text-align: right;">153–160</td>
-<td style="text-align: right;">153–160</td>
-<td style="text-align: right;">175–185</td>
-<td style="text-align: right;">175–185</td>
-<td style="text-align: right;">175–185</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -8851,26 +7895,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">655–757</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">148–150</td>
-<td style="text-align: right;">180–182</td>
-<td style="text-align: right;">496–498</td>
-<td style="text-align: right;">170–172</td>
-<td style="text-align: right;">221–225</td>
-<td style="text-align: right;">673–723</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">153–160</td>
-<td style="text-align: right;">154–155</td>
-<td style="text-align: right;">154–155</td>
-<td style="text-align: right;">175–185</td>
-<td style="text-align: right;">178–184</td>
-<td style="text-align: right;">178–184</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">125–126</td>
@@ -9018,26 +8042,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1243–1443</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">148–150</td>
-<td style="text-align: right;">208–210</td>
-<td style="text-align: right;">838–840</td>
-<td style="text-align: right;">170–172</td>
-<td style="text-align: right;">261–269</td>
-<td style="text-align: right;">1161–1259</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">153–160</td>
-<td style="text-align: right;">154–155</td>
-<td style="text-align: right;">154–155</td>
-<td style="text-align: right;">175–185</td>
-<td style="text-align: right;">178–184</td>
-<td style="text-align: right;">178–184</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">125–126</td>
@@ -9093,16 +8097,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">100–102</td>
 <td style="text-align: right;">325–327</td>
 <td style="text-align: right;">2575–2577</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">95–101</td>
-<td style="text-align: right;">95–101</td>
-<td style="text-align: right;">95–101</td>
-<td style="text-align: right;">107–111</td>
-<td style="text-align: right;">107–111</td>
-<td style="text-align: right;">107–111</td>
 </tr>
 </tbody>
 </table></div>
@@ -9190,26 +8184,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1039–1049</td>
 <td style="text-align: right;">1356–1372</td>
 <td style="text-align: right;">1356–1372</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">302–310</td>
-<td style="text-align: right;">302–310</td>
-<td style="text-align: right;">302–310</td>
-<td style="text-align: right;">357–359</td>
-<td style="text-align: right;">357–359</td>
-<td style="text-align: right;">357–359</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/stm32g0b1/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">481–489</td>
-<td style="text-align: right;">481–489</td>
-<td style="text-align: right;">481–489</td>
-<td style="text-align: right;">564–580</td>
-<td style="text-align: right;">564–580</td>
-<td style="text-align: right;">564–580</td>
 </tr>
 <tr>
 <td>reference sorted list, no lock (ours; timed in the same images)</td>
@@ -9508,26 +8482,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1384</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">280–287</td>
-<td style="text-align: right;">280–287</td>
-<td style="text-align: right;">280–287</td>
-<td style="text-align: right;">311</td>
-<td style="text-align: right;">311</td>
-<td style="text-align: right;">311</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">258–267</td>
-<td style="text-align: right;">258–267</td>
-<td style="text-align: right;">258–267</td>
-<td style="text-align: right;">293</td>
-<td style="text-align: right;">293</td>
-<td style="text-align: right;">293</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">321–325</td>
@@ -9683,26 +8637,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">196</td>
 <td style="text-align: right;">409</td>
 <td style="text-align: right;">2434</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">280–287</td>
-<td style="text-align: right;">289–293</td>
-<td style="text-align: right;">695–698</td>
-<td style="text-align: right;">311</td>
-<td style="text-align: right;">325</td>
-<td style="text-align: right;">912</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">258–267</td>
-<td style="text-align: right;">269–274</td>
-<td style="text-align: right;">269–274</td>
-<td style="text-align: right;">293</td>
-<td style="text-align: right;">302</td>
-<td style="text-align: right;">302</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -9862,26 +8796,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">3474</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">242–245</td>
-<td style="text-align: right;">331–334</td>
-<td style="text-align: right;">1141–1144</td>
-<td style="text-align: right;">266</td>
-<td style="text-align: right;">386</td>
-<td style="text-align: right;">1556</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">258–267</td>
-<td style="text-align: right;">269–274</td>
-<td style="text-align: right;">269–274</td>
-<td style="text-align: right;">293</td>
-<td style="text-align: right;">302</td>
-<td style="text-align: right;">302</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">321–325</td>
@@ -10027,26 +8941,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">49</td>
 <td style="text-align: right;">49</td>
 <td style="text-align: right;">49</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">141–144</td>
-<td style="text-align: right;">141–144</td>
-<td style="text-align: right;">141–144</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">154</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">145–151</td>
-<td style="text-align: right;">145–151</td>
-<td style="text-align: right;">145–151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">158</td>
 </tr>
 <tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
@@ -10196,26 +9090,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">649</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">141–144</td>
-<td style="text-align: right;">182–184</td>
-<td style="text-align: right;">498–500</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">205</td>
-<td style="text-align: right;">657</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">145–151</td>
-<td style="text-align: right;">149–151</td>
-<td style="text-align: right;">149–151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">161</td>
-<td style="text-align: right;">161</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">123</td>
@@ -10363,26 +9237,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">1237</td>
 </tr>
 <tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">141–144</td>
-<td style="text-align: right;">210–212</td>
-<td style="text-align: right;">840–842</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">245</td>
-<td style="text-align: right;">1145</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">145–151</td>
-<td style="text-align: right;">149–151</td>
-<td style="text-align: right;">149–151</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">161</td>
-<td style="text-align: right;">161</td>
-</tr>
-<tr>
 <td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_timeout.json">timeout.c, timing wheel (C)</a></td>
 <td>tools v1.21.47</td>
 <td style="text-align: right;">123</td>
@@ -10438,16 +9292,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">93</td>
 <td style="text-align: right;">309</td>
 <td style="text-align: right;">2469</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">85–89</td>
-<td style="text-align: right;">85–89</td>
-<td style="text-align: right;">85–89</td>
-<td style="text-align: right;">93</td>
-<td style="text-align: right;">93</td>
-<td style="text-align: right;">93</td>
 </tr>
 </tbody>
 </table></div>
@@ -10535,26 +9379,6 @@ would be (<a href="method-timers.html#one-context">method</a>).</p>
 <td style="text-align: right;">903</td>
 <td style="text-align: right;">1191</td>
 <td style="text-align: right;">1191</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_rtic.json">rtic-time timer queue (Rust)</a></td>
-<td>tools v1.21.47</td>
-<td style="text-align: right;">287–288</td>
-<td style="text-align: right;">287–288</td>
-<td style="text-align: right;">287–288</td>
-<td style="text-align: right;">314</td>
-<td style="text-align: right;">314</td>
-<td style="text-align: right;">314</td>
-</tr>
-<tr>
-<td><a href="https://github.com/verified-libs/verified-libs/blob/main/records/timers/samd20/adapter_threadx.json">ThreadX timers, TX_TIMER_PROCESS_IN_ISR (C)</a></td>
-<td>tools v1.21.48</td>
-<td style="text-align: right;">457–470</td>
-<td style="text-align: right;">457–470</td>
-<td style="text-align: right;">457–470</td>
-<td style="text-align: right;">505</td>
-<td style="text-align: right;">505</td>
-<td style="text-align: right;">505</td>
 </tr>
 <tr>
 <td>reference sorted list, no lock (ours; timed in the same images)</td>
@@ -10733,7 +9557,7 @@ AddressSanitizer and UndefinedBehaviorSanitizer) and the concurrency check with 
 Every library passes every judged point there. What was observed of the points they do not document, for most of them
 also in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/timers/README.md"><code>kinds/timers/README.md</code></a> ("The points not documented"):</p>
 <ul>
-<li>how late an alarm fires where no bound is documented: rtic-time up to 1 tick after it; app_timer up to
+<li>how late an alarm fires where no bound is documented: app_timer up to
     12,283 ticks, up to 33,289 with a free-running counter (in sequences of 20,000 steps, over which the time it loses adds
     up; <a href="finding-app-timer-lost-time.html">its documentation names the loss</a>), and with a continuous
     counter by the end of the first service at or after it, as the others;</li>
@@ -10743,7 +9567,7 @@ also in <a href="https://github.com/verified-libs/verified-libs/blob/main/kinds/
 <li>in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP, timeout.c
     and embedded-coro's soft timers lose alarms in some trials; with wheel-machines, whose calls take the wheel by
     <code>&amp;mut self</code> (in Rust an interrupt may share it only behind a lock, and our test has none), an alarm is lost, a call
-    does not return or the library panics in some; embassy-time, rtic-time and embedded-coro's hard timers showed nothing.</li>
+    does not return or the library panics in some; embassy-time and embedded-coro's hard timers showed nothing.</li>
 </ul>
 </details></main><script>(function () {
   function show() {

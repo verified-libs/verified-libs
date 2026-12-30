@@ -112,17 +112,17 @@ bytes from where it would be had it moved too.</p>
 </tr>
 <tr>
 <td>ChaCha20-Poly1305</td>
-<td>843 of 1,088</td>
+<td>776 of 1,016</td>
 <td>11.4 % for a key setup, 2.9 % for 0 and 64 bytes, 0.7 % for 1024 and 4096</td>
 </tr>
 <tr>
 <td>AES-GCM</td>
-<td>1,289 of 1,376</td>
-<td>7.5 % for a key setup, 3.0 % for 0 and 64 bytes, 0.4 % for longer messages</td>
+<td>1,097 of 1,184</td>
+<td>7.5 % for a key setup, 3.0 % for 0 and 64 bytes, 0.3 % for longer messages</td>
 </tr>
 <tr>
 <td>AES-CCM</td>
-<td>557 of 592</td>
+<td>461 of 496</td>
 <td>4.7 % for a key setup, 2.3 % for 0 and 64 bytes, 0.6 % for longer messages</td>
 </tr>
 </tbody>
@@ -148,17 +148,17 @@ strings, which the linker merges for the whole image. The image's strings, in by
 </tr>
 <tr>
 <td>ChaCha20-Poly1305</td>
-<td>orion 5,281; kevy-crypto 3,635; rust-bitcoin 3,619; RustCrypto 3,550</td>
+<td>orion 5,281; kevy-crypto 3,635; rust-bitcoin 3,619</td>
 <td style="text-align: right;">73</td>
 </tr>
 <tr>
 <td>AES-GCM</td>
-<td>RustCrypto aes-gcm 3,657 and 3,683</td>
+<td>–</td>
 <td style="text-align: right;">86</td>
 </tr>
 <tr>
 <td>AES-CCM</td>
-<td>RustCrypto ccm 3,678</td>
+<td>–</td>
 <td style="text-align: right;">37</td>
 </tr>
 </tbody>
@@ -388,13 +388,6 @@ the time.</p>
 <td>the crate's own types for key and nonce are made from the bytes in each call, and the tag is copied out (kinds/crypto/rust/bitcoin_chacha20_poly1305/src/lib.rs)</td>
 </tr>
 <tr>
-<td>RustCrypto chacha20poly1305</td>
-<td>"returning an error in the event the provided authentication tag is invalid for the given ciphertext" (src/lib.rs:232-233 (aead 0.6.1))</td>
-<td>nothing is said of the output after a refused tag (src/lib.rs (aead 0.6.1))</td>
-<td>"Custom reference types for code generic over in-place and buffer-to-buffer modes of operation." (README.md:10 (inout 0.2.6))</td>
-<td>the crate's own types for nonce and tag are made from the bytes in each call, and the tag is copied out (kinds/crypto/rust/rustcrypto_chacha20poly1305/src/lib.rs)</td>
-</tr>
-<tr>
 <td>wolfCrypt</td>
 <td>"On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer, so no unauthenticated plaintext is released." (doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable)</td>
 <td>"On tag mismatch it returns MAC_CMP_FAILED_E and zeroizes the output buffer" (doc/dox_comments/header_files/chacha20_poly1305.h:191-192 at v5.9.6-stable)</td>
@@ -460,11 +453,6 @@ the time.</p>
 <td>rust-bitcoin chacha20-poly1305</td>
 <td>"Performs a constant-time equality check between two 16-byte arrays. ... ensuring that the comparison time does not leak information about the contents." (of the comparison of the tag alone)</td>
 <td>src/lib.rs:144-145 (chacha20-poly1305 0.3.0)</td>
-</tr>
-<tr>
-<td>RustCrypto chacha20poly1305</td>
-<td>"All implementations contained in the crate are designed to execute in constant time, either by relying on hardware intrinsics (i.e. AVX2 on x86/x86_64), or using a portable implementation which is only constant time on processors which implement constant-time multiplication."</td>
-<td>README.md:38-41 (chacha20poly1305 0.11.0)</td>
 </tr>
 <tr>
 <td>wolfCrypt</td>
@@ -575,14 +563,6 @@ cycles, the most our program can count, says "not timed".</p>
 <td>nothing beside the library's calls (kinds/crypto/adapter_microcrypt_gcm.c)</td>
 </tr>
 <tr>
-<td>RustCrypto aes-gcm</td>
-<td>"AES-GCM with a 128-bit key and 96-bit nonce." (src/lib.rs:145 (aes-gcm 0.11.1)); other nonce and tag sizes are type parameters of the crate, not in this build (src/lib.rs (aes-gcm 0.11.1))</td>
-<td>"returning an error in the event the provided authentication tag is invalid for the given ciphertext" (src/lib.rs:232-233 (aead 0.6.1))</td>
-<td>nothing is said of the output after a refused tag (src/lib.rs (aead 0.6.1))</td>
-<td>"Custom reference types for code generic over in-place and buffer-to-buffer modes of operation." (README.md:10 (inout 0.2.6))</td>
-<td>the crate's own types for nonce and tag are made from the bytes in each call, and the tag is copied out (kinds/crypto/rust/rustcrypto_aes_gcm/src/lib.rs)</td>
-</tr>
-<tr>
 <td>tiny-crypto-c</td>
 <td>"12..16 ... 4 or 8 (SP 800-38D appendix C)" (docs/api.md:468 at 5ac55ab2)</td>
 <td>"A tag that fails to verify returns <code>TC_MISMATCH</code>" (docs/api.md:421-422 at 5ac55ab2)</td>
@@ -642,11 +622,6 @@ cycles, the most our program can count, says "not timed".</p>
 <td>microcrypt</td>
 <td>"AES uses lookup tables for S-box and inverse S-box operations. ... That design is not constant-time on cache-visible or memory-observable platforms."</td>
 <td>docs/SIDE_CHANNELS.md:7-8 at a492e7ea</td>
-</tr>
-<tr>
-<td>RustCrypto aes-gcm</td>
-<td>"All implementations contained in the crate are designed to execute in constant time, either by relying on hardware intrinsics (i.e. AES-NI and CLMUL on x86/x86_64), or using a portable implementation which is only constant time on processors which implement constant-time multiplication."</td>
-<td>README.md:20-23 (aes-gcm 0.11.1)</td>
 </tr>
 <tr>
 <td>tiny-crypto-c</td>
@@ -710,8 +685,7 @@ cycles, the most our program can count, says "not timed".</p>
 </table></div>
 </details>
 <p>A length that a library does not take by its own documentation, or that the build of it does not have, is named under the
-host's table and is in no count. That goes for the key, the nonce, the tag, the message and the additional data. RustCrypto's
-ccm fixes the nonce's and the tag's length in the type; the one built here has 13 and 16 bytes.</p>
+host's table and is in no count. That goes for the key, the nonce, the tag, the message and the additional data.</p>
 <p><strong>One configuration of each library</strong> shown is timed: the library's default or, where a library leaves the choice to the
 caller, the one its own protocol layer takes. Its other options for AES, such as smaller tables or assembly, say "supported,
 not tested". Where it has AES-GCM rows, both modes use the same AES, and those rows show what an option costs; where a row
@@ -756,14 +730,6 @@ seconds). On the Pico 2 with the cache off its messages of 4,096 bytes could pas
 <td>"Plain is cleared on error." (src/modes.h:480 at 90f76314)</td>
 <td>nothing is said of input and output being one buffer; in place is supported by no word of the library, so not tested (src/modes.h at 90f76314)</td>
 <td>nothing beside the library's call; on the boards also abort, which the library requires and a board without an operating system does not have (kinds/crypto/adapter_cifra_ccm.c)</td>
-</tr>
-<tr>
-<td>RustCrypto ccm</td>
-<td>"<code>M</code>: size of MAC tag in bytes, valid values: ... <code>N</code>: size of nonce, valid values:" (src/lib.rs:136-143 (ccm 0.6.1)); a nonce of 13 and a tag of 16 bytes in this build; the other sizes are type parameters of the crate (src/lib.rs:136-143 (ccm 0.6.1))</td>
-<td>"returning an error in the event the provided authentication tag is invalid for the given ciphertext" (src/lib.rs:232-233 (aead 0.6.1))</td>
-<td>nothing is said of the output after a refused tag (src/lib.rs (aead 0.6.1))</td>
-<td>"Custom reference types for code generic over in-place and buffer-to-buffer modes of operation." (README.md:10 (inout 0.2.6))</td>
-<td>the crate's own types for nonce and tag are made from the bytes in each call, and the tag is copied out (kinds/crypto/rust/rustcrypto_ccm/src/lib.rs)</td>
 </tr>
 <tr>
 <td>tiny-crypto-c</td>
@@ -823,11 +789,6 @@ seconds). On the Pico 2 with the cache off its messages of 4,096 bytes could pas
 <td>Cifra</td>
 <td>"Define this as 1 if you need cache side channel protection. ... The default is on. This will have some performance impact, especially on AES." (said in its configuration file of the AES tables)</td>
 <td>src/cf_config.h:47-53 at 90f76314</td>
-</tr>
-<tr>
-<td>RustCrypto ccm</td>
-<td>"No security audits of this crate have ever been performed, and it has not been thoroughly assessed to ensure its operation is constant-time on common CPU architectures."</td>
-<td>README.md:21-23 (ccm 0.6.1)</td>
 </tr>
 <tr>
 <td>tiny-crypto-c</td>
@@ -934,6 +895,7 @@ in it.</p>
 <details id="change-log">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 <ul>
+<li><span id="log-2026-12-30-not-shown"></span><strong>2026-12-30</strong>: fewer rows in the tables, the comparison and the counts. No other number changes.</li>
 <li><span id="log-2026-12-29-tiny-crypto-c"></span><strong>2026-12-29</strong>: tiny-crypto-c 3.0.1 to 4.0.0, the same code in what we build: every image is the same byte for byte, so
     its records stand. Every known answer is given again on the host.</li>
 <li><span id="log-2026-12-27-aes-ccm"></span><strong>2026-12-27</strong>: <a href="#aes-ccm">AES-CCM</a> beside the three others: one configuration of each of seven libraries. TinyCrypt,
