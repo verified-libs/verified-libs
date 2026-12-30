@@ -25,16 +25,14 @@ The time is virtual: it is the test's own count, the same on the host and on the
 accurate a timer is on a chip. A compare written at or behind the count is missed until the count comes round.
 
 <span id="the-libraries-and-their-versions"></span>Every library is compiled unchanged. Ours are the ports and
-drivers on the test's time, embassy-time's time driver, rtic-time's backend and the ticker interface of Mbed
+drivers on the test's time, embassy-time's time driver and the ticker interface of Mbed
 CE's queue.
 
 | Configuration | Licence | Version (commit) | The expiry runs | Time width |
 |---|---|---|---|---|
 | MultiTimer | MIT | `78a829f` (the head; no tag) | in the main loop | 64 bits |
 | lwIP timeouts, `NO_SYS` | BSD-3-Clause | 2.2.1 (`77dcd25`) | in the main loop | 32 bits |
-| ThreadX timers, `TX_TIMER_PROCESS_IN_ISR` | MIT | 6.5.2.202603b (`b2868c3`) | in the periodic tick interrupt | 32 bits |
 | embassy-time-queue-utils, generic queue (Rust) | MIT OR Apache-2.0 | 0.3.2 (`58979ca`) | in our driver's alarm interrupt | 64 bits |
-| rtic-time (Rust) | MIT OR Apache-2.0 | 3.1.0 (`fdb6fdb`) | in the timer interrupt | 32 bits |
 | equeue | MIT | 1.1.0 (`3a8a8b1`) | in the main loop | 32 bits |
 | app_timer, its default and its three counter options | MIT | 1.0.1 (`63f5dce`) | in the timer interrupt | 32 bits |
 | timeout.c, timing wheel | MIT | `671d204` (TIMEOUT_VERSION 0x20160226; no tag named) | in the main loop | 64 bits |
@@ -63,7 +61,7 @@ Pico 2 the rows measured since tools-v1.21.51 have 16 calls with the cache off, 
 before, all 256 took the same number of cycles there.
 
 A timed call includes the library's calls into the test's time source, which stands where a board's timer
-driver would be. A library that sets a compare pays for that call (embassy-time, rtic-time, app_timer, Mbed
+driver would be. A library that sets a compare pays for that call (embassy-time, app_timer, Mbed
 CE's ticker queue, our reference); one that only polls does not (MultiTimer, lwIP, wheel-machines, embedded-coro's
 soft timers).
 
@@ -77,7 +75,6 @@ nothing.
 - Static RAM: `.data` and `.bss`, less the alarm objects.
 - RAM per alarm: the library's alarm objects divided by their number, with any storage per alarm it keeps
   elsewhere. Our adapter's own is given apart.
-- Counted apart, not in flash: kernel functions and variables that the test stands in for (ThreadX).
 - Not counted: the test program, our reference, the start-up code, C library functions the null image
   already has, and the padding of the placement.
 
@@ -99,8 +96,7 @@ After every step each alarm is compared with a model of ours:
 
 **What a pass means.** A point the library documents is judged: a pass, or a finding. A point it says nothing
 about is observed and reported, never failed; C1 and C4 are judged for every library
-([what each documents](results-timers.md#what-each-library-documents)). ThreadX documents one tick early,
-so C2 allows it one tick. Only wheel-machines states a bound on lateness: once it
+([what each documents](results-timers.md#what-each-library-documents)). Only wheel-machines states a bound on lateness: once it
 is caught up, every alarm due has fired. A pass is not a proof: a trial covers the states it tried.
 
 **On the host** the scenario test runs 64 random sequences of 20,000 steps for each start of the count (0 and,
@@ -169,6 +165,7 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-2026-12-30-not-shown"></span>**2026-12-30**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-30-app-timer"></span>**2026-12-30**: app_timer 1.0.1, in four configurations. Three reported bugs are fixed in it
   ([the finding](../../verify/findings/app-timer-counter-turn/README.md)).
 - <span id="log-2026-12-30-new-rows"></span>**2026-12-30**: four new rows: Mbed CE's ticker queue, wheel-machines, and embedded-coro's hard timers and soft
@@ -180,14 +177,12 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 - <span id="log-2026-12-29-not-shown"></span>**2026-12-29**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27**: fewer rows in the tables, the comparison and the counts. No other number changes.
-- <span id="log-2026-12-23-versions"></span>**2026-12-23**: the table's version of ThreadX corrected: 6.5.2.202603b (not
-  6.5.2.202603). No number moved.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22**: a value exactly halfway between two shown numbers is rounded up on every page: two cells change
   by one in the last digit. No measurement changed.
 - <span id="log-2026-12-17-late-at-the-end"></span>**2026-12-17**: where no bound on lateness is documented, a host sequence now runs on up to 2^20 ticks past the
   last due time: an alarm that fires there is late (C2a), one that does not is a C1 fault. No shown result changes.
 - <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: S2's results of the libraries whose documentation does not cover it (MultiTimer, lwIP,
-  embassy-time-queue-utils, rtic-time) are no longer shown. No number changes.
+  embassy-time-queue-utils) are no longer shown. No number changes.
 - <span id="log-2026-12-04-not-shown"></span>**2026-12-04**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-11-29-cost"></span>**2026-11-29**: a second series: flash, RAM and cycles where nothing interrupts ([above](#one-context)). No number of
   the interrupt sweep changes.

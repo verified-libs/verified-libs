@@ -1171,7 +1171,7 @@ On the host every library also ran the scenario test (random sequences of start,
 AddressSanitizer and UndefinedBehaviorSanitizer) and the concurrency check with an interrupt at every instruction.
 Every library passes every judged point there. What was observed of the points they do not document, for most of them
 also in [`kinds/timers/README.md`](../../kinds/timers/README.md) ("The points not documented"):
-- how late an alarm fires where no bound is documented: rtic-time up to 1 tick after it; app_timer up to
+- how late an alarm fires where no bound is documented: app_timer up to
   12,283 ticks, up to 33,289 with a free-running counter (in sequences of 20,000 steps, over which the time it loses adds
   up; [its documentation names the loss](../../verify/findings/app-timer-lost-time/README.md)), and with a continuous
   counter by the end of the first service at or after it, as the others;
@@ -1181,6 +1181,6 @@ also in [`kinds/timers/README.md`](../../kinds/timers/README.md) ("The points no
 - in S2 where the library documents nothing about calls from an interrupt: MultiTimer, lwIP, timeout.c
   and embedded-coro's soft timers lose alarms in some trials; with wheel-machines, whose calls take the wheel by
   `&mut self` (in Rust an interrupt may share it only behind a lock, and our test has none), an alarm is lost, a call
-  does not return or the library panics in some; embassy-time, rtic-time and embedded-coro's hard timers showed nothing.
+  does not return or the library panics in some; embassy-time and embedded-coro's hard timers showed nothing.
 
 </details>

@@ -1,6 +1,6 @@
 # Method: how the embedded ring buffers are measured and tested
 
-How we benchmark and test ring buffer (FIFO) libraries in C, C++ and Rust on
+How we benchmark and test ring buffer (FIFO) libraries in C and C++ on
 six Cortex-M microcontroller boards: cycles per push and pop, flash and RAM,
 interrupt stress tests, and model checks with GenMC.
 
@@ -66,8 +66,8 @@ the commit of our tools it was measured with. The version at a row can be newer:
 its library last passed our checks with that one ([reproduce](reproduce.md)).
 
 From tools v1.21.42 on, the benchmark's C libraries, our adapters and pxq (C++)
-are compiled without `-ffreestanding`, before that with it; the other C++ and
-the Rust code never had it. With the flag GCC calls `memcpy` even for a copy of
+are compiled without `-ffreestanding`, before that with it; the other C++
+code never had it. With the flag GCC calls `memcpy` even for a copy of
 a few bytes. The stress tests' firmware has it in every version.
 
 On 2026-12-26 the speed and size of QuantumLeaps LFRB and of micoring's
@@ -95,8 +95,7 @@ measured again. We built every configuration both ways:
 | Shown | the mean at placement 0, in cycles, and the range over all sixteen runs; no median |
 | Check | a baseline, the same code and data in every image, must measure the same in every run of a board |
 
-A library the compiler inlines pays no call: heapless
-`spsc::Queue` and `mpmc::Queue`, Mbed CE
+A library the compiler inlines pays no call: Mbed CE
 CircularBuffer, polycratia spscring and rt-spsc; of pxq ⚠ the single-byte push and
 pop. A library compiled on its own lies at least 6144 bytes from its caller, the
 same for every library. What that distance costs a single byte
@@ -114,8 +113,6 @@ same for every library. What that distance costs a single byte
 - On the three ST boards many numbers depend on where the code lies modulo 8
   bytes; the range shows it
   ([report](../../reports/2026-11-23-bench-v2-placement-period.md)).
-- Rust libraries are compiled with rustc (same optimisation level, the core's
-  soft-float target) into the same C firmware and timed through the same code.
 - Version 1, with all libraries in one firmware, is
   [archived](../../records/README.md).
 
@@ -240,8 +237,7 @@ model FIFO of the documented capacity
 | Controls | references that must pass and [planted defects](../../verify/wrap/mutants.c) that must be caught, or the run is not a result |
 
 - A sanitizer run (AddressSanitizer, UndefinedBehaviorSanitizer, x86_64) has the
-  verdict "no sanitizer report", not "pass". It stops after the 16-bit crossings
-  and leaves out the Rust libraries.
+  verdict "no sanitizer report", not "pass". It stops after the 16-bit crossings.
 - Not reached: the wrap of a 64-bit counter on a 64-bit host.
 - Not run: Nordic's `nrf_ringbuf`, whose licence (clause 4 of `nrf_ringbuf.h`)
   allows it only on Nordic's circuits.
@@ -309,11 +305,12 @@ users can pick it.
 
 The last three; all are in the [change log](changes.md).
 
+- <span id="log-2026-12-30-not-shown"></span>**2026-12-30, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-29-ranges"></span>**2026-12-29, Ranges in the notes of the results page counted again.** They had not followed the
   tables. No measurement changed.
 - <span id="log-2026-12-29-not-shown"></span>**2026-12-29, Fewer rows in the tables, the comparison and the counts.** No other number changes.
-- <span id="log-2026-12-28-not-shown"></span>**2026-12-28, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 
+<span id="log-2026-12-28-not-shown"></span>
 <span id="log-2026-12-27-shorter-texts"></span>
 <span id="log-2026-12-27-records-that-do-not-rebuild"></span>
 <span id="log-2026-12-27-not-shown"></span>

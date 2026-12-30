@@ -23,7 +23,6 @@ LIBRARY = [
     ("Arduino RingBufferN", "Arduino RingBufferN"),
     ("Arduino SafeRingBufferN", "Arduino SafeRingBufferN"), ("RT-Thread rt_ringbuffer", "RT-Thread rt_ringbuffer"),
     ("Mbed CE CircularBuffer", "Mbed CE CircularBuffer"), ("moodycamel ReaderWriterQueue", "moodycamel ReaderWriterQueue"),
-    ("heapless spsc::Queue", "heapless"),
 ]
 # A shown library the check does not run, and why (verify/wrap/configs.tsv has its reading).
 NOT_RUN = {"Nordic nrf_ringbuf": "not run on the host: its licence allows use with a Nordic chip only "
@@ -122,7 +121,7 @@ def line(d, rust=False):
     return f"{len(d['configs'])} configurations, capacities {caps(d['caps'])}; " + "; ".join(parts)
 
 
-RUST = {"heapless"}
+RUST = set()
 
 
 def page(root, shown, repo):

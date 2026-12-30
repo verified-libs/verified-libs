@@ -70,12 +70,8 @@ pool that does nothing.
 The C libraries and our adapters are compiled without `-ffreestanding` in our tools from v1.21.42 on, and
 with it before; C++ and Rust code never with it ([what the flag does](method.md#toolchain)).
 
-On 2026-12-26 RIOT memarray's cycles and bytes on the nRF5340 DK, Pico 2, NUCLEO-G474RE and NUCLEO-H723ZG
-are from builds without the flag. With it each free called `memcpy` there, and init once per block. On the two
-Cortex-M0+ boards its image is the same byte for byte either way.
-
-The other C libraries' numbers, and all records of the interrupt series, are from builds with the flag. We
-built every configuration both ways, and these images are the same but for pool-allocator's and ThreadX's.
+The C libraries' numbers, and all records of the interrupt series, are from builds with the flag. We
+built every configuration both ways, and these images are the same but for pool-allocator's.
 There the set-up code differs: init can take other cycles than shown, and flash be a few bytes less. They were
 not measured again.
 
@@ -92,11 +88,11 @@ After every call, on the boards outside the timed window and on the host:
 |---|---|
 | 64 random sequences of 20,000 calls and the boards' scenarios, for every configuration; C and C++ also under ASan and UBSan | four broken builds of the reference: a block handed out twice, a block lost, a write outside the pool, a misaligned block |
 | CBMC on the reference: with 4 blocks, after every sequence of 8 calls, the free list is exactly the blocks not held | two broken builds of the list |
-| Miri on the Rust adapters: atomic-pool passes; heapless's board path is Arm assembly, which Miri cannot run | |
+| Miri on the Rust adapter: atomic-pool passes | |
 
 A pass says that no fault was seen in these calls. A run with a fault gives no record. Some code runs
 only on the boards, where the checks after each call are its only test in one context: CMSIS-RTX's
-LDREX/STREX variant, heapless's LL/SC stack, and atomic-pool's single-core path on the Cortex-M0+.
+LDREX/STREX variant and atomic-pool's single-core path on the Cortex-M0+.
 
 ## Use from interrupts
 
@@ -145,8 +141,6 @@ Each record lists the instructions that no interrupt landed on (`unreached`).
 ## What differs per board
 
 - What the cache switch covers and the flash wait states: [the CRC method](method-crc.md#what-differs-per-board).
-- heapless is not on the two Cortex-M0+ boards: its pool needs LDREX/STREX, as it documents, which that core
-  does not have.
 
 ## What is not measured
 
@@ -177,22 +171,17 @@ configuration you chose, are judged on the numbers as shown, in whole cycles.
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the pools' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-2026-12-30-not-shown"></span>**2026-12-30**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-29-not-shown"></span>**2026-12-29**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-29-long-calls"></span>**2026-12-29**: the limit of the interrupt sweep on the Pico 2 with the cache off names pool-allocator, whose
   calls it does not cover to the end in most of its cases ([above](#use-from-interrupts)). No number changed.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
-- <span id="log-2026-12-26-measured-again"></span>**2026-12-26**: RIOT memarray measured again without `-ffreestanding` on the four boards that are not
-  Cortex-M0+: free 60 to 84 % fewer cycles, alloc from 11 % fewer to 1 % more, init 62 to 81 % fewer, flash
-  16 bytes smaller.
 - <span id="log-2026-12-24-freestanding"></span>**2026-12-24**: the flag `-ffreestanding` is described ([compiler flags](#compiler-flags)). No number changed.
 - <span id="log-2026-12-22-halves"></span>**2026-12-22**: a value exactly halfway between two shown numbers is rounded up on every page: 25 cells of
   the results page change by one in the last digit. No measurement changed.
 - <span id="log-2026-12-16-pools-records"></span>**2026-12-16**: "What the placements show" reads the newest records: 105 of 4224 means differ between the
   passes, by at most 9.1 % (before 111, 7.4 %). No measurement changed.
-- <span id="log-2026-12-14-heapless-094"></span>**2026-12-14**: heapless pool 0.9.1 to 0.9.4. Our adapter needs no table any more: alloc and free 13 to 41 %
-  faster, init from 8 % faster to 68 % slower, flash 404 → 262 bytes (H723 412 → 262), RAM 136 → 132. The
-  pool's own code costs the same.
-- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: the interrupt results of RIOT memarray, C_Allocator without its lock and
+- <span id="log-2026-12-12-not-applicable"></span>**2026-12-12**: the interrupt results of C_Allocator without its lock and
   MemoryPool, which document no use from interrupts, are no longer shown. No number changes.
 - <span id="log-2026-11-28-cal-lock"></span>**2026-11-28**: C_Allocator with its interrupt-masking lock in the interrupt series
   ([above](#use-from-interrupts)).

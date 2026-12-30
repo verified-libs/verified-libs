@@ -7,6 +7,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 
 ## December 2026
 
+- <span id="log-2026-12-30-not-shown"></span>**2026-12-30, Fewer rows in the tables, the comparison and the counts.** No other number changes.
 - <span id="log-2026-12-29-ranges"></span>**2026-12-29, Ranges in the notes of the results page counted again.** They had not followed the
   tables. No measurement changed.
 - <span id="log-2026-12-29-not-shown"></span>**2026-12-29, Fewer rows in the tables, the comparison and the counts.** No other number changes.
@@ -43,7 +44,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 - <span id="log-2026-12-15-contract-crates"></span>**2026-12-15, The contract check builds each Rust library from its own
   crate.** Since the change below it had stopped before checking any library. No shown result changes.
 - <span id="log-2026-12-15-rust-crates"></span>**2026-12-15, Each Rust library is built as its own crate**; before, all in
-  one. The numbers of heapless, the pools and the timers are the same.
+  one. The numbers of the pools and the timers are the same.
 - <span id="log-2026-12-15-record-copies"></span>**2026-12-15, Each configuration has its own copy of its records** under
   its library, with the SHA-256 of the whole record ([records](../../records/README.md)). No number changes.
 - <span id="log-2026-12-14-updates"></span>**2026-12-14, polycratia spscring `2cf940c` to `f6e9d97`.** Its images are the
@@ -57,7 +58,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
   (tools v1.17.1). 15 configurations get a size for the first time; of 39 with an earlier one 33 are the same. rigtorp
   `SPSCQueue`: RAM 64 bytes less, flash 12 to 48 more. Five others move by 4 bytes of flash on some boards.
 - <span id="log-2026-12-12-one-core-mpmc"></span>**2026-12-12, MPMC on one core measured, MPSC and SPMC again**, for
-  heapless's `mpmc::Queue`, lwrb with a PRIMASK lock and pxq
+  lwrb with a PRIMASK lock and pxq
   `Topology::MPMC`: 8 runs per board and mode, 0 errors in every valid run.
 - <span id="log-2026-12-10-pico2-cross-core-locks"></span>**2026-12-10, pxq's six `Topology::CrossCore` lock forms on the
   Pico 2's two cores**: 24 runs, 8 per mode, 0 errors; four have speed rows.
@@ -67,7 +68,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
   library documents before we measure them** (56, "Supported, not tested"), and each configuration only on the boards it
   applies to. No number changes.
 - <span id="log-2026-12-10-g474-exact"></span>**2026-12-10, The two-interrupt test on the NUCLEO-G474RE under the exact
-  order check**: pxq's `MPMC`, `MPSC` and `SPMC`, RIOT `tsrb` and heapless's `mpmc::Queue`, 8 runs each, 0 errors.
+  order check**: pxq's `MPMC`, `MPSC` and `SPMC`, and RIOT `tsrb`, 8 runs each, 0 errors.
   These counts replace the earlier ones. From tools v1.7 the control is our own single-producer queue.
 - <span id="log-2026-12-10-one-row-one-configuration"></span>**2026-12-10, The comparison has one row per measured
   configuration, every cell from its own result file** (48 rows, before 38). Results outside a configuration's documented
@@ -97,8 +98,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
   release tree builds a record's images is read from the record's ledger line ([reproduce](reproduce.md)). No number changes.
 - <span id="log-2026-12-06-contract-blocks"></span>**2026-12-06, The [contract
   check](method.md#one-core-contract-check) judges blocks and zero-copy calls too.** Until then an error in the bytes of a
-  block could pass. Every configuration keeps its verdict. Two trial counts change: rigtorp `SPSCQueue` 106,246 → 107,068,
-  heapless `spsc::Queue` 88,906 → 93,754.
+  block could pass. Every configuration keeps its verdict. The trial count of rigtorp `SPSCQueue` changes: 106,246 → 107,068.
 - <span id="log-2026-12-06-new-rows"></span>**2026-12-06, More configurations**, among them pxq `Topology::CrossCore`. No other number
   changes.
 - <span id="log-2026-12-06-additions"></span>**2026-12-06, A record stands without a rebuild if the sources only gained
@@ -115,7 +115,7 @@ Changes that concern every kind of library are here too. A kind's own changes ar
 - <span id="log-2026-12-02-rebuild-parts"></span>**2026-12-02, A record of a campaign run in parts rebuilds with the
   settings of its run**; the 18 of the SAM D20 of that day match byte for byte. No number changes.
 - <span id="log-2026-12-02-rb-campaign"></span>**2026-12-02, QuantumLeaps LFRB 4.0.2, rigtorp SPSCQueue v2.0.1, polycratia
-  spscring `2cf940c7`, heapless 0.9.4.** rigtorp, polycratia and heapless were measured again; the others'
+  spscring `2cf940c7`.** rigtorp and polycratia were measured again; the others'
   images are the same. The stress results shown are now of 2026-12-01/02, with pxq 1.7.0, before of 2026-11-21/22.
 - <span id="log-2026-12-01-two-cores"></span>**2026-12-01, The marks for two cores and concurrency follow each library's
   documentation, not its build.** "Documented for two cores": 13 rows → 10. No statement on concurrency, no verdict:

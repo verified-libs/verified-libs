@@ -1,6 +1,6 @@
 <!-- kind chooser -->
 <h1>Compare embedded ring buffers by what matters to you</h1>
-<p>Ring buffer (FIFO) libraries in C, C++ and Rust, compared side by side on Cortex-M0+, M4, M7 and M33 microcontrollers.
+<p>Ring buffer (FIFO) libraries in C and C++, compared side by side on Cortex-M0+, M4, M7 and M33 microcontrollers.
 For each: the cycles of a push and a pop, the flash and RAM it takes, and the errors found in the interrupt stress tests.
 More: <a href="results.html">all results</a>,
 <a href="method.html">the method</a>, <a href="capabilities.html">what each library offers</a>.</p>
@@ -26,7 +26,7 @@ More: <a href="results.html">all results</a>,
 <label class="chip"><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
 <label class="chip"><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
 <label class="chip"><input type="checkbox" id="f-contract"> passes the one-core contract check</label>
-<label class="chip">Language <select id="cmp-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option><option value="Rust">Rust</option></select></label>
+<label class="chip">Language <select id="cmp-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option></select></label>
 </div>
 <details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
 <div class="wbox" id="cmp-weights"></div>
@@ -70,7 +70,7 @@ this is the best case. A library that is inlined pays no call (<a href="method.h
 </details>
 <details id="code-and-ram"><summary><strong>Code and RAM</strong></summary>
 <p>What our use of the library adds to a firmware, with a buffer of 127 or 128 bytes. "+ heap": the buffer is allocated at
-start-up and is not in the RAM number. The Rust rows can hold several kilobytes that a firmware written in Rust has already
+start-up and is not in the RAM number
 (<a href="method.html#code-and-ram">method</a>).</p>
 </details>
 <details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>

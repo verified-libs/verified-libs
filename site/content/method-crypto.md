@@ -51,9 +51,9 @@ On five of the six boards both passes give the same numbers. On the Pico 2 they 
 | Pico 2, cache on | Means that differ | By at most |
 |---|---|---|
 | SHA-256 | 554 of 1,728 (cache on and off) | 2.4 % |
-| ChaCha20-Poly1305 | 843 of 1,088 | 11.4 % for a key setup, 2.9 % for 0 and 64 bytes, 0.7 % for 1024 and 4096 |
-| AES-GCM | 1,289 of 1,376 | 7.5 % for a key setup, 3.0 % for 0 and 64 bytes, 0.4 % for longer messages |
-| AES-CCM | 557 of 592 | 4.7 % for a key setup, 2.3 % for 0 and 64 bytes, 0.6 % for longer messages |
+| ChaCha20-Poly1305 | 776 of 1,016 | 11.4 % for a key setup, 2.9 % for 0 and 64 bytes, 0.7 % for 1024 and 4096 |
+| AES-GCM | 1,097 of 1,184 | 7.5 % for a key setup, 3.0 % for 0 and 64 bytes, 0.3 % for longer messages |
+| AES-CCM | 461 of 496 | 4.7 % for a key setup, 2.3 % for 0 and 64 bytes, 0.6 % for longer messages |
 
 ## Bytes
 
@@ -65,9 +65,9 @@ strings, which the linker merges for the whole image. The image's strings, in by
 | | Named libraries | Any other, at most |
 |---|---|---:|
 | SHA-256 | orion 5,289; hmac-sha256 3,554 and 3,564 | 88 |
-| ChaCha20-Poly1305 | orion 5,281; kevy-crypto 3,635; rust-bitcoin 3,619; RustCrypto 3,550 | 73 |
-| AES-GCM | RustCrypto aes-gcm 3,657 and 3,683 | 86 |
-| AES-CCM | RustCrypto ccm 3,678 | 37 |
+| ChaCha20-Poly1305 | orion 5,281; kevy-crypto 3,635; rust-bitcoin 3,619 | 73 |
+| AES-GCM | – | 86 |
+| AES-CCM | – | 37 |
 
 The context is the size of the library's own context type. amosnier/sha-2 also needs a 32-byte array of the caller's.
 
@@ -220,8 +220,7 @@ AES-CCM is built on AES, as AES-GCM is, and is checked, timed and shown in the s
 </details>
 
 A length that a library does not take by its own documentation, or that the build of it does not have, is named under the
-host's table and is in no count. That goes for the key, the nonce, the tag, the message and the additional data. RustCrypto's
-ccm fixes the nonce's and the tag's length in the type; the one built here has 13 and 16 bytes.
+host's table and is in no count. That goes for the key, the nonce, the tag, the message and the additional data.
 
 **One configuration of each library** shown is timed: the library's default or, where a library leaves the choice to the
 caller, the one its own protocol layer takes. Its other options for AES, such as smaller tables or assembly, say "supported,
@@ -277,6 +276,7 @@ For SHA-256, quoted as the libraries say it, with the place; none of it was test
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in this kind's method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
+- <span id="log-2026-12-30-not-shown"></span>**2026-12-30**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-29-tiny-crypto-c"></span>**2026-12-29**: tiny-crypto-c 3.0.1 to 4.0.0, the same code in what we build: every image is the same byte for byte, so
   its records stand. Every known answer is given again on the host.
 - <span id="log-2026-12-27-aes-ccm"></span>**2026-12-27**: [AES-CCM](#aes-ccm) beside the three others: one configuration of each of seven libraries. TinyCrypt,

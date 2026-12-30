@@ -751,7 +751,7 @@ def main():
         compare_page("compare.html", open(os.path.join(SITE, "content/compare.html")).read())
         + f'<script type="application/json" id="libdata" data-repo="{conf()["REPO_URL"]}">{data}</script>'
         + f'<script>{page_script("compare.js")}</script>'), "compare",
-        "Compare ring buffer (FIFO) libraries in C, C++ and Rust on Cortex-M0+, M4, M7 and M33: cycles per push and pop, flash, RAM and interrupt stress tests.",
+        "Compare ring buffer (FIFO) libraries in C and C++ on Cortex-M0+, M4, M7 and M33: cycles per push and pop, flash, RAM and interrupt stress tests.",
         dataset=("data/libs.json", ["cycles per push", "cycles per pop", "cycles per byte of a 64-byte block",
                                     "cycles of a zero-copy write and read", "flash bytes", "RAM bytes",
                                     "errors in the interrupt stress tests"]))

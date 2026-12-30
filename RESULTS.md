@@ -89,7 +89,7 @@ The method version and the clock of each board's records ([method version 3](sit
 </details>
 
 <details id="notes-on-the-speed-table" markdown="1">
-<summary><strong>Notes on the speed table</strong>: where the code lies, the call to a library, version 1, the clocks, Rust's <code>memcpy</code>, single-context variants</summary>
+<summary><strong>Notes on the speed table</strong>: where the code lies, the call to a library, version 1, the clocks, single-context variants</summary>
 
 - Where a library's code lies in flash can change a mean: every image is
   built at eight placements (moved by 0, 4 ... 28 bytes) and run twice. About
@@ -123,9 +123,6 @@ The method version and the clock of each board's records ([method version 3](sit
   XIP cache from QSPI flash.
 - The Cortex-M33 and M7 issue some instruction pairs together, so they can
   need fewer cycles than instructions (`firmware/counter-check`).
-- The Rust libraries are linked into the same C firmware and use the C
-  library's `memcpy`
-  ([report](reports/2026-11-13-memcpy-rust.md)).
 - "single-context" variants are the libraries' modes for use without an
   interrupt on the other side, measured for comparison; they are not
   interrupt-safe and not counted in the stress results.
@@ -151,8 +148,7 @@ The method version and the clock of each board's records ([method version 3](sit
 Updated 2026-12-02. Six boards: nRF5340 DK (application core), Raspberry Pi
 Pico 2 (RP2350), NUCLEO-G474RE, NUCLEO-H723ZG, NUCLEO-G0B1RE and SAM D20
 Xplained Pro ([method](site/content/method.md)). Compiler:
-arm-none-eabi-gcc 14.2.1, `-O2 -DNDEBUG`, newlib-nano; the Rust libraries
-with rustc 1.99.1 at the same optimisation level; pinned
+arm-none-eabi-gcc 14.2.1, `-O2 -DNDEBUG`, newlib-nano; pinned
 [toolchain image](toolchain/README.md). All libraries are fetched at the
 commits in [`libs.lock`](firmware/nrf5340-rb-bench/libs.lock), never copied
 into this repo. Every number below comes from a result record in
@@ -222,7 +218,7 @@ the configurations the documentation says nothing on concurrency, so
 their results are what we observed, not a judgement:
 AndersKaloer, which passes, and RT-Thread without a lock. The <!-- v:contract-pass -->25<!-- /v --> include pxq ⚠ in all four
 topologies, with reserve/commit and in its two-core form `Topology::CrossCore`
-(checked again at 1.7.0 on 2026-12-06), heapless, and since 2026-12-09 `Topology::CrossCore`'s MPSC and
+(checked again at 1.7.0 on 2026-12-06), and since 2026-12-09 `Topology::CrossCore`'s MPSC and
 SPMC forms with `OneCoreLock` and lwrb with a PRIMASK lock (checked in MPMC). Per
 configuration: the contract-check column of the
 [comparison](site/content/compare.html).
@@ -379,7 +375,7 @@ are in the test's summaries
 Every library at the pins of
 [`libs.lock`](firmware/nrf5340-rb-bench/libs.lock) at commit
 `3fd09d80f9c2`, among them QuantumLeaps LFRB 4.0.2, rigtorp SPSCQueue
-v2.0.1, polycratia spscring `2cf940c7`, heapless 0.9.4 and
+v2.0.1, polycratia spscring `2cf940c7` and
 pxq 1.7.0. One full pass of the ISR stress test's rotation per board, gcc
 -O2: 17 runs on each board. On the Pico 2 the rotation ran twice (34 runs),
 the second pass with the two sides on its two cores. The SAM D20 ran in
@@ -423,15 +419,14 @@ API has stress runs at this commit on the G474, the H723 and the Pico 2
 only. Details, the speed numbers against the earlier ones and the flash
 writes: [reports/2026-11-20-publication-rerun.md](reports/2026-11-20-publication-rerun.md).
 
-### Five flag sets, Rust libraries, new layout (night 2026-11-13/14)
+### Five flag sets, new layout (night 2026-11-13/14)
 209 valid runs of 211 on the six boards: **no errors in any real library**,
 with five compiler flag sets (`-Os`, `-O3`, `-O2` + LTO, `-O2` + clang and,
-new, `-Os` + LTO) and Rust libraries (heapless spsc::Queue
-among them; 165 to 209 valid runs each, 0 errors). The one
+new, `-Os` + LTO). The one
 run too slow for the time limit and the one probe failure (retried, passed)
 are explained in
 [reports/2026-11-14-night-flags-placement.md](reports/2026-11-14-night-flags-placement.md),
-with the placement experiment for the Rust and multi-producer sets.
+with the placement experiment for the multi-producer set.
 
 ### Interrupt sweep, mutants and wave 4 (night 2026-11-12/13)
 The second night on all six boards added three things to the stress test.
@@ -537,7 +532,6 @@ with overwrite, blocking calls, element types and zero-copy too: the
 | RIOT tsrb | yes | every operation disables interrupts, so several producers/consumers on one core |
 | wizard97 + PRIMASK macros | yes | all public methods atomic (interrupts masked), one core |
 | lwrb | yes | no; its documentation: only with the application's own lock (`docs/user-manual/thread-safety.rst:37-48`); timed so (a PRIMASK lock around every write and read, one core) as its MPSC, SPMC and MPMC modes, in the comparison page's views of them |
-| heapless | yes | another type, `mpmc::Queue`: in the table below |
 | <!-- v:spsc-only -->QP LFRB, micoring, rigtorp, polycratia, rt-spsc, moodycamel<!-- /v --> | yes | no; several say explicitly that two producers corrupt them |
 | Embedded Artistry | threadsafe: yes; basic: not stated | threadsafe: no (one producer and one consumer); basic: not stated |
 | Mbed CE CircularBuffer | "Interrupt safe" (every call in a critical section) | not stated |
@@ -656,8 +650,6 @@ Run once or on some of the boards; each report says what it covers.
   earlier campaigns had them).
 - DMA as the producer on the other four boards; vendor toolchains other
   than ST's.
-- Model checking of heapless `mpmc` (Rust; heapless no longer calls it
-  lock-free [N9]) between threads or cores.
 - More ring-buffer libraries; a suggestion is welcome (see the
   [README](README.md#suggest-a-library)).
 - Repetitions outside the project, of every library (the owner's pxq, ⚠,

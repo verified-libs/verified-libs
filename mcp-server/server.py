@@ -215,7 +215,7 @@ def tool_list(D, version=PROTOCOL_VERSIONS[0]):
                            f"Any case; a part of the name is enough (up to {MAX_DETAIL} matches).",
             "inputSchema": {
                 "type": "object", "additionalProperties": False, "required": ["name"],
-                "properties": {"name": {"type": "string", "description": "A name from list_ring_buffers, or a part of one, e.g. 'lwrb' or 'heapless'."}},
+                "properties": {"name": {"type": "string", "description": "A name from list_ring_buffers, or a part of one, e.g. 'lwrb' or 'micoring'."}},
             },
         },
         {
