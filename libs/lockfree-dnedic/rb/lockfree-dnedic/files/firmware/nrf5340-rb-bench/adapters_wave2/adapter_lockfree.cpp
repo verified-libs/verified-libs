@@ -1,4 +1,4 @@
-/* Adapter: DNedic/lockfree 3.0.1, lockfree::spsc::RingBuf<uint8_t, RB_SLOTS>
+/* Adapter: DNedic/lockfree 3.0.2, lockfree::spsc::RingBuf<uint8_t, RB_SLOTS>
  * (header only, C++11 atomics). The README: "thread and interrupt safe for
  * concurrent use without having to use mutual exclusion mechanisms" in each
  * structure's use case (SPSC here). Write/Read move all bytes or none, so

@@ -1,4 +1,4 @@
-/* DNedic lockfree spsc::BipartiteBuf<T, size> (3.0.1) for the wrap check (tools-v1.10). What it permits: size > 2
+/* DNedic lockfree spsc::BipartiteBuf<T, size> (3.0.2) for the wrap check (tools-v1.10). What it permits: size > 2
  * (bipartite_buf.hpp: static_assert), T trivial (:61), LOCKFREE_CACHE_COHERENT and LOCKFREE_CACHELINE_LENGTH defined
  * by the user (:44-47; false/64 as the benchmark). The indices are reduced at size (bipartite_buf_impl.hpp CalcFree:
  * size - 1 elements free on an empty buffer, wherever the indices are), so a single element always fits below

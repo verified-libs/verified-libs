@@ -1,4 +1,4 @@
-/* DNedic lockfree spsc::RingBuf<T, size> (3.0.1) for the wrap check. What it
+/* DNedic lockfree spsc::RingBuf<T, size> (3.0.2) for the wrap check. What it
  * permits: size > 2 (ring_buf.hpp: static_assert), T trivial, size - 1
  * elements held; LOCKFREE_CACHE_COHERENT true or false and
  * LOCKFREE_CACHELINE_LENGTH, which the user defines (ring_buf.hpp: #error

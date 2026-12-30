@@ -1,4 +1,4 @@
-/* Adapter: DNedic/lockfree 3.0.1, lockfree::spsc::BipartiteBuf<uint8_t, RB_SLOTS> (header only, C++11 atomics;
+/* Adapter: DNedic/lockfree 3.0.2, lockfree::spsc::BipartiteBuf<uint8_t, RB_SLOTS> (header only, C++11 atomics;
  * "Lock-free for single consumer single producer scenarios", lockfree/spsc/bipartite_buf.hpp:6; README.md:25 "whenever
  * there is only one thread/interrupt pushing data and another one retrieving it"). A bipartite buffer hands out linear
  * regions: WriteAcquire(n) returns a region of n free elements or nullptr, ReadAcquire() the readable linear region.

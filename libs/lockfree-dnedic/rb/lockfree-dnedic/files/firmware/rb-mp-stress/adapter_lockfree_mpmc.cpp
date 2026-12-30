@@ -1,4 +1,4 @@
-/* Adapter: DNedic/lockfree 3.0.1, lockfree::mpmc::Queue<uint8_t, RB_SLOTS>
+/* Adapter: DNedic/lockfree 3.0.2, lockfree::mpmc::Queue<uint8_t, RB_SLOTS>
  * (lock-free multi-producer multi-consumer queue; "thread and interrupt
  * safe" in its use case, per the README). It needs compare-and-swap, which
  * ARMv6-M (Cortex-M0+) lacks: there the adapter is all zero and the library
