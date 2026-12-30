@@ -169,11 +169,11 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
 <details id="change-log" markdown="1">
 <summary><strong>Change log</strong>: what changed in the software timers' method, newest first; the changes that concern every kind are in the <a href="changes.html">change log</a></summary>
 
-- <span id="log-PUBDAY-app-timer"></span>**PUBDAY**: app_timer 1.0.1, in four configurations. Three reported bugs are fixed in it
+- <span id="log-2026-12-30-app-timer"></span>**2026-12-30**: app_timer 1.0.1, in four configurations. Three reported bugs are fixed in it
   ([the finding](../../verify/findings/app-timer-counter-turn/README.md)).
-- <span id="log-PUBDAY-new-rows"></span>**PUBDAY**: four new rows: Mbed CE's ticker queue, wheel-machines, and embedded-coro's hard timers and soft
+- <span id="log-2026-12-30-new-rows"></span>**2026-12-30**: four new rows: Mbed CE's ticker queue, wheel-machines, and embedded-coro's hard timers and soft
   timers.
-- <span id="log-PUBDAY-pico2"></span>**PUBDAY**: from tools-v1.21.51 the Pico 2 is swept at 1, 10 and 100 pending alarms with the cache on, and at 1
+- <span id="log-2026-12-30-pico2"></span>**2026-12-30**: from tools-v1.21.51 the Pico 2 is swept at 1, 10 and 100 pending alarms with the cache on, and at 1
   and every 11th cycle with it off, where a call is timed 16 times ([above](#what-differs-per-board)). Rows measured
   before keep what they were measured with, and no library's number changes. The range of our reference without a lock is up
   to 3 cycles wider on the Pico 2, since it is timed in the new rows' images too.
