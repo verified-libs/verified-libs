@@ -1,0 +1,90 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": null,
+ "config": "adapter_coro_timer",
+ "contract": {
+  "C2": {
+   "class": "judged",
+   "note": {
+    "text": "\">0 表示 offset_ms 后首次触发\" (above 0: the first expiry after offset_ms)",
+    "where": "inc/co_timer.h:77 at d2d7b3b"
+   },
+   "quote": ">0 表示 offset_ms 后首次触发",
+   "where": "inc/co_timer.h:77 at d2d7b3b"
+  },
+  "C2a": {
+   "class": "observed",
+   "note": {
+    "text": "\"0 表示立即在下一轮调度触发\" (0: in the next round); no bound on how late. A timer once started stays in the list until co_timer_remove: the walk grows with every timer ever started",
+    "where": "inc/co_timer.h:77; src/co_timer.c:39-52, 77-95 at d2d7b3b"
+   },
+   "quote": "0 表示立即在下一轮调度触发",
+   "where": "inc/co_timer.h:77 at d2d7b3b"
+  },
+  "C3": {
+   "class": "observed",
+   "note": {
+    "text": "by priority (\"0 最高\"), all equal here, and not by due time",
+    "where": "inc/co_timer.h:7, 49 at d2d7b3b"
+   },
+   "quote": "0 最高",
+   "where": "inc/co_timer.h:49 at d2d7b3b"
+  },
+  "stop": {
+   "class": "not applicable (the adapter gives no answer)",
+   "note": {
+    "text": "co_timer_stop: CO_OK or an error of its arguments; not whether the timer was running",
+    "where": "inc/co_timer.h:86-89 at d2d7b3b"
+   },
+   "quote": "暂停软定时器",
+   "where": "inc/co_timer.h:87 at d2d7b3b"
+  }
+ },
+ "cores": {},
+ "full_name": "embedded-coro, soft timers (C)",
+ "id": "coro-timer",
+ "interrupts": null,
+ "kind": "timers",
+ "lang": "C",
+ "licence": "MIT",
+ "name": "embedded-coro, soft timers",
+ "own": false,
+ "scenarios": {
+  "S1": {
+   "class": "not applicable",
+   "note": {
+    "text": "\"运行在主循环调度器上下文\" (they run in the main loop's scheduler)",
+    "where": "inc/co_timer.h:6 at d2d7b3b"
+   },
+   "quote": "运行在主循环调度器上下文",
+   "where": "inc/co_timer.h:6 at d2d7b3b"
+  },
+  "S2": {
+   "class": "outside its documentation",
+   "note": {
+    "text": "nothing about interrupts",
+    "where": "inc/co_timer.h at d2d7b3b (no statement)"
+   }
+  }
+ },
+ "schema": "vl-use/1"
+}

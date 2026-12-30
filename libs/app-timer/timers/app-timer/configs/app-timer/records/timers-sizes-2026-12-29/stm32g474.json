@@ -1,0 +1,296 @@
+{
+ "schema": "timers-sizes/1",
+ "kind": "timers",
+ "board": "stm32g474",
+ "cpu": "cortex-m4",
+ "opt": "-O2",
+ "timer_n": 128,
+ "bench_commit": "24e5dae53a9a",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "app_timer 63f5dce897e2a25d6425f9c83d7c0585b2089e6f"
+ ],
+ "fixed_bytes": 5464,
+ "fixed_sha256": "6b47713bbe7eea0531d0c5b03cf1de05051d1ffb7817bc7af6388a59a46c9562",
+ "null": {
+  "sha256": "c8ded2f0b452b2dac626ce70d429c6b2c7542bfbeede08156e2b8aafea1b4bab",
+  "place": 0,
+  "base": "0x08001000"
+ },
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "rows": {
+  "adapter_app_timer": {
+   "name": "app_timer (C)",
+   "kind": "c",
+   "flash_bytes": 1868,
+   "code_bytes": 1868,
+   "const_bytes": 0,
+   "ram_static_bytes": 72,
+   "ram_per_alarm_bytes": 28,
+   "adapter_per_alarm_bytes": 0,
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128,
+   "apart_not_linked": [],
+   "sections": [
+    [
+     "adapter_app_timer.o",
+     ".bss._active_timers",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss._counts_after_last_start",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss._hw_model",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss._initialized",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss._inside_target_count_reached",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss._last_timer_period",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss._running_timer_count",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss.base",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss.period",
+     4,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss.run_start",
+     8,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss.running",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss.t",
+     3584,
+     "alarm"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".bss.taken",
+     1,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".data.hw",
+     28,
+     "ram"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text._insert_active_timer",
+     176,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text._sync_and_configure_for_head.isra.0",
+     152,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.at_def_init",
+     116,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.at_def_start.part.0",
+     260,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.at_def_stop",
+     184,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.at_def_target_count_reached",
+     352,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.at_expire",
+     16,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.at_init",
+     196,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.at_start",
+     44,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.at_stop",
+     28,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.cb",
+     4,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.hw_arm",
+     64,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.hw_init",
+     4,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.hw_irq",
+     24,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.hw_period",
+     80,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.hw_read",
+     44,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.hw_running",
+     120,
+     "code"
+    ],
+    [
+     "adapter_app_timer.o",
+     ".text.hw_units",
+     4,
+     "code"
+    ]
+   ],
+   "on_boards": true,
+   "images": [
+    {
+     "place": 0,
+     "base": "0x08065000",
+     "sha256": "826b8f081b3b43274c81e9e8446c5e8c0c63307f4e932582821b65065100fbcc",
+     "image_sha256": "bb1dd913ab3a277706e3de3d200cecff9f051f159740b27410a33704106ebe58"
+    },
+    {
+     "place": 4,
+     "base": "0x08069000",
+     "sha256": "ac6de8cb475e3beb16609065dc5028b00d434f3edd60c17bdbca093941d9773a",
+     "image_sha256": "31f9595849f2891131cf5e5d7c591bfcdd9a279efb9de64e532fd0fd04a7a7be"
+    },
+    {
+     "place": 8,
+     "base": "0x0806d000",
+     "sha256": "2d9d44aeb33fc3045dad3876323c0a45f3e1da0b45ef415335677eee38189dad",
+     "image_sha256": "09ea6c794b87900aab3c7c549c7d2565095008f1e65bf3b2698e6091eb4c0974"
+    },
+    {
+     "place": 12,
+     "base": "0x08071000",
+     "sha256": "e6f212b5d3ed74fceaa87eb709617886412c0e26a25d0a04df8973b32cb99e2e",
+     "image_sha256": "737b7460c910043a37d089e0f93f410aa692c378d8c8be39dfaf8f03fd5f6d12"
+    },
+    {
+     "place": 16,
+     "base": "0x08075000",
+     "sha256": "b58d264934655066858bdedc6f61f864b884077e77aea3ad52d7529fecc5a250",
+     "image_sha256": "f01de34de5e5b4b1dae918e2a529886513432f465d5459e49d4a00d206e89322"
+    },
+    {
+     "place": 20,
+     "base": "0x08079000",
+     "sha256": "18a36bc1866381de4208d0c6f4e5af19bdb8eb233eeb6341ced51c8ed45bed77",
+     "image_sha256": "adad6073b9c3ba146691610db4b58d3af0abebd28fcc914d475448a21ea68a20"
+    },
+    {
+     "place": 24,
+     "base": "0x08001000",
+     "sha256": "fb0f96ea1f62353a5284625ebafd8841ed6009fbd2e08891cb72895668f220e5",
+     "image_sha256": "52f00c022ce36d10c288cf10164d16a486552916a9739b82e38a1c3c027135a3"
+    },
+    {
+     "place": 28,
+     "base": "0x08005000",
+     "sha256": "a99a366b0725947c1c0f53ba5ba3a830c21e3604f3b1ad12d77f5abe38c76dda",
+     "image_sha256": "0d7fac2792ead2ea20fd9468a8c6b1210428d8a9c564d5109dc4a8b89675de22"
+    }
+   ]
+  }
+ }
+}

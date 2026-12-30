@@ -1,0 +1,244 @@
+{
+ "bench_commit": "067d32d3b173",
+ "board": "rp2350",
+ "cpu": "cortex-m33",
+ "fixed_bytes": 5480,
+ "fixed_sha256": "8604ddadeec5b2fcf6b38e613d8a4c5cfcb17021e367e3ae344e1fe4fade3b90",
+ "kind": "timers",
+ "libs_pinned": [
+  "equeue 3a8a8b184019dd7ce924b2a681e7f3108dbd9d84"
+ ],
+ "measure": "each configuration's input sections in its image's link map that the null image (bench/null_timer.c) has not, by object and section, at -O2; bench/apart.txt names what is counted apart (alarms per alarm, our adapter's storage per alarm, kernel stubs)",
+ "member_copy": {
+  "kept": "cut to the configuration: rows, libs_pinned",
+  "made_by": "lab/tools/model/shared_copies.py's cut, by hand (as app_timer's, the reviewer's ruling of 2026-12-17)",
+  "of": "records/timers/sizes/rp2350.json of the measuring commit 067d32d3 (bench/costrecords.py sizes; that record is kept nowhere: a library's branch holds only its own records)",
+  "of_sha256": "9df736c4d0c8139382aa896fb4b99afee3f09baa895650c302f93bff96084288"
+ },
+ "null": {
+  "base": "0x10001000",
+  "place": 0,
+  "sha256": "d2739d5cac746221062fb7ae5f2a20b60c7887069509b5c6c22bdcff1d3c052c"
+ },
+ "opt": "-O2",
+ "reference": {
+  "adapter_per_alarm_bytes": 0,
+  "code_bytes": 456,
+  "const_bytes": 0,
+  "flash_bytes": 456,
+  "ram_per_alarm_bytes": 12,
+  "ram_static_bytes": 4,
+  "sections": [
+   [
+    "ref_timer.o",
+    ".bss.head",
+    4,
+    "ram"
+   ],
+   [
+    "ref_timer.o",
+    ".bss.nodes",
+    1536,
+    "alarm"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_expire",
+    108,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_init",
+    52,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_start",
+    176,
+    "code"
+   ],
+   [
+    "ref_timer.o",
+    ".text.ref_stop",
+    120,
+    "code"
+   ]
+  ],
+  "stub_code_bytes": 0,
+  "stub_ram_bytes": 0,
+  "timer_n": 128,
+  "where": "its object (ref_timer.o) in the fixed part of every image: the baseline"
+ },
+ "rows": {
+  "adapter_equeue": {
+   "adapter_per_alarm_bytes": 4,
+   "apart_not_linked": [],
+   "code_bytes": 1152,
+   "const_bytes": 0,
+   "flash_bytes": 1152,
+   "images": [
+    {
+     "base": "0x100b1000",
+     "image_sha256": "053ea6c5592b93b3a6f2984318180369e9e48737d9ffea9569bf10bcf86d6714",
+     "place": 0,
+     "sha256": "97c0c1341996586f805712b673290af07cd0d6d13fee49617c1307ec144827cb"
+    },
+    {
+     "base": "0x10171000",
+     "image_sha256": "e7f71efaf64294aa12fc41308cd2ec18211a39cd9387603ec78055933ec09614",
+     "place": 4,
+     "sha256": "1ce03b40f27846e24f44a5e11eb204126278a53be09b953346347042f51b4f22"
+    },
+    {
+     "base": "0x10175000",
+     "image_sha256": "337115c14b57af81d7b81a1b4dde65c42f52eb2a5bc527642547f22d87e4201c",
+     "place": 8,
+     "sha256": "e8de4d1559a16f29f3289243fbab4857930eb8bd76930cafa9fca58e329fde64"
+    },
+    {
+     "base": "0x10179000",
+     "image_sha256": "05e96b598f943c492389b200ce89476f2d8e5e5f6b7ef7bf36db298c9b73dd96",
+     "place": 12,
+     "sha256": "3d0dcb38d850701f5400fa38e8353f9abe39676bb448fede9eaca7fcbe1a0229"
+    },
+    {
+     "base": "0x10181000",
+     "image_sha256": "c626f42986449e93462dd3cdd7dda1a1d857ca6c39aed65de55c1e699f7f2bef",
+     "place": 16,
+     "sha256": "b44a2e01b0669a81ac909f2433840d0c1ff03320525393f8db929f9251fc91ef"
+    },
+    {
+     "base": "0x10185000",
+     "image_sha256": "f5249bfe348c0122168297becba0b2c3eaf880fd85c7530a12aff9e5b755dba3",
+     "place": 20,
+     "sha256": "712601bf6393e92ed460bcbd40cc06255cffe9a82c0cd2418ba061914c95ac87"
+    },
+    {
+     "base": "0x10189000",
+     "image_sha256": "1f4799cb2997446d6ecaaae0b7393b79aa8afb1dcec5682b63276afc14a04eea",
+     "place": 24,
+     "sha256": "defc8486498faf5b8421094b179e9b7df9074f0aff15f2ed267dd61f7272d911"
+    },
+    {
+     "base": "0x1018d000",
+     "image_sha256": "b535d692056962b0b8e5edc5f9eaf8f099fad7a999647bc4cc95b4b22a0e0153",
+     "place": 28,
+     "sha256": "0894d69be86d7a81d0988becc8474a896b02208989ce719eb9f877d0a2f68e2a"
+    }
+   ],
+   "kind": "c",
+   "name": "equeue (C)",
+   "on_boards": true,
+   "ram_per_alarm_bytes": 44,
+   "ram_static_bytes": 60,
+   "sections": [
+    [
+     "adapter_equeue.o",
+     ".bss.buf",
+     5632,
+     "alarm"
+    ],
+    [
+     "adapter_equeue.o",
+     ".bss.ev",
+     512,
+     "adapter"
+    ],
+    [
+     "adapter_equeue.o",
+     ".bss.q",
+     60,
+     "ram"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.ecallback_dispatch",
+     8,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.eq_cb",
+     4,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.eq_init",
+     104,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.eq_poll",
+     12,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.eq_start",
+     96,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.eq_stop",
+     44,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.equeue_alloc",
+     124,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.equeue_cancel.part.0",
+     148,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.equeue_dealloc",
+     100,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.equeue_dispatch",
+     324,
+     "code"
+    ],
+    [
+     "adapter_equeue.o",
+     ".text.equeue_enqueue",
+     188,
+     "code"
+    ]
+   ],
+   "stub_code_bytes": 0,
+   "stub_ram_bytes": 0,
+   "timer_n": 128
+  }
+ },
+ "schema": "timers-sizes/1",
+ "timer_n": 128,
+ "toolchain": {
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "ubuntu_snapshot": "20261105T000000Z"
+ },
+ "toolchain_image": "verified-libs/toolchain:2026-11-13"
+}

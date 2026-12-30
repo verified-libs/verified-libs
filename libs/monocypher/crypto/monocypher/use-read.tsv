@@ -1,0 +1,9 @@
+# configuration	field	words	where
+adapter_monocypher_chachapoly	licence	Monocypher as a whole is dual-licensed. ... The first licence is a regular 2-clause BSD licence. The second licence is the CC-0 from Creative Commons.	LICENCE.md:1-5 at 4.0.3
+adapter_monocypher_chachapoly	repository	https://github.com/LoupVaillant/Monocypher.git	unit.tsv
+adapter_monocypher_chachapoly	timing	Monocypher runs in “constant time”. There is no flow from secrets to timings. ... The Poly1305 authenticator, X25519, and EdDSA use multiplication. Some older processors do not multiply in constant time. ... In particular, ARM Cortex-M CPUs may lack constant-time multiplication.	doc/intro.3monocypher:246-268 at 4.0.3
+adapter_monocypher_chachapoly	aead-tag-check	crypto_aead_unlock first checks the integrity of an encrypted message. ... Just like crypto_aead_unlock, crypto_aead_read first checks the integrity of the encrypted chunk, then returns -1 immediately if it has been corrupted.	doc/crypto_aead_lock.3monocypher at 4.0.3
+adapter_monocypher_chachapoly	aead-after-refusal	If it has been corrupted, crypto_aead_unlock does nothing and returns -1 immediately. ... plain_text does not need to be wiped if the decryption fails.	doc/crypto_aead_lock.3monocypher at 4.0.3
+adapter_monocypher_chachapoly	aead-buffers	The cipher_text and plain_text arguments may point to the same buffer for in-place encryption. Otherwise, the buffers they point to must not overlap.	doc/crypto_aead_lock.3monocypher at 4.0.3
+adapter_monocypher_chachapoly	aead-added	crypto_aead_init_ietf before and crypto_wipe of the context after each message, as the library's own crypto_aead_lock does	kinds/crypto/adapter_monocypher_chachapoly.c
+adapter_monocypher_chachapoly	library	Monocypher	unit.tsv

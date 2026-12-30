@@ -1,0 +1,74 @@
+{
+ "aead": {
+  "added": {
+   "text": "the crate's own types for key, nonce and tag are made from the bytes in each call, and the tag is copied out",
+   "where": "kinds/crypto/rust/orion_aead/src/lib.rs"
+  },
+  "after_refusal": {
+   "text": "Verify authenticity of tag and decrypt bytes in-place if successful.",
+   "where": "src/hazardous/aead/chacha20poly1305.rs:271-272 (orion 0.18.2)"
+  },
+  "buffers": {
+   "text": "Encrypt bytes in-place and return the authentication Tag.",
+   "where": "src/hazardous/aead/chacha20poly1305.rs:201 (orion 0.18.2)"
+  },
+  "buffers_note": {
+   "text": "seal and open into a second buffer exist too, with the tag behind the ciphertext in one buffer; they are not timed here",
+   "where": "src/hazardous/aead/chacha20poly1305.rs (orion 0.18.2)"
+  },
+  "tag_check": {
+   "text": "Verify authenticity of tag and decrypt bytes in-place if successful.",
+   "where": "src/hazardous/aead/chacha20poly1305.rs:271-272 (orion 0.18.2)"
+  }
+ },
+ "after_refusal": "untouched",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "in-place",
+ "config": "adapter_orion_chachapoly",
+ "documented_timing": {
+  "note": "the targets named there are x86_64-unknown-linux-gnu, aarch64-unknown-none and thumbv7em-none-eabihf (Cortex-M4/M7); Cortex-M0+ is checked for information only, Cortex-M33 is not named",
+  "quote": "CI checks the release machine code of Orion with ... to ensure no variable-time code is introduced in secret-dependent code. The following targets fail CI when a leak is found.",
+  "where": "SECURITY.md:25 (orion 0.18.2)"
+ },
+ "full_name": "orion hazardous::aead::chacha20poly1305 (Rust)",
+ "id": "orion-chachapoly",
+ "key_lens": [
+  32
+ ],
+ "key_setup": false,
+ "kind": "crypto",
+ "lang": "Rust",
+ "library": "orion",
+ "licence": "MIT",
+ "nonce_lens": [
+  12
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "chacha20-poly1305",
+ "repository": "https://github.com/orion-rs/orion",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "board": "host",
+ "config": "wolfssl-ccm",
+ "cores": 1,
+ "date": "2026-12-27",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "host": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/wolfssl/crypto/wolfssl/configs/wolfssl-ccm/records/crypto-host-2026-12-27/host.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.45",
+ "values": {
+  "not_taken": [
+   {
+    "name": "Wycheproof, other lengths",
+    "vectors": 66,
+    "why": "a nonce or tag length AES-CCM does not have"
+   },
+   {
+    "name": "too long for the nonce",
+    "vectors": 8,
+    "why": "a message longer than its nonce allows, where the library documents no refusal"
+   },
+   {
+    "name": "in place",
+    "vectors": 1609,
+    "why": "the library's own words do not say that it seals in place"
+   },
+   {
+    "name": "streamed",
+    "vectors": 2814,
+    "why": "the library has no streamed form"
+   }
+  ],
+  "pass": true,
+  "refused_output": "zeroed",
+  "sets": [
+   {
+    "name": "Wycheproof, valid",
+    "passed": 405,
+    "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 405
+   },
+   {
+    "name": "Wycheproof, changed tags",
+    "passed": 81,
+    "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 81
+   },
+   {
+    "name": "NIST CAVP, encrypt",
+    "passed": 2160,
+    "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 2160
+   },
+   {
+    "name": "NIST CAVP, decrypt",
+    "passed": 720,
+    "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 720
+   },
+   {
+    "name": "nonce and tag lengths",
+    "passed": 15876,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 15876
+   },
+   {
+    "name": "long messages",
+    "passed": 12,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 12
+   },
+   {
+    "name": "long additional data",
+    "passed": 12,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 12
+   },
+   {
+    "name": "generated lengths",
+    "passed": 1609,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 1609
+   },
+   {
+    "name": "refusals",
+    "passed": 634,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 634
+   },
+   {
+    "name": "pointer offsets and repeated calls",
+    "passed": 462,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 462
+   }
+  ]
+ }
+}

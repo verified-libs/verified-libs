@@ -1,0 +1,19 @@
+# the declared use and page facts of the timers configurations (2026-12-12): configuration (adapter), field, quoted words, where; each point: the documented words and source, then its class (as kinds/timers/claims.tsv); read by write_configs.py --kind timers
+adapter_mbed_ticker	contract-C2-note	nothing stated: never early is judged	hal/include/hal/ticker_api.h at 016ad04 (no statement)
+adapter_mbed_ticker	contract-C2-class	judged	-
+adapter_mbed_ticker	contract-C2a	The event will be executed in timestamp - ticker_read_us() us.	hal/include/hal/ticker_api.h:200 at 016ad04
+adapter_mbed_ticker	contract-C2a-note	ticker_insert_event_us: "The event will be executed in timestamp - ticker_read_us() us"; no bound on how late	hal/include/hal/ticker_api.h:200 at 016ad04
+adapter_mbed_ticker	contract-C2a-class	observed	-
+adapter_mbed_ticker	contract-C3-note	nothing stated	hal/include/hal/ticker_api.h at 016ad04 (no statement)
+adapter_mbed_ticker	contract-C3-class	observed	-
+adapter_mbed_ticker	contract-stop	Remove an event from the queue	hal/include/hal/ticker_api.h:171 at 016ad04
+adapter_mbed_ticker	contract-stop-note	ticker_remove_event returns nothing: "Remove an event from the queue"	hal/include/hal/ticker_api.h:171-176 at 016ad04
+adapter_mbed_ticker	contract-stop-class	not applicable (the adapter gives no answer)	-
+adapter_mbed_ticker	scenario-S1	Synchronization level: Interrupt safe	drivers/include/drivers/Timeout.h:34 at 016ad04
+adapter_mbed_ticker	scenario-S1-note	"IRQ handler that goes through the events to trigger overdue events"; Timeout: "Synchronization level: Interrupt safe"	hal/include/hal/ticker_api.h:165; drivers/include/drivers/Timeout.h:34 at 016ad04
+adapter_mbed_ticker	scenario-S1-class	within its documentation	-
+adapter_mbed_ticker	scenario-S2	Synchronization level: Interrupt safe	drivers/include/drivers/TimerEvent.h:35 at 016ad04
+adapter_mbed_ticker	scenario-S2-note	Timeout and TimerEvent, whose calls these are: "Synchronization level: Interrupt safe"	drivers/include/drivers/Timeout.h:34; drivers/include/drivers/TimerEvent.h:35 at 016ad04
+adapter_mbed_ticker	scenario-S2-class	within its documentation	-
+adapter_mbed_ticker	masks	takes interrupts off as built (its port, driver or library)	platform/source/mbed_critical.c (core_util_critical_section_enter); our port kinds/timers/adapter_mbed_ticker.c at 016ad04
+adapter_mbed_ticker	licence	Apache-2.0	hal/source/mbed_ticker_api.c:3 at 016ad04

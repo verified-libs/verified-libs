@@ -1,0 +1,64 @@
+{
+ "schema": "vl-page-frag/1",
+ "file": "site/data/capabilities.json",
+ "at": "configurations",
+ "entries": [
+  [
+   "000320",
+   "Mbed CE CircularBuffer (C++)",
+   {
+    "two_cores": {
+     "value": "not stated",
+     "where": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "several": {
+     "value": "not stated",
+     "where": "platform/include/platform/CircularBuffer.h:65"
+    },
+    "overwrite": {
+     "value": "this configuration",
+     "where": "platform/include/platform/CircularBuffer.h:89, :110, :158",
+     "text": "push “overwrites the buffer if it's full”",
+     "tested": "wrap check"
+    },
+    "blocking": {
+     "value": "no",
+     "where": "platform/include/platform/CircularBuffer.h:167-172",
+     "by": "calls",
+     "text": "its calls return at once"
+    },
+    "element_types": {
+     "value": "this configuration",
+     "where": "platform/include/platform/CircularBuffer.h:63-68",
+     "text": "template parameter T",
+     "tested": "wrap check"
+    },
+    "zero_copy": {
+     "value": "not stated",
+     "where": "platform/include/platform/CircularBuffer.h"
+    },
+    "library": "Mbed CE CircularBuffer",
+    "also_offers": [
+     {
+      "what": "push overwrites when full",
+      "kind": "overwrite",
+      "where": "platform/include/platform/CircularBuffer.h:89-108",
+      "tested": "wrap check"
+     },
+     {
+      "what": "CounterType (unsigned char to unsigned long long)",
+      "kind": "cost option",
+      "where": "platform/include/platform/CircularBuffer.h:73-82",
+      "tested": "wrap check"
+     },
+     {
+      "what": "element types beyond bytes",
+      "kind": "element types",
+      "where": "platform/include/platform/CircularBuffer.h:68",
+      "tested": "wrap check"
+     }
+    ]
+   }
+  ]
+ ]
+}

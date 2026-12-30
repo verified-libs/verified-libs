@@ -1,0 +1,85 @@
+<!-- kind chooser -->
+<h1>Compare embedded ring buffers by what matters to you</h1>
+<p>Ring buffer (FIFO) libraries in C and C++, compared side by side on Cortex-M0+, M4, M7 and M33 microcontrollers.
+For each: the cycles of a push and a pop, the flash and RAM it takes, and the errors found in the interrupt stress tests.
+More: <a href="results.html">all results</a>,
+<a href="method.html">the method</a>, <a href="capabilities.html">what each library offers</a>.</p>
+<noscript><p><strong>This page needs JavaScript.</strong> The same numbers are in the tables on the
+<a href="results.html">Results</a> page.</p></noscript>
+<form class="cmp" onsubmit="return false">
+<div class="pick">
+<div class="pick-row"><span class="pick-label" id="pl-board">Board</span><div class="seg" data-for="cmp-board" role="group" aria-labelledby="pl-board"></div><label class="vh">Numbers from <select id="cmp-board"></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-cores">Cores</span><div class="seg" data-for="cmp-cores" role="group" aria-labelledby="pl-cores"></div><label class="vh">Cores <select id="cmp-cores"><option value="">any</option>
+<option value="1">one core (interrupt and main loop)</option>
+<option value="2">two cores (documented for it)</option></select></label></div>
+<div class="pick-row"><span class="pick-label" id="pl-topo">Producers and consumers</span><div class="seg" data-for="cmp-topo" role="group" aria-labelledby="pl-topo"></div><label class="vh">Producers and consumers <select id="cmp-topo"><option value="">any</option>
+<option value="SPSC">SPSC: one producer, one consumer</option>
+<option value="MPSC">MPSC: several producers, one consumer</option>
+<option value="SPMC">SPMC: one producer, several consumers</option>
+<option value="MPMC">MPMC: several of both</option></select></label></div>
+</div>
+<div class="filters"><span class="pick-label">Requirements</span>
+<label class="chip"><input type="checkbox" id="f-clean"> 0 errors in the stress tests (all boards)</label>
+<label class="chip"><input type="checkbox" id="f-nosingle"> hide configurations without documented interrupt use</label>
+<label class="chip"><input type="checkbox" id="f-permissive"> permissive licence (MIT, BSD, Apache-2.0, CC0)</label>
+<label class="chip"><input type="checkbox" id="f-block"> block API measured</label>
+<label class="chip"><input type="checkbox" id="f-zc"> has a zero-copy API (for DMA)</label>
+<label class="chip"><input type="checkbox" id="f-genmc"> model-checked (GenMC pass)</label>
+<label class="chip"><input type="checkbox" id="f-contract"> passes the one-core contract check</label>
+<label class="chip">Language <select id="cmp-lang"><option value="">any</option><option value="C">C</option><option value="C++">C++</option></select></label>
+</div>
+<details class="weights" open><summary>Weights (0 = ignore, 10 = most important)</summary>
+<div class="wbox" id="cmp-weights"></div>
+<button type="button" id="cmp-reset">Reset weights and filters</button>
+</details>
+</form>
+<details id="how-to-read"><summary><strong>How to read this page</strong></summary>
+<ul>
+<li>A row is one configuration as measured; the same library used another way is another row. "more" under its name has
+the version, the licence, and what its documentation declares.</li>
+<li>Correctness is not a weight. The rows stand in groups: 0 errors, not stress-tested yet, no interrupt use documented,
+errors, supported but not tested. Rows without documented interrupt use are
+hidden until you clear that box.</li>
+<li>"Not tested": documented, but no result yet. It does not mean 0 errors. "Not applicable": not documented.</li>
+<li>ISR, 2 IRQ and 2 cores are stress tests on this board: one interrupt, two interrupts, two cores. Contract is a check
+on our PC, one core only.</li>
+<li>⚠: a library by the project owner (<a href="method.html#conflict-of-interest">conflict of interest</a>).</li>
+</ul>
+</details>
+<p id="cmp-count" class="mute" aria-live="polite"></p>
+<p class="mklegend"><span class="mk mk-ok"><i></i>0 errors</span><span class="mk mk-bad"><i></i>errors</span><span class="mk mk-nt"><i></i>not tested</span><span class="mk"><span class="mk-na">–</span>&nbsp;not applicable</span><span>· “more” under a name: the counts, licence, sizes</span></p>
+<div class="tw wide"><table id="cmp-table" class="cmp shorth wide1" data-compact="name|?score|push|pop|mk-isr|mk-two|mk-xc"></table></div>
+<div style="overflow-wrap:anywhere">
+<details id="where-these-numbers-come-from"><summary><strong>Where these numbers come from</strong></summary>
+<ul id="cmp-src"></ul>
+</details>
+<details id="producers-consumers-and-cores"><summary><strong>Producers, consumers and cores</strong></summary>
+<p>Every speed is one caller at a time: it shows what the protection costs, not the throughput when several compete. With
+several consumers on two cores, the stress test checks that every value is taken as often as it was put, not the order
+(<a href="method.html#isr-stress-test">method</a>).</p>
+</details>
+<details id="the-result-columns"><summary><strong>The result columns</strong></summary>
+<p>A count is the newest campaign's valid runs. GenMC checks C11 and C++ atomics between threads; it cannot judge a library
+that relies on one core. The contract check can, but it does not see what a compiler for the board makes of the code, or
+two cores (<a href="method.html#model-checking">method</a>).</p>
+</details>
+<details id="the-speeds"><summary><strong>The speeds</strong></summary>
+<p>The small numbers under a speed are the lowest and highest mean over eight placements of the code, in two passes. Ranges
+that overlap are not measurably different on that board, and another build can land outside them. On a core with a cache
+this is the best case. A library that is inlined pays no call (<a href="method.html#benchmark">method</a>).</p>
+</details>
+<details id="code-and-ram"><summary><strong>Code and RAM</strong></summary>
+<p>What our use of the library adds to a firmware, with a buffer of 127 or 128 bytes. "+ heap": the buffer is allocated at
+start-up and is not in the RAM number
+(<a href="method.html#code-and-ram">method</a>).</p>
+</details>
+<details id="how-the-score-is-computed"><summary><strong>How the score is computed</strong></summary>
+<p>For each speed with a weight a row gets the board's fastest value divided by its own; the score is the weighted mean of
+these, times 100. It says nothing about correctness, code size, RAM, API or licence
+(<a href="method.html#the-comparison-pages-score">method</a>).</p>
+</details>
+<details id="the-same-table-without-a-browser"><summary><strong>The same table without a browser</strong></summary>
+<p>As one file, <a href="data/libs.json">data/libs.json</a>, and as tools for an AI agent: the
+<a href="mcp-server.html">MCP server</a>.</p>
+</details>
+</div>

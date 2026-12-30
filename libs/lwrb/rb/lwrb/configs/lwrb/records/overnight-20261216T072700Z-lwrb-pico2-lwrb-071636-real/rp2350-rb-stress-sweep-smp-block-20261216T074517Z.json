@@ -1,0 +1,206 @@
+{
+ "schema": "nrf5340-rb-stress/0.2",
+ "transfers": 0,
+ "params": {
+  "main_seed": "0x6372bd96",
+  "cache_on": true,
+  "code_in_sram": true,
+  "board_id": 6,
+  "board_decoded": "Raspberry Pi Pico 2 H (RP2350A, Cortex-M33)",
+  "clock_hz": 150000000
+ },
+ "libs": [
+  {
+   "name": "lwrb (C)",
+   "isr_to_main": {
+    "transferred": 7362957,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 106571,
+    "empty_events": 77092,
+    "irqs": 1047911,
+    "trials": 1047911,
+    "interrupted_during_call": 926401,
+    "sweeps": 1280,
+    "mean_last_delay_cycles": 818.7,
+    "count_mismatches": 0,
+    "count_bytes_lost": 0,
+    "count_bytes_extra": 0
+   },
+   "main_to_isr": {
+    "transferred": 6122625,
+    "errors": 0,
+    "first_error_at": 0,
+    "first_error_got": 0,
+    "first_error_want": 0,
+    "full_events": 87789,
+    "empty_events": 116696,
+    "irqs": 928779,
+    "trials": 928779,
+    "interrupted_during_call": 851053,
+    "sweeps": 1280,
+    "mean_last_delay_cycles": 725.6,
+    "count_mismatches": 0,
+    "count_bytes_lost": 0,
+    "count_bytes_extra": 0
+   },
+   "capacity_bytes": 127,
+   "n/a": false
+  },
+  {
+   "name": "broken (negative control)",
+   "isr_to_main": {
+    "transferred": 6921224,
+    "errors": 90068,
+    "first_error_at": 602,
+    "first_error_got": 218,
+    "first_error_want": 90,
+    "full_events": 87302,
+    "empty_events": 42790,
+    "irqs": 953868,
+    "trials": 953868,
+    "interrupted_during_call": 801810,
+    "sweeps": 1280,
+    "mean_last_delay_cycles": 745.2,
+    "count_mismatches": 0,
+    "count_bytes_lost": 0,
+    "count_bytes_extra": 0
+   },
+   "main_to_isr": {
+    "transferred": 7180145,
+    "errors": 143044,
+    "first_error_at": 3346,
+    "first_error_got": 146,
+    "first_error_want": 18,
+    "full_events": 103097,
+    "empty_events": 99375,
+    "irqs": 1079135,
+    "trials": 1079135,
+    "interrupted_during_call": 975464,
+    "sweeps": 1280,
+    "mean_last_delay_cycles": 843.1,
+    "count_mismatches": 0,
+    "count_bytes_lost": 0,
+    "count_bytes_extra": 0
+   },
+   "capacity_bytes": 127,
+   "n/a": false
+  }
+ ],
+ "time": "2026-12-16T07:45:17Z",
+ "host": "lib-lab1",
+ "board": "Raspberry Pi Pico 2 H",
+ "core": "RP2350 Cortex-M33, 150 MHz",
+ "per_lib": {
+  "one_library_per_reset": true,
+  "control": "uart",
+  "results_read": "uart_dump",
+  "limit_s": 1800,
+  "unfinished": [],
+  "not_run": [],
+  "bundle_of_libs": true,
+  "bundle_libs": [
+   1,
+   35
+  ]
+ },
+ "params_at_runtime": true,
+ "run_params": "go mode=2 sweep=1 smp=1 main_seed=0x6372bd96 isr_seed=0x65d67fef cache=1 reps=256",
+ "run_params_confirmed": "VLS go mode=0x00000002 sweep=0x00000001 smp=0x00000001 main_seed=0x6372bd96 isr_seed=0x65d67fef prescaler=0x00000000 cache=0x00000001 transfers=0x000493e0 reps=0x00000100",
+ "images": {
+  "kind": "per_library",
+  "select_addr": "0x400d800c",
+  "align": 4096,
+  "boot_len": 4096,
+  "bundles": [
+   {
+    "bundle": 0,
+    "sha256": "b5f0b4c9079bb997cbed2823fcd3d8e8cb6cd4f5ef927664a185a03fd2b0c549",
+    "boot_sha256": "64b6f768e2e1bf011a96b19e9b1a26d17c2de2dd6a609fb70fc591c3bbad5b9b",
+    "flash_bytes": 26436,
+    "libs": [
+     1,
+     35
+    ]
+   }
+  ],
+  "libs": {
+   "1": {
+    "sha256": "72f12f830db846dd4452bf4a279f643d96a4fa6a1c249a15512098a0c93df30c",
+    "image_sha256": "7d183c275a777d2954c3928a2f51adf2e4962cdcaf07a235d39ad864668bc128",
+    "base": "0x10001000",
+    "bytes": 10624,
+    "bundle": 0,
+    "dir": null
+   },
+   "35": {
+    "sha256": "7f6f1a20274525a5b9ec4dd1d00f16772ccf50fa35368cd8720847ef42d7a42f",
+    "image_sha256": "4de5aa9144f1d4dee7118775ac129dab3944231bb168ca0f7119d6c6e72a2c67",
+    "base": "0x10004000",
+    "bytes": 10052,
+    "bundle": 0,
+    "dir": null
+   }
+  }
+ },
+ "build_flags": "",
+ "code_location": "sram",
+ "opt": "-O2",
+ "lto": false,
+ "compiler_libs": "gcc",
+ "fw_sha256": "eeed683a7ffdcd4d68254c7d269aa441dafe2d362547f9b9b8ac012da9820f9a",
+ "source_commit": "4f6e1f106f53",
+ "probe_rs": "probe-rs 0.32.0 (git commit: 48f5e4d)",
+ "toolchain_image": "verified-libs/toolchain:2026-11-13",
+ "toolchain": {
+  "base_image": "docker.io/library/ubuntu:26.04@sha256:157dc3d6e4a3e4f2c68d12df9df9ed6e808b59af6d4c3757b432b4f519916725",
+  "ubuntu_snapshot": "20261105T000000Z",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "arm_none_eabi_gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+  "cbmc": "6.6.0 (cbmc-6.6.0)",
+  "genmc": "GenMC (https://plv.mpi-sws.org/genmc): (fab5bba7d9efaf76990227c2f59d62c11c7ea2a3)",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "rustc_nightly": "rustc 1.101.0-nightly (2d20b42b8 2026-11-04)",
+  "miri": "miri 0.1.0 (2d20b42b88 2026-11-04)",
+  "rust_targets": "thumbv6m-none-eabi thumbv7em-none-eabi thumbv7em-none-eabihf thumbv8m.main-none-eabi ",
+  "added_2026_11_13": "rust-std thumbv7em-none-eabi, thumbv8m.main-none-eabi"
+ },
+ "libs_pinned": [
+  "lwrb b8534fd15925"
+ ],
+ "record_form": 2,
+ "sweep": {
+  "start_positions": 256,
+  "fill_states": [
+   "empty",
+   "1 byte",
+   "half",
+   "full - 1",
+   "full"
+  ],
+  "coverage_base": null,
+  "pcs_outside_bitmap": 0,
+  "pcs_interrupted": 0,
+  "coverage": "n/a: SMP sweep (the other side runs on core 1)",
+  "interrupts_per_call": 1
+ },
+ "mode": "blocks (push_n/pop_n; 1-16 bytes per call in main, 1-4 in the ISR); SMP: the other side runs on core 1 (no interrupt; 'irqs' = core-1 loop turns); SMP sweep: core 1 makes one call per trial, 0, 1, 2 ... delay steps (about one cycle each) after the start, 5 fill states x 256 start positions ('irqs' = trials)",
+ "smp": true,
+ "starved": [],
+ "did_not_finish": [],
+ "not_run": [],
+ "partial": false,
+ "mutants_caught": {},
+ "member_copy": {
+  "of": "rp2350-rb-stress-sweep-smp-block-20261216T074517Z.json",
+  "of_sha256": "005c8616cc1eca69272d73f70f5777bfddc01b6459ebfad3e3e10d743c56e162",
+  "kept": [
+   1,
+   35
+  ],
+  "made_by": "firmware/common/member_record.py"
+ }
+}
