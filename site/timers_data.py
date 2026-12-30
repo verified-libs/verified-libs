@@ -177,6 +177,8 @@ def data(root=ROOT):
         c["use"]["boards"] = [{"id": x["id"], "why": x.get("why")} for x in use.get("boards") or []]
         c["notes"] = [{"text": config_files.note_text(n["text"], ROOT), "md": n["text"], "where": n["where"]}
                       for n in use.get("notes") or []]
+        if use["config"] in t.FLASH_NOTE:   # in the row's "more", on the comparison page and in the MCP server
+            c["notes"].append({"text": t.FLASH_NOTE[use["config"]], "md": t.FLASH_NOTE[use["config"]], "where": ""})
         configs.append(c)
         if not mine:   # what each library documents of each point: the results page's table
             for k, v in list((use.get("contract") or {}).items()) + list((use.get("scenarios") or {}).items()):

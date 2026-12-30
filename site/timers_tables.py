@@ -61,6 +61,9 @@ CLASS_TEXT = {"within": "within its documentation", "ours": "ours", "control": "
               "outside": "outside its documentation"}
 # the points of a use file's contract as the page names them
 POINT_TEXT = {"stop": "stop's answer"}
+# what a reader needs to know of a configuration's flash, said wherever its flash is shown
+FLASH_NOTE = {"adapter_wheel_machines": "8,080 bytes of the flash are the empty wheel for 128 alarms, which our adapter "
+                                        "copies into RAM at the start."}
 
 
 def size_cells(z):
@@ -219,6 +222,9 @@ def sizes_block(D, page_dir):
             name = SIZE_REF_NAME if a == "adapter_ref" else names[a]
             body.append(f"| [{name}]({os.path.relpath(c['record'], page_dir)}) |{tc(a)} {c['flash']} | {c['ram_static']} | {c['ram_per_alarm']} | {c['stubs']} |")
         body.append("")
+        for x in z["rows"]:
+            if x in FLASH_NOTE:
+                body += [f"{names[x]}: {FLASH_NOTE[x]}", ""]
         lines += fold(slug(board) + "-bytes", f"<strong>{board}</strong>: flash and RAM", body)
     return "\n".join(lines)
 
@@ -374,6 +380,7 @@ def library_part(D, cs, name):
     less = [f"The interrupt sweep on the {' and the '.join(bs)}: {s}" + (f"; the {THINNED_WAIT}." if thin else ".")
             for (s, thin), bs in less.items()]
     left = sorted({D["cycles"][b]["not_timed"][a] or f"{nm[a]} is not timed per call" for b in D["cycles"] for a in ids if a in D["cycles"][b]["not_timed"]})
+    flash = [f"{nm[a]}: {FLASH_NOTE[a]}" for a in ids if a in FLASH_NOTE and any(a in z["rows"] for z in D["sizes"].values())]
     return [{"what": "software timers", "name": "Software timers", "lead": [],
              "intro": "What the library documents, with an interrupt at every cycle of a start or a stop. A point it documents is judged; "
                       "a point it says nothing about is only observed and reported.",
@@ -383,7 +390,7 @@ def library_part(D, cs, name):
                                            "Kernel stubs, counted apart (bytes)", "Record"], sizes),
                         ("Cycles per call", ["Board", "Configuration", "Operation"] + ns + ["Record"], cycles),
                         ("What the library documents", ["Configuration", "Point", "What it documents", "Source", "Class"], said)],
-             "after": less + [f"Not timed: {x}." for x in left], "built": P.built(cs, name)}]
+             "after": flash + less + [f"Not timed: {x}." for x in left], "built": P.built(cs, name)}]
 
 
 if __name__ == "__main__":
