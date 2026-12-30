@@ -73,6 +73,21 @@ def head_words():
 
 
 OPS = {1: "expire", 2: "start", 3: "stop"}   # trial.h enum op
+NS = (1, 10, 100)                            # main.c NS
+
+
+def swept(version, n_max):
+    """what was swept per cache state, from the block's version word and n_max (main.c RESULT_VERSION): the numbers of
+    pending alarms, and the step between the places tried (1: an interrupt at every cycle). Version 1: the same with
+    the cache off and on. Version 2 (the Raspberry Pi Pico 2 from tools-v1.21.51): with the cache off 1 pending alarm
+    and the step in the word's high half."""
+    if version == 1:
+        off, step = n_max, 1
+    elif version & 0xffff == 2 and version >> 16 > 1:
+        off, step = 1, version >> 16
+    else:
+        raise ValueError(f"result version {version:#x}, not 1 or 2 with a step")
+    return {"off": {"n": [n for n in NS if n <= off], "step": step}, "on": {"n": [n for n in NS if n <= n_max], "step": 1}}
 
 
 def decode(words, adapter):
@@ -103,6 +118,7 @@ def decode(words, adapter):
     if out["magic"] != MAGIC:
         raise ValueError(f"magic {out['magic']:#x}, not VLT1")
     out["adapter"] = adapter
+    out["swept"] = swept(out["version"], out["n_max"])
     out["class"] = {"S1": CLASSES[out["s1_class"]], "S2": CLASSES[out["s2_class"]]}
     out["cov_bitmap"] = out.pop("cov")
     out["coverage_bits"] = sum(bin(w).count("1") for w in out["cov_bitmap"])
@@ -125,8 +141,9 @@ def judge_one(res, scen):
     inside = sum(c["inside"] for c in blocks)
     if not res["done"] or not inside:
         return "incomplete"
-    if k == "control":
-        return "caught" if seen else "NOT CAUGHT"
+    if k == "control":   # where a cache state's places are thinned (swept), caught in each cache state by itself
+        apart = any(s["step"] > 1 for s in res.get("swept", {}).values())
+        return "caught" if (all(sum(c["faults"].values()) for c in blocks) if apart else seen) else "NOT CAUGHT"
     if k == "outside":
         return (f"outside its documentation; observed in {seen} of {trials} trials: "
                 + "; ".join(sorted({t for c in blocks for t in c["faults"]}))) if seen else \
