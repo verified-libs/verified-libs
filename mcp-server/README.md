@@ -82,4 +82,4 @@ python3 -m unittest discover -s mcp-server/tests
 ```
 
 They run the server as a client would, and compare every kind's answers with the website's own script. That comparison
-needs `gjs` and is skipped without it. This is version 0.34.0.
+needs `gjs` and is skipped without it. This is version 0.35.0.

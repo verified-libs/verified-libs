@@ -175,7 +175,8 @@ kernel stubs, language, licence and the API are not in it, nor how accurate a ti
   timers.
 - <span id="log-PUBDAY-pico2"></span>**PUBDAY**: from tools-v1.21.51 the Pico 2 is swept at 1, 10 and 100 pending alarms with the cache on, and at 1
   and every 11th cycle with it off, where a call is timed 16 times ([above](#what-differs-per-board)). Rows measured
-  before keep what they were measured with. No earlier number changes.
+  before keep what they were measured with, and no library's number changes. The range of our reference without a lock is up
+  to 3 cycles wider on the Pico 2, since it is timed in the new rows' images too.
 - <span id="log-2026-12-29-not-shown"></span>**2026-12-29**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-28-not-shown"></span>**2026-12-28**: fewer rows in the tables, the comparison and the counts. No other number changes.
 - <span id="log-2026-12-27-not-shown"></span>**2026-12-27**: fewer rows in the tables, the comparison and the counts. No other number changes.
