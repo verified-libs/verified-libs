@@ -1,359 +1,64 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-57. Made by site/gate/ptc_list.py from the trees'
+# drops or changes, and why. Previous tree: release-58. Made by site/gate/ptc_list.py from the trees'
 # RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
 # path	dropped|changed	reason
-LAYOUT.md	changed	tools tools-v1.21.49: Stress images: the rules that build one library's objects belong to that library's part
-RELEASE	changed	what went in: tools tools-v1.21.49, the site ba6e1fc7cf27, libraries at a new commit: acecrc at tools-v1.21.48, anders-ringbuffer at tools-v1.21.48, arduino at tools-v1.21.48, atomic-pool at tools-v1.21.48, c-allocator at tools-v1.21.48, cmsis-rtx-mempool at tools-v1.21.48, crc-rs at tools-v1.21.48, crcany at tools-v1.21.48, crcpp at tools-v1.21.48, deaod-spsc-queue at tools-v1.21.48, embassy at tools-v1.21.48, etl at tools-v1.21.48, heapless at tools-v1.21.48, libcrc at tools-v1.21.48, lwip at tools-v1.21.48, lwrb at tools-v1.21.48, mbed-ce at tools-v1.21.48, memorypool at tools-v1.21.48, micoring at tools-v1.21.48, micropb-cpp at tools-v1.21.48, moodycamel-rwq at tools-v1.21.48, multitimer at tools-v1.21.48, nanopb at tools-v1.21.48, pbview at tools-v1.21.48, polycratia-spscring at tools-v1.21.48, pxq-ringbuffer-cortex at tools-v1.21.48, qp-lfrb at tools-v1.21.48, rigtorp-spscqueue at tools-v1.21.48, riot at tools-v1.21.48, roo_pb at tools-v1.21.48, rt-spsc at tools-v1.21.48, rt-thread at tools-v1.21.48, threadx at tools-v1.21.48, tiny-crypto-c at tools-v1.21.48, wizard97-ringbuf at tools-v1.21.48, zlib at tools-v1.21.48; libraries gone: bbqueue, contiki-ng, freertos-kernel, zephyr; the others as in release-57
-RESULTS.md	changed	site: RESULTS.md, contract check: two words that counted more libraries than are left (and 4 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-firmware/common/nrf5340/nrf5340_xcore_app.ld	dropped	tools tools-v1.21.47: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/common/nrf5340net/nrf5340_xcore_net.ld	dropped	tools tools-v1.21.47: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/common/nrf5340net/startup_net.c	dropped	tools tools-v1.21.47: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/nrf5340-rb-bench/Makefile	changed	lib freertos-kernel: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/adapters_own/adapter_freertos_sb_crit.c	dropped	lib freertos-kernel: the part is no longer in the release
-firmware/nrf5340-rb-bench/adapters_wave2/adapter_contiki.c	dropped	lib contiki-ng: the part is no longer in the release
-firmware/nrf5340-rb-bench/adapters_wave2/adapter_freertos_sb.c	dropped	lib freertos-kernel: the part is no longer in the release
-firmware/nrf5340-rb-bench/bench.h	changed	lib bbqueue: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/configs.txt	changed	lib bbqueue: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/libs.lock	changed	lib bbqueue: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/libs.mk	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-bench/shims/contiki/contiki.h	dropped	lib contiki-ng: the part is no longer in the release
-firmware/nrf5340-rb-bench/shims/freertos/FreeRTOSConfig.h	dropped	lib freertos-kernel: the part is no longer in the release
-firmware/nrf5340-rb-bench/shims/freertos/freertos_shim.c	dropped	lib freertos-kernel: the part is no longer in the release
-firmware/nrf5340-rb-bench/shims/freertos/portmacro.h	dropped	lib freertos-kernel: the part is no longer in the release
-firmware/nrf5340-rb-bench/slots.txt	changed	lib bbqueue: not in this release: the library's files and its lines in shared files
-firmware/nrf5340-rb-stress/Makefile	changed	tools tools-v1.21.49: Contract check and stress images: pxq's parts and the table's rows belong to the libraries (and 1 more commit)
-firmware/nrf5340-rb-stress/Makefile_xcore	changed	tools tools-v1.21.49: Contract check and stress images: pxq's parts and the table's rows belong to the libraries (and 1 more commit)
-firmware/nrf5340-rb-stress/README.md	changed	tools tools-v1.21.49: nrf5340-rb-stress/README.md: an outdated remark out
-firmware/nrf5340-rb-stress/xcore-diffs/Makefile_xcore.diff	changed	tools tools-v1.21.49: Contract check and stress images: pxq's parts and the table's rows belong to the libraries (and 1 more commit)
-firmware/rb-mp-stress/Makefile	changed	tools tools-v1.21.49: Contract check and stress images: pxq's parts and the table's rows belong to the libraries (and 1 more commit)
-firmware/rb-mp-stress/merge_mp.py	changed	tools tools-v1.21.49: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/rb-xcore-stress/Makefile	dropped	tools tools-v1.21.47: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/rb-xcore-stress/check_shared.py	dropped	tools tools-v1.21.47: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/rb-xcore-stress/decode.py	dropped	tools tools-v1.21.47: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/rb-xcore-stress/main.c	dropped	tools tools-v1.21.47: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/rb-xcore-stress/run.sh	dropped	tools tools-v1.21.47: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-firmware/rust-adapters/bbqueue/Cargo.lock	dropped	lib bbqueue: the part is no longer in the release
-firmware/rust-adapters/bbqueue/Cargo.toml	dropped	lib bbqueue: the part is no longer in the release
-firmware/rust-adapters/bbqueue/adapters.c	dropped	lib bbqueue: the part is no longer in the release
-firmware/rust-adapters/bbqueue/src/lib.rs	dropped	lib bbqueue: the part is no longer in the release
-firmware/rust-adapters/crates.txt	changed	lib bbqueue: not in this release: the library's files and its lines in shared files
-firmware/rust-adapters/stubs/maitake-sync/Cargo.toml	dropped	lib bbqueue: the part is no longer in the release
-firmware/rust-adapters/stubs/maitake-sync/src/lib.rs	dropped	lib bbqueue: the part is no longer in the release
-kinds/crc/Makefile	changed	lib acecrc (its lines in the joined file): acecrc: its lines of the shared build files are in its own part
-kinds/crc/adapter_zephyr.c	dropped	lib zephyr: the part is no longer in the release
-kinds/crc/adapters.h	changed	lib zephyr: not in this release: the library's files and its lines in shared files
-kinds/crc/bench/build.sh	changed	lib crcany (its lines in the joined file): crcany: its lines of the shared build files are in its own part
-kinds/crc/bench/onecrc.py	changed	lib crc-rs (its lines in the joined file): crc-rs: its adapter, its crate and its lines of the shared build files are in its own part
-kinds/crc/configs.txt	changed	lib zephyr: not in this release: the library's files and its lines in shared files
-kinds/crc/cross.sh	changed	lib acecrc (its lines in the joined file): acecrc: its lines of the shared build files are in its own part
-kinds/crc/libs.lock	changed	lib crc-rs (its lines in the joined file): crc-rs: its adapter, its crate and its lines of the shared build files are in its own part
-kinds/crc/loops.py	changed	lib acecrc (its lines in the joined file): acecrc: its lines of the shared build files are in its own part
-kinds/crc/ramtables.txt	changed	lib zephyr: not in this release: the library's files and its lines in shared files
-kinds/crc/shims/zephyr/zephyr/sys/__assert.h	dropped	lib zephyr: the part is no longer in the release
-kinds/crc/shims/zephyr/zephyr/types.h	dropped	lib zephyr: the part is no longer in the release
-kinds/crc/slots.txt	changed	lib zephyr: not in this release: the library's files and its lines in shared files
-kinds/crc/starter.tsv	changed	tools tools-v1.21.49: kinds/crc: the crc crate's adapter and crate belong to that library's part (and 1 more commit)
-kinds/crc/test_crc.c	changed	lib acecrc (its lines in the joined file): acecrc: its lines of the shared build files are in its own part
-kinds/crypto/adapter_tiny_crypto_c_ccm.c	changed	lib tiny-crypto-c (its own file): libs/tiny-crypto-c: pinned at 5ac55ab2 (was dd91d63e), version 4.0.0
-kinds/crypto/adapter_tiny_crypto_c_gcm.c	changed	lib tiny-crypto-c (its own file): libs/tiny-crypto-c: pinned at 5ac55ab2 (was dd91d63e), version 4.0.0
-kinds/crypto/libs.lock	changed	lib tiny-crypto-c (its lines in the joined file): libs/tiny-crypto-c: pinned at 5ac55ab2 (was dd91d63e), version 4.0.0
-kinds/pools-isr/Makefile	changed	lib atomic-pool (its lines in the joined file): atomic-pool: its lines of the shared build files are in its own part
-kinds/pools-isr/build.py	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/pools-isr/contract.c	changed	lib atomic-pool (its lines in the joined file): atomic-pool: its lines of the shared build files are in its own part
-kinds/pools-isr/decode.py	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/pools-isr/slots.txt	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/pools/Makefile	changed	lib atomic-pool (its lines in the joined file): atomic-pool: its lines of the shared build files are in its own part
-kinds/pools/adapter_contiki.c	dropped	lib contiki-ng: the part is no longer in the release
-kinds/pools/bench/onepool.py	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/pools/claims.tsv	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/pools/configs.txt	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/pools/cross.sh	changed	lib atomic-pool (its lines in the joined file): atomic-pool: its lines of the shared build files are in its own part
-kinds/pools/libs.lock	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/pools/shims/contiki/contiki.h	dropped	lib contiki-ng: the part is no longer in the release
-kinds/pools/shims/contiki/sys/cc.h	dropped	lib contiki-ng: the part is no longer in the release
-kinds/pools/slots.txt	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/pools/test_pool.c	changed	lib atomic-pool (its lines in the joined file): atomic-pool: its lines of the shared build files are in its own part
-kinds/protobuf/host/fuzz.sh	changed	lib micropb-cpp (its lines in the joined file): micropb-cpp: its lines of the shared build files are in its own part
-kinds/rb/host-side.txt	changed	tools tools-v1.21.49: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-kinds/timers/Makefile	changed	lib embassy (its lines in the joined file): embassy: its lines of the shared build files are in its own part
-kinds/timers/README.md	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/timers/adapter_contiki.c	dropped	lib contiki-ng: the part is no longer in the release
-kinds/timers/bench/apart.txt	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/timers/bench/build.py	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/timers/bench/xprobe.sh	changed	lib embassy (its lines in the joined file): embassy: its lines of the shared build files are in its own part
-kinds/timers/check_claims.py	changed	lib embassy (its lines in the joined file): embassy: its lines of the shared build files are in its own part
-kinds/timers/claims.tsv	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/timers/configs.txt	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/timers/contract.c	changed	lib embassy (its lines in the joined file): embassy: its lines of the shared build files are in its own part
-kinds/timers/isr-slots.txt	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/timers/libs.lock	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/timers/shims/contiki/contiki-conf.h	dropped	lib contiki-ng: the part is no longer in the release
-kinds/timers/shims/contiki/rtimer-arch.h	dropped	lib contiki-ng: the part is no longer in the release
-kinds/timers/shims/contiki/sys/log.h	dropped	lib contiki-ng: the part is no longer in the release
-kinds/timers/slots.txt	changed	lib contiki-ng: not in this release: the library's files and its lines in shared files
-kinds/timers/test_timers.c	changed	lib embassy (its lines in the joined file): embassy: its lines of the shared build files are in its own part
-lab/tools/model/build-inputs.tsv	changed	tools tools-v1.21.49: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-lab/tools/model/from-archive.txt	changed	tools tools-v1.21.49: firmware/rb-xcore-stress: out of the tools, archive/v1 alone has it
-lab/tools/model/refscan-allow.tsv	changed	tools tools-v1.21.49: Stress images: the rules that build one library's objects belong to that library's part
-lab/tools/model/tag-tests.tsv	changed	tools tools-v1.21.49: tag-tests.tsv: the contract test's tree is renewed (fixture t49): verify/contract/run.sh has changed (and 1 more commit)
-lab/tools/model/test_ground.sh	changed	tools tools-v1.21.49: test_ground.sh: the older test tree keeps the files that now belong to a library's part (the crc crate's adapter and crate)
-libs/acecrc/crc/acecrc/ledger.tsv	changed	lib acecrc: the roll's lines added (every earlier line kept)
-libs/anders-ringbuffer/rb/anders-ringbuffer/ledger.tsv	changed	lib anders-ringbuffer: the roll's lines added (every earlier line kept)
-libs/arduino/rb/arduino-api/ledger.tsv	changed	lib arduino: the roll's lines added (every earlier line kept)
-libs/arduino/rb/arduino-renesas/ledger.tsv	changed	lib arduino: the roll's lines added (every earlier line kept)
-libs/atomic-pool/pools/atomic-pool/ledger.tsv	changed	lib atomic-pool: the roll's lines added (every earlier line kept)
-libs/c-allocator/pools/c-allocator/ledger.tsv	changed	lib c-allocator: the roll's lines added (every earlier line kept)
-libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool/ledger.tsv	changed	lib cmsis-rtx-mempool: the roll's lines added (every earlier line kept)
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/nrf5340.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/rp2350.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/stm32h723.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-2026-12-13/tools.txt	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-isr-2026-12-13/nrf5340.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-isr-2026-12-13/rp2350.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-isr-2026-12-13/stm32g474.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-isr-2026-12-13/stm32h723.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/records/pools-isr-2026-12-13/tools.txt	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-nrf5340dk-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-nrf5340dk-none-1c-2026-12-13.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-nucleo-g0b1re-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-nucleo-g474re-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-nucleo-h723zg-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-nucleo-h723zg-none-1c-2026-12-13.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-pico2-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-pico2-none-1c-2026-12-13.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/cycles-sam-d20-xpro-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-nrf5340dk-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-nrf5340dk-none-1c-2026-12-13.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-nucleo-g0b1re-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-nucleo-g474re-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-nucleo-h723zg-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-nucleo-h723zg-none-1c-2026-12-13.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-pico2-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-pico2-none-1c-2026-12-13.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/results/size-sam-d20-xpro-none-1c-2026-11-26.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/configs/contiki/use.json	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/ledger.tsv	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/unit.tsv	dropped	lib contiki-ng: the part is no longer in the release
-libs/contiki-ng/pools/contiki-memb/use-read.tsv	dropped	lib contiki-ng: the part is no longer in the release
-libs/crc-rs/crc/crc-rs/ledger.tsv	changed	lib crc-rs: the roll's lines added (every earlier line kept)
+RELEASE	changed	what went in: tools tools-v1.21.51, the site c911b4c4e062, libraries at a new commit: app-timer at tools-v1.21.51, crcany at tools-v1.21.50, embedded-coro at tools-v1.21.51, mbed-ticker at tools-v1.21.51, wheel-machines at tools-v1.21.51, zlib at tools-v1.21.50; the others as in release-58
+kinds/crc/Makefile	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/crc: the proof script's rows and include paths belong to the libraries' own parts
+kinds/crc/proof/run.sh	changed	lib crcany (its lines in the joined file): libs/crcany: its rows and include paths of the CRC proof script
+kinds/timers/Makefile	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/README.md	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
+kinds/timers/bench/apart.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/bench/build.py	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: an image of the concurrency series may have a slot of its own size (isr-slots.txt, a fifth column); build.py stops when two slots of a bundle overlap or one runs past the flash
+kinds/timers/bench/costdecode.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/costrecords.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/decode.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/main.c	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/onemain.c	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/run-cost.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/run-timers.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/test_costrecords.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/test_costrunner.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
+kinds/timers/bench/test_repeat.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/test_runner.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/timerscompare.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/bench/xprobe.sh	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/check_claims.py	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/claims.tsv	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/configs.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/contract.c	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/isr-slots.txt	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: an image of the concurrency series may have a slot of its own size (isr-slots.txt, a fifth column); build.py stops when two slots of a bundle overlap or one runs past the flash
+kinds/timers/libs.lock	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/repeat.sh	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
+kinds/timers/rust/crates.txt	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
+kinds/timers/rust/host/Cargo.toml	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
+kinds/timers/rust/host/src/lib.rs	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
+kinds/timers/slots.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
+kinds/timers/test_timers.c	changed	lib app-timer: in this release: the library's files and its lines in shared files
+lab/tools/model/timers-board.sh	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
+lab/tools/model/write_configs_timers.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
 libs/crcany/crc/crcany/ledger.tsv	changed	lib crcany: the roll's lines added (every earlier line kept)
-libs/crcpp/crc/crcpp/ledger.tsv	changed	lib crcpp: the roll's lines added (every earlier line kept)
-libs/deaod-spsc-queue/rb/deaod-spsc-queue/ledger.tsv	changed	lib deaod-spsc-queue: the roll's lines added (every earlier line kept)
-libs/embassy/timers/embassy-time-queue/ledger.tsv	changed	lib embassy: the roll's lines added (every earlier line kept)
-libs/etl/crc/etl-crc/ledger.tsv	changed	lib etl: the roll's lines added (every earlier line kept)
-libs/heapless/rb/heapless/ledger.tsv	changed	lib heapless: the roll's lines added (every earlier line kept)
-libs/libcrc/crc/libcrc/ledger.tsv	changed	lib libcrc: the roll's lines added (every earlier line kept)
-libs/lwip/pools/lwip-memp/ledger.tsv	changed	lib lwip: the roll's lines added (every earlier line kept)
-libs/lwip/timers/lwip-timeouts/ledger.tsv	changed	lib lwip: the roll's lines added (every earlier line kept)
-libs/lwrb/rb/lwrb/ledger.tsv	changed	lib lwrb: the roll's lines added (every earlier line kept)
-libs/mbed-ce/rb/mbed-ce/ledger.tsv	changed	lib mbed-ce: the roll's lines added (every earlier line kept)
-libs/memorypool/pools/memorypool/ledger.tsv	changed	lib memorypool: the roll's lines added (every earlier line kept)
-libs/micoring/rb/micoring/ledger.tsv	changed	lib micoring: the roll's lines added (every earlier line kept)
-libs/micropb-cpp/protobuf/micropb-cpp/ledger.tsv	changed	lib micropb-cpp: the roll's lines added (every earlier line kept)
-libs/moodycamel-rwq/rb/moodycamel-rwq/ledger.tsv	changed	lib moodycamel-rwq: the roll's lines added (every earlier line kept)
-libs/multitimer/timers/multitimer/ledger.tsv	changed	lib multitimer: the roll's lines added (every earlier line kept)
-libs/nanopb/protobuf/nanopb/ledger.tsv	changed	lib nanopb: the roll's lines added (every earlier line kept)
-libs/pbview/protobuf/pbview/ledger.tsv	changed	lib pbview: the roll's lines added (every earlier line kept)
-libs/polycratia-spscring/rb/polycratia-spscring/ledger.tsv	changed	lib polycratia-spscring: the roll's lines added (every earlier line kept)
-libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex/ledger.tsv	changed	lib pxq-ringbuffer-cortex: the roll's lines added (every earlier line kept)
-libs/qp-lfrb/rb/qp-lfrb/ledger.tsv	changed	lib qp-lfrb: the roll's lines added (every earlier line kept)
-libs/rigtorp-spscqueue/rb/rigtorp-spscqueue/ledger.tsv	changed	lib rigtorp-spscqueue: the roll's lines added (every earlier line kept)
-libs/riot/pools/riot-memarray/ledger.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
-libs/riot/rb/riot/ledger.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
-libs/roo_pb/protobuf/roo_pb/ledger.tsv	changed	lib roo_pb: the roll's lines added (every earlier line kept)
-libs/rt-spsc/rb/rt-spsc/ledger.tsv	changed	lib rt-spsc: the roll's lines added (every earlier line kept)
-libs/rt-thread/rb/rt-thread/ledger.tsv	changed	lib rt-thread: the roll's lines added (every earlier line kept)
-libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-ccm-fast/use.json	changed	lib tiny-crypto-c: libs/tiny-crypto-c: four quoted places at their lines in 4.0.0, the words unchanged (and 1 more commit)
-libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-ccm/use.json	changed	lib tiny-crypto-c: libs/tiny-crypto-c: pinned at 5ac55ab2 (was dd91d63e), version 4.0.0
-libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-gcm-fast/use.json	changed	lib tiny-crypto-c: libs/tiny-crypto-c: four quoted places at their lines in 4.0.0, the words unchanged (and 1 more commit)
-libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-gcm/use.json	changed	lib tiny-crypto-c: libs/tiny-crypto-c: pinned at 5ac55ab2 (was dd91d63e), version 4.0.0
-libs/tiny-crypto-c/crypto/tiny-crypto-c/ledger.tsv	changed	lib tiny-crypto-c: the roll's lines added (every earlier line kept)
-libs/tiny-crypto-c/crypto/tiny-crypto-c/use-read.tsv	changed	lib tiny-crypto-c: libs/tiny-crypto-c: four quoted places at their lines in 4.0.0, the words unchanged (and 1 more commit)
-libs/wizard97-ringbuf/rb/wizard97-ringbuf/ledger.tsv	changed	lib wizard97-ringbuf: the roll's lines added (every earlier line kept)
 libs/zlib/crc/zlib/ledger.tsv	changed	lib zlib: the roll's lines added (every earlier line kept)
-mcp-server/README.md	changed	site: MCP server 0.34.0: three fields fewer in the data (a two-core quotation, starved runs)
-mcp-server/server.py	changed	site: MCP server 0.34.0: three fields fewer in the data (a two-core quotation, starved runs)
-mcp-server/shortform.py	changed	site: The pools' interrupt series: the box and the MCP server's answer say the limit for long calls on the Pico 2
-records/bench-v2/nrf5340/adapter_bbqueue.json	dropped	lib bbqueue: the part is no longer in the release
-records/bench-v2/nrf5340/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/bench-v2/nrf5340/adapter_freertos_sb.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/nrf5340/adapter_freertos_sb_crit.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/rp2350/adapter_bbqueue.json	dropped	lib bbqueue: the part is no longer in the release
-records/bench-v2/rp2350/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/bench-v2/rp2350/adapter_freertos_sb.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/rp2350/adapter_freertos_sb_crit.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/samd20/adapter_bbqueue.json	dropped	lib bbqueue: the part is no longer in the release
-records/bench-v2/samd20/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/bench-v2/samd20/adapter_freertos_sb.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/samd20/adapter_freertos_sb_crit.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/stm32g0b1/adapter_bbqueue.json	dropped	lib bbqueue: the part is no longer in the release
-records/bench-v2/stm32g0b1/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/bench-v2/stm32g0b1/adapter_freertos_sb.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/stm32g0b1/adapter_freertos_sb_crit.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/stm32g474/adapter_bbqueue.json	dropped	lib bbqueue: the part is no longer in the release
-records/bench-v2/stm32g474/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/bench-v2/stm32g474/adapter_freertos_sb.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/stm32g474/adapter_freertos_sb_crit.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/stm32h723/adapter_bbqueue.json	dropped	lib bbqueue: the part is no longer in the release
-records/bench-v2/stm32h723/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/bench-v2/stm32h723/adapter_freertos_sb.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/bench-v2/stm32h723/adapter_freertos_sb_crit.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/2026-12-09/freertos-kernel/nrf5340dk.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/2026-12-09/freertos-kernel/nucleo-g0b1re.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/2026-12-09/freertos-kernel/nucleo-g474re.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/2026-12-09/freertos-kernel/nucleo-h723zg.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/2026-12-09/freertos-kernel/pico2.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/2026-12-09/freertos-kernel/sam-d20-xpro.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/mp-2026-12-09-seq/freertos-kernel/nrf5340dk.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/mp-2026-12-09/freertos-kernel/nrf5340dk.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/mp-2026-12-09/freertos-kernel/nucleo-g0b1re.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/mp-2026-12-09/freertos-kernel/nucleo-g474re.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/mp-2026-12-09/freertos-kernel/nucleo-h723zg.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/mp-2026-12-09/freertos-kernel/pico2.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/campaign/mp-2026-12-09/freertos-kernel/sam-d20-xpro.json	dropped	lib freertos-kernel: the part is no longer in the release
-records/crc/nrf5340/adapter_zephyr_crc16_itu_t.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/nrf5340/adapter_zephyr_crc32_ieee.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/nrf5340/adapter_zephyr_crc32_ieee_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/nrf5340/adapter_zephyr_crc8_ccitt.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/nrf5340/adapter_zephyr_crc8_ccitt_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/rp2350/adapter_zephyr_crc16_itu_t.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/rp2350/adapter_zephyr_crc32_ieee.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/rp2350/adapter_zephyr_crc32_ieee_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/rp2350/adapter_zephyr_crc8_ccitt.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/rp2350/adapter_zephyr_crc8_ccitt_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/samd20/adapter_zephyr_crc16_itu_t.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/samd20/adapter_zephyr_crc32_ieee.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/samd20/adapter_zephyr_crc32_ieee_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/samd20/adapter_zephyr_crc8_ccitt.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/samd20/adapter_zephyr_crc8_ccitt_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g0b1/adapter_zephyr_crc16_itu_t.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g0b1/adapter_zephyr_crc32_ieee.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g0b1/adapter_zephyr_crc32_ieee_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g0b1/adapter_zephyr_crc8_ccitt_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g474/adapter_zephyr_crc16_itu_t.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g474/adapter_zephyr_crc32_ieee.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g474/adapter_zephyr_crc32_ieee_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g474/adapter_zephyr_crc8_ccitt.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32g474/adapter_zephyr_crc8_ccitt_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32h723/adapter_zephyr_crc16_itu_t.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32h723/adapter_zephyr_crc32_ieee.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32h723/adapter_zephyr_crc32_ieee_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32h723/adapter_zephyr_crc8_ccitt.json	dropped	lib zephyr: the part is no longer in the release
-records/crc/stm32h723/adapter_zephyr_crc8_ccitt_ram.json	dropped	lib zephyr: the part is no longer in the release
-records/ledger/libs/acecrc/crc/acecrc.tsv	changed	lib acecrc: the roll's lines added (every earlier line kept)
-records/ledger/libs/anders-ringbuffer/rb/anders-ringbuffer.tsv	changed	lib anders-ringbuffer: the roll's lines added (every earlier line kept)
-records/ledger/libs/arduino/rb/arduino-api.tsv	changed	lib arduino: the roll's lines added (every earlier line kept)
-records/ledger/libs/arduino/rb/arduino-renesas.tsv	changed	lib arduino: the roll's lines added (every earlier line kept)
-records/ledger/libs/atomic-pool/pools/atomic-pool.tsv	changed	lib atomic-pool: the roll's lines added (every earlier line kept)
-records/ledger/libs/c-allocator/pools/c-allocator.tsv	changed	lib c-allocator: the roll's lines added (every earlier line kept)
-records/ledger/libs/cmsis-rtx-mempool/pools/cmsis-rtx-mempool.tsv	changed	lib cmsis-rtx-mempool: the roll's lines added (every earlier line kept)
-records/ledger/libs/contiki-ng/pools/contiki-memb.tsv	dropped	lib contiki-ng: not in this release: the library's files and its lines in shared files
-records/ledger/libs/crc-rs/crc/crc-rs.tsv	changed	lib crc-rs: the roll's lines added (every earlier line kept)
+mcp-server/README.md	changed	site: MCP server 0.35.0: a timers row says what was swept; the timers' change log names the reference's wider range on the Pico 2
+mcp-server/server.py	changed	site: MCP server 0.35.0: a timers row says what was swept; the timers' change log names the reference's wider range on the Pico 2
+mcp-server/shortform.py	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
+mcp-server/tests/test_server_timers.py	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
+mcp-server/timersquery.py	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
+mcp-server/timerstools.py	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
 records/ledger/libs/crcany/crc/crcany.tsv	changed	lib crcany: the roll's lines added (every earlier line kept)
-records/ledger/libs/crcpp/crc/crcpp.tsv	changed	lib crcpp: the roll's lines added (every earlier line kept)
-records/ledger/libs/deaod-spsc-queue/rb/deaod-spsc-queue.tsv	changed	lib deaod-spsc-queue: the roll's lines added (every earlier line kept)
-records/ledger/libs/embassy/timers/embassy-time-queue.tsv	changed	lib embassy: the roll's lines added (every earlier line kept)
-records/ledger/libs/etl/crc/etl-crc.tsv	changed	lib etl: the roll's lines added (every earlier line kept)
-records/ledger/libs/heapless/rb/heapless.tsv	changed	lib heapless: the roll's lines added (every earlier line kept)
-records/ledger/libs/libcrc/crc/libcrc.tsv	changed	lib libcrc: the roll's lines added (every earlier line kept)
-records/ledger/libs/lwip/pools/lwip-memp.tsv	changed	lib lwip: the roll's lines added (every earlier line kept)
-records/ledger/libs/lwip/timers/lwip-timeouts.tsv	changed	lib lwip: the roll's lines added (every earlier line kept)
-records/ledger/libs/lwrb/rb/lwrb.tsv	changed	lib lwrb: the roll's lines added (every earlier line kept)
-records/ledger/libs/mbed-ce/rb/mbed-ce.tsv	changed	lib mbed-ce: the roll's lines added (every earlier line kept)
-records/ledger/libs/memorypool/pools/memorypool.tsv	changed	lib memorypool: the roll's lines added (every earlier line kept)
-records/ledger/libs/micoring/rb/micoring.tsv	changed	lib micoring: the roll's lines added (every earlier line kept)
-records/ledger/libs/micropb-cpp/protobuf/micropb-cpp.tsv	changed	lib micropb-cpp: the roll's lines added (every earlier line kept)
-records/ledger/libs/moodycamel-rwq/rb/moodycamel-rwq.tsv	changed	lib moodycamel-rwq: the roll's lines added (every earlier line kept)
-records/ledger/libs/multitimer/timers/multitimer.tsv	changed	lib multitimer: the roll's lines added (every earlier line kept)
-records/ledger/libs/nanopb/protobuf/nanopb.tsv	changed	lib nanopb: the roll's lines added (every earlier line kept)
-records/ledger/libs/pbview/protobuf/pbview.tsv	changed	lib pbview: the roll's lines added (every earlier line kept)
-records/ledger/libs/polycratia-spscring/rb/polycratia-spscring.tsv	changed	lib polycratia-spscring: the roll's lines added (every earlier line kept)
-records/ledger/libs/pxq-ringbuffer-cortex/rb/pxq-ringbuffer-cortex.tsv	changed	lib pxq-ringbuffer-cortex: the roll's lines added (every earlier line kept)
-records/ledger/libs/qp-lfrb/rb/qp-lfrb.tsv	changed	lib qp-lfrb: the roll's lines added (every earlier line kept)
-records/ledger/libs/rigtorp-spscqueue/rb/rigtorp-spscqueue.tsv	changed	lib rigtorp-spscqueue: the roll's lines added (every earlier line kept)
-records/ledger/libs/riot/pools/riot-memarray.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
-records/ledger/libs/riot/rb/riot.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
-records/ledger/libs/roo_pb/protobuf/roo_pb.tsv	changed	lib roo_pb: the roll's lines added (every earlier line kept)
-records/ledger/libs/rt-spsc/rb/rt-spsc.tsv	changed	lib rt-spsc: the roll's lines added (every earlier line kept)
-records/ledger/libs/rt-thread/rb/rt-thread.tsv	changed	lib rt-thread: the roll's lines added (every earlier line kept)
-records/ledger/libs/tiny-crypto-c/crypto/tiny-crypto-c.tsv	changed	lib tiny-crypto-c: the roll's lines added (every earlier line kept)
-records/ledger/libs/wizard97-ringbuf/rb/wizard97-ringbuf.tsv	changed	lib wizard97-ringbuf: the roll's lines added (every earlier line kept)
 records/ledger/libs/zlib/crc/zlib.tsv	changed	lib zlib: the roll's lines added (every earlier line kept)
-records/pools-isr/nrf5340/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools-isr/rp2350/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools-isr/samd20/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools-isr/stm32g0b1/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools-isr/stm32g474/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools-isr/stm32h723/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools/nrf5340/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools/rp2350/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools/samd20/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools/stm32g0b1/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools/stm32g474/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/pools/stm32h723/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers-isr/400/nrf5340/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers-isr/400/rp2350/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers-isr/400/samd20/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers-isr/400/stm32g0b1/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers-isr/400/stm32g474/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers-isr/400/stm32h723/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers/nrf5340/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers/rp2350/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers/samd20/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers/stm32g0b1/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers/stm32g474/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-records/timers/stm32h723/adapter_contiki.json	dropped	lib contiki-ng: the part is no longer in the release
-reports/2026-11-17-nrf5340-cross-core.md	changed	site: The cross-core report links its firmware on the archive branch
-site/compare-pools.js	changed	site: The pools' interrupt series: the box and the MCP server's answer say the limit for long calls on the Pico 2
-site/content/changes.md	changed	site: The publication day in the change logs (and 2 more commits)
-site/content/compare-pools.html	changed	site: The pools' interrupt series: the box and the MCP server's answer say the limit for long calls on the Pico 2
+site/compare-timers.js	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
+site/content/compare-timers.html	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
 site/content/kinds.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-crc.md	changed	site: The publication day in the change logs (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-crypto.md	changed	site: The publication day in the change logs (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-pools.md	changed	site: The publication day in the change logs (and 3 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-timers.md	changed	site: The publication day in the change logs (and 1 more commit); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method.md	changed	site: The publication day in the change logs (and 2 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/reproduce.md	changed	site: Fewer rows: the texts, the change logs and the lists of names (and 4 more commits)
+site/content/method-timers.md	changed	site: Timers' change log: the day of the entries for app_timer 1.0.1, the four new rows and the Pico 2's sweep (and 4 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/content/reproduce.md	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
 site/content/results-crc.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/results-crypto.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/results-pools.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/results-protobuf.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/results-timers.md	changed	site: Fewer rows: the texts, the change logs and the lists of names; written again by the generators from the records (site/gate/regenerate.sh)
-site/data/contract.json	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/gate/public-tree-changes.tsv	changed	this list, for release-58 against release-57
-site/lastmod.tsv	changed	site: The day the MCP server's page last changed (and 1 more commit)
-site/library-versions.tsv	changed	site: Fewer rows: the texts, the change logs and the lists of names (and 1 more commit)
-site/pools_tables.py	changed	site: The pools' interrupt series: the box and the MCP server's answer say the limit for long calls on the Pico 2 (and 1 more commit)
-site/results_tables.py	changed	site: Fewer rows: the texts, the change logs and the lists of names
-site/wrap_pages.py	changed	site: Fewer rows: the texts, the change logs and the lists of names
-verify/contract/Makefile.host	changed	lib anders-ringbuffer (its lines in the joined file): anders-ringbuffer: its lines of the shared build files are in its own part
-verify/contract/bip/run.sh	changed	tools tools-v1.21.49 (the tools' lines in the joined file): Contract check and stress images: pxq's parts and the table's rows belong to the libraries
-verify/contract/contract.cpp	changed	lib anders-ringbuffer (its lines in the joined file): anders-ringbuffer: its row of the contract check is in its own part
-verify/contract/own/run.sh	changed	lib pxq-ringbuffer-cortex (its lines in the joined file): pxq-ringbuffer-cortex: its parts of the contract check and of the stress images are in its own part
-verify/contract/own2/run.sh	changed	lib pxq-ringbuffer-cortex (its lines in the joined file): pxq-ringbuffer-cortex: its parts of the contract check and of the stress images are in its own part
-verify/contract/own2/targets.inc	changed	lib pxq-ringbuffer-cortex (its lines in the joined file): pxq-ringbuffer-cortex: its parts of the contract check and of the stress images are in its own part
-verify/contract/own3/run.sh	changed	lib micoring (its own file): micoring: its row of the contract check is in its own part (and 1 more commit)
-verify/contract/run.sh	changed	lib pxq-ringbuffer-cortex (its lines in the joined file): pxq-ringbuffer-cortex: its parts of the contract check and of the stress images are in its own part
-verify/wrap/adapters/contiki_grid.c	dropped	lib contiki-ng: the part is no longer in the release
-verify/wrap/adapters/freertos_cfg/FreeRTOSConfig.h	dropped	lib freertos-kernel: the part is no longer in the release
-verify/wrap/adapters/freertos_grid.c	dropped	lib freertos-kernel: the part is no longer in the release
-verify/wrap/configs.tsv	changed	lib bbqueue: not in this release: the library's files and its lines in shared files
-verify/wrap/results/2026-12-05-bbqueue-i386-plain.tsv	dropped	lib bbqueue: the part is no longer in the release
-verify/wrap/results/2026-12-05-bbqueue-x86_64-plain.tsv	dropped	lib bbqueue: the part is no longer in the release
-verify/wrap/results/2026-12-05-contiki-ng-i386-plain.tsv	dropped	lib contiki-ng: the part is no longer in the release
-verify/wrap/results/2026-12-05-contiki-ng-x86_64-asan.tsv	dropped	lib contiki-ng: the part is no longer in the release
-verify/wrap/results/2026-12-05-contiki-ng-x86_64-plain.tsv	dropped	lib contiki-ng: the part is no longer in the release
-verify/wrap/results/2026-12-05-freertos-kernel-i386-plain.tsv	dropped	lib freertos-kernel: the part is no longer in the release
-verify/wrap/results/2026-12-05-freertos-kernel-x86_64-asan.tsv	dropped	lib freertos-kernel: the part is no longer in the release
-verify/wrap/results/2026-12-05-freertos-kernel-x86_64-plain.tsv	dropped	lib freertos-kernel: the part is no longer in the release
-verify/wrap/results/2026-12-15-bbqueue-i386-plain.tsv	dropped	lib bbqueue: the part is no longer in the release
-verify/wrap/results/2026-12-15-bbqueue-x86_64-plain.tsv	dropped	lib bbqueue: the part is no longer in the release
-verify/wrap/rust/bbqueue/Cargo.lock	dropped	lib bbqueue: the part is no longer in the release
-verify/wrap/rust/bbqueue/Cargo.toml	dropped	lib bbqueue: the part is no longer in the release
-verify/wrap/rust/bbqueue/grid.inc	dropped	lib bbqueue: the part is no longer in the release
-verify/wrap/rust/bbqueue/src/lib.rs	dropped	lib bbqueue: the part is no longer in the release
-verify/wrap/units/contiki-ng.inc	dropped	lib contiki-ng: the part is no longer in the release
-verify/wrap/units/contiki-ng.sh	dropped	lib contiki-ng: the part is no longer in the release
-verify/wrap/units/freertos-kernel.inc	dropped	lib freertos-kernel: the part is no longer in the release
-verify/wrap/units/freertos-kernel.sh	dropped	lib freertos-kernel: the part is no longer in the release
+site/content/results-timers.md	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed (and 2 more commits); written again by the generators from the records (site/gate/regenerate.sh)
+site/gate/public-tree-changes.tsv	changed	this list, for release-59 against release-58
+site/gate/regenerate.sh	changed	site: RESULTS.md's counts are written where the release tree is made (regenerate.sh); the gate only compares them
+site/gate/release-gate.sh	changed	site: RESULTS.md's counts are written where the release tree is made (regenerate.sh); the gate only compares them
+site/lastmod.tsv	changed	site: The day each page last changed
+site/library-versions.tsv	changed	site: Timers: the texts for app_timer 1.0.1 (and 1 more commit)
+site/measure.py	changed	site: Timers: the calls timed per number are read from a record's calls_per_case
+site/timers_data.py	changed	site: Timers: where wheel-machines' flash is shown, the 8,080 bytes of it that are the empty wheel are named (and 3 more commits)
+site/timers_tables.py	changed	site: Timers: where wheel-machines' flash is shown, the 8,080 bytes of it that are the empty wheel are named (and 2 more commits)
+verify/findings/register.tsv	changed	lib app-timer: in this release: the library's files and its lines in shared files
