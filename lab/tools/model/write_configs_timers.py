@@ -36,7 +36,8 @@ results/<test>-<board>-<mode>-1c-<date>.json (vl-result/1):
   isr     records/timers-isr/<bundle>/<board>/<adapter>.json, or (tools-v1.21.23) configs/<id>/records/
           timers-isr-<date>/<board>.json, its tools.txt beside it (timers-isr/1), one file per scenario (mode S1 or S2): class,
           verdict, trials, faults {text: trials}, irq_wait_cycles {off, on} (the longest), coverage [reached,
-          instructions], n_max, bundle, run mode
+          instructions], n_max, bundle, run mode; and swept and irq_wait_over (tools-v1.21.51: what was
+          swept per cache state, and what each longest wait is the longest of) where the record has them
 A library is tested only in the use its documentation covers (the reviewer's ruling, 2026-12-12): a scenario of class
 "outside" or "na" of a library's configuration gets no file; not-migrated-timers.tsv lists it with the reason (the
 scenario's statement). Ours keep theirs, but "na". A record whose scenario class and the use file's disagree stops the run.
@@ -239,6 +240,8 @@ def main(tree, out):
         runs = list(first_pass(rec).values())
         date = min(r["time"] for im in rec["images"] for r in im["runs"])[:10]
         run = {k: rec.get(k) for k in ("board", "board_decoded", "clock_hz", "code_location", "mode")}
+        if "calls_per_case" in rec:   # tools-v1.21.51: the timed calls of a case, {"off", "on"} (until then 256 in both)
+            run["calls_per_case"] = rec["calls_per_case"]
         R.append((ad, "cycles", b, None, date, {"values": cycles_of(runs, "results", rec["ops"]), "run": run,
                                                 "source": [rel], "records_in_release": not held(rel),
                                                 "tools": tools(rel, rec) or (placed_tools(f) if dated else None)}))
@@ -324,7 +327,8 @@ def main(tree, out):
                       {"values": {"class": k, "verdict": rec["verdict"].get(s), "trials": sum(c["trials"] for c in blocks),
                                   "faults": faults, "irq_wait_cycles": wait,
                                   "coverage": [cov.get("reached"), cov.get("instructions")] if cov.get("instructions") else None,
-                                  "n_max": rec["n_max"], "bundle": rec["bundle"], "run_mode": rec["mode"]},
+                                  "n_max": rec["n_max"], "bundle": rec["bundle"], "run_mode": rec["mode"],
+                                  **{k: rec[k] for k in ("swept", "irq_wait_over") if k in rec}},
                        "source": [rel], "records_in_release": not held(rel),
                        "tools": tools(rel, rec) or (placed_tools(f) if dated else None)}))
     for c, u in sorted(uses.items()):

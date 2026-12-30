@@ -71,11 +71,11 @@ with tempfile.TemporaryDirectory() as t:
     rc, out = recs(["sizes", "--check", b2])
     check(rc == 1 and "cannot be rebuilt" in out, "sizes: a dirty commit refused")
 
-    def runs(name, extra):
+    def runs(name, extra, mode="smoke"):
         out = os.path.join(t, name)
         env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], VL_TEST_HERE=HERE,
                    VL_TEST_STATE=os.path.join(t, f"state-{name}.json"), VL_TEST_SEL=man["select_addr"],
-                   VL_TEST_RES=man["results_addr"], VL_TEST_MODE="smoke", VL_BOARD_LOCKED="1")
+                   VL_TEST_RES=man["results_addr"], VL_TEST_MODE=mode, VL_BOARD_LOCKED="1")
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run-cost.py"), BOARD, out, "--from", built,
                             "--wait", "0.01"] + extra, capture_output=True, text=True, env=env, timeout=600)
         json.dump({"schema": "board-options/1", "board": BOARD, "time": "2026-11-29T00:00:00Z",
@@ -97,8 +97,14 @@ with tempfile.TemporaryDirectory() as t:
     rs = [json.load(open(f)) for f in files]
     check(len(rs) == len(whole) and all(r["mode"] == "series" and r["passes"] == 2 and len(r["images"]) == 8
                                          and r["sizes"]["flash_bytes"] == srec["rows"][r["adapter"]]["flash_bytes"]
+                                         and r["calls_per_case"] == {"off": 256, "on": 256} and r["runs"] == 256
                                          and r["option_registers"][0]["board"] == BOARD for r in rs),
-          "series: the records hold 8 images, 2 passes, the sizes and the option registers")
+          "series: the records hold 8 images, 2 passes, the calls per case, the sizes and the option registers")
+    off16, rc4 = runs("off16", ["--passes", "2"], "off16")
+    rc, out = recs(S + ["--out", os.path.join(t, "rec16")] + [off16])
+    rs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(t, "rec16", BOARD, "adapter_*.json")))]
+    check(rc4 == 0 and len(rs) == len(whole) and all(r["calls_per_case"] == {"off": 16, "on": 256} and "runs" not in r for r in rs),
+          "16 calls per case with the cache off: the records say both numbers, and no runs")
     rc, out = recs(["--check"] + S + [one])
     check(rc == 1 and "0 records" in out and "passes [1]" in out, "one pass: left out")
     rc, out = recs(["--check", "--smoke"] + S + [smoke])
