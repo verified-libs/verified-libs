@@ -1,5 +1,5 @@
 001000	#elif defined(LIB_LOCKFREE)
-001010	/* DNedic/lockfree 3.0.1, lockfree::spsc::RingBuf (as the benchmark adapter),
+001010	/* DNedic/lockfree 3.0.2, lockfree::spsc::RingBuf (as the benchmark adapter),
 001020	 * with the settings its README gives for embedded systems. */
 001030	#define LOCKFREE_CACHE_COHERENT false
 001040	#define LOCKFREE_CACHELINE_LENGTH 64
@@ -23,7 +23,7 @@
 001220	static bool q_push(uint8_t v) { return q->Write(&v, 1); }
 001230	static bool q_pop(uint8_t *v) { return q->Read(v, 1); }
 001230-tools-01	#elif defined(LIB_LOCKFREE_BIP)
-001230-tools-02	/* DNedic/lockfree 3.0.1, lockfree::spsc::BipartiteBuf (tools-v1.10, as the benchmark adapter): one element through
+001230-tools-02	/* DNedic/lockfree 3.0.2, lockfree::spsc::BipartiteBuf (tools-v1.10, as the benchmark adapter): one element through
 001230-tools-03	 * the library's regions, WriteAcquire(1) + WriteRelease(1), ReadAcquire() + ReadRelease(1); the README's settings for
 001230-tools-04	 * embedded systems. */
 001230-tools-05	#define LOCKFREE_CACHE_COHERENT false

@@ -1,5 +1,5 @@
 001070	#elif defined(LIB_LOCKFREE_BULK)
-001080	/* DNedic/lockfree 3.0.1 spsc::RingBuf bulk Write/Read (all or nothing), as
+001080	/* DNedic/lockfree 3.0.2 spsc::RingBuf bulk Write/Read (all or nothing), as
 001090	 * the benchmark adapter uses it: ask GetFree/GetAvailable, move what fits. */
 001100	#include <new>
 001110	#include <cstring>
