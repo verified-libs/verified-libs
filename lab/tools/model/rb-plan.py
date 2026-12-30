@@ -150,6 +150,14 @@ for f in glob.glob(os.path.join(U, "*", "*", "files", "records", "campaign", "*"
         if not os.path.exists(rt): sys.exit(f"{f}: campaign {c} has no runs.tsv in {runs}")
         for code, n in __import__("collections").Counter(r["code"] for r in csv.DictReader(open(rt), delimiter="\t")).items():
             for cid in cids: add("isr", b, cid, code, n); src(b, cid, "+".join(sorted(d.get("campaigns", []))), [code])
+# a board a configuration's use file leaves out with its reason ("why"): not in the plan (its stored bench record there says
+# "available": false, and no image is built for it)
+cfgad = {" ".join(w[2:]): w[0] for w in frag("configs.txt") if len(w) > 2}
+for u in glob.glob(os.path.join(U, "rb", "*", "configs", "*", "use.json")):
+    d = json.load(open(u)); cid = os.path.basename(os.path.dirname(u))
+    for x in d.get("boards", []):
+        if x.get("why") and x["id"] in P:
+            v = P[x["id"]]; v["bench"].discard(cfgad.get(d.get("config"))); v["isr"].pop(cid, None); v["mp"].pop(cid, None)
 # an update's new configurations (see above)
 kind = {w[0]: w[1] for w in frag("configs.txt") if len(w) > 1}
 uses = {json.load(open(u)).get("config"): os.path.basename(os.path.dirname(u)) for u in sorted(glob.glob(os.path.join(U, "rb", "*", "configs", "*", "use.json")))}
