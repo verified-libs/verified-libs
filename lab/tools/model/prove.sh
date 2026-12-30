@@ -5,8 +5,8 @@
 # to lab/tools/model/proofs/TAG.tsv of the current directory (a worktree of tools), each with PREV_PROOF's line for the
 # record. Ownership is proven with it (LAYOUT.md): linescan.py on the parts (no line of one owner names another's file,
 # pin or generated code) and readinv.py on the kept builds (no image reads another library's file); the proof fails when
-# either finds one; and refscan.py on every tools script (no script names a file that no released branch holds,
-# unless it is on the reviewed list lab/tools/model/refscan-allow.tsv); and hostside.py: every host-side file
+# either finds one; and refscan.py on every tools script (no script names a file of the lab or of a library,
+# every library branch, in the release or not, unless it is on the reviewed list lab/tools/model/refscan-allow.tsv); and hostside.py: every host-side file
 # (host-side.txt) changed since the previous tag has a reviewed row in proofs/TAG-host-side.tsv, else exit 1. A record of a branch that the list PUSHABLE (lab: lab/model/pushable.txt, one branch per line) does not name
 # goes to PRIVATE_OUT instead (lab), so that a public proof names no held unit. Exit 0 when every record is MATCH. Run on
 # demand (LAYOUT.md, the owner, 2026-12-07 evening): a tag rests on tag.sh, not on this rebuild.
@@ -70,18 +70,17 @@ cd "$W" || exit 2
 python3 -I -B "$W/parts/tools/lab/tools/model/linescan.py" "${owners[@]}" > "$W/linescan.txt" 2>&1 || worst=1
 kept=$(grep -h -o -E '(kept: |build kept in )\S+' "$W"/verify-*.log | awk '{print $NF}' | sort -u)
 python3 -I -B "$W/parts/tools/lab/tools/model/readinv.py" $kept -- "${owners[@]}" > "$W/readinv.txt" 2>&1 || worst=1
-# every tools script against what a release would not have: the lab's files and the private branches' whole files
-# (unreleased) vs the public part of the joined tree (released), with the reviewed list refscan-allow.tsv
+# every tools script against the files that are not the tools' own: the lab's and the whole files of every library
+# branch, in the release or not, vs the rest of the joined tree, with the reviewed list refscan-allow.tsv
 git -C "$repo" rev-parse -q --verify refs/heads/lab >/dev/null || { echo "prove: no lab branch in $repo (refscan)"; exit 2; }
 (cd "$W/tree" && find . -type f | sed 's#^\./##' | sort) > "$W/tree-paths.txt"
-: > "$W/private-files.txt"
+: > "$W/library-files.txt"
 for b in $(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads/lib refs/heads/held+*); do
-    grep -qx "$b" "$pushable" && continue
-    (cd "$W/parts/${b//\//_}" && find libs -path '*/files/*' -type f | sed -E 's#^libs/[^/]+/(common|-|[^/]+/[^/]+)/files/##') >> "$W/private-files.txt"
+    (cd "$W/parts/${b//\//_}" && find libs -path '*/files/*' -type f | sed -E 's#^libs/[^/]+/(common|-|[^/]+/[^/]+)/files/##') >> "$W/library-files.txt"
 done
-sort -u "$W/private-files.txt" | comm -23 "$W/tree-paths.txt" - > "$W/released.txt"
-{ git -C "$repo" ls-tree -r --name-only refs/heads/lab; cat "$W/private-files.txt"; } | sort -u > "$W/unreleased.txt"
-python3 -I -B "$W/parts/tools/lab/tools/model/refscan.py" "$W/parts/tools" "$W/released.txt" "$W/unreleased.txt" \
+sort -u "$W/library-files.txt" | comm -23 "$W/tree-paths.txt" - > "$W/tools-paths.txt"
+{ git -C "$repo" ls-tree -r --name-only refs/heads/lab; cat "$W/library-files.txt"; } | sort -u > "$W/other-files.txt"
+python3 -I -B "$W/parts/tools/lab/tools/model/refscan.py" "$W/parts/tools" "$W/tools-paths.txt" "$W/other-files.txt" \
     "$W/parts/tools/lab/tools/model/refscan-allow.tsv" > "$W/refscan.txt" 2>&1 || worst=1
 echo "# ownership: $(tail -n 1 "$W/linescan.txt"); $(tail -n 1 "$W/readinv.txt"); $(tail -n 1 "$W/refscan.txt")" >> "$out"
 # the host side (host-side.txt: runner, decoders, record writers and checks): every file of it changed since the
