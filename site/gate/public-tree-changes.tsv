@@ -1,64 +1,192 @@
 # The release tree against the previous public tree (site/gate/public_tree.py): every path of it that the release
-# drops or changes, and why. Previous tree: release-58. Made by site/gate/ptc_list.py from the trees'
+# drops or changes, and why. Previous tree: release-59. Made by site/gate/ptc_list.py from the trees'
 # RELEASE files and the commits; the rows about held libraries' paths are on lab. New paths are not listed.
 # path	dropped|changed	reason
-RELEASE	changed	what went in: tools tools-v1.21.51, the site c911b4c4e062, libraries at a new commit: app-timer at tools-v1.21.51, crcany at tools-v1.21.50, embedded-coro at tools-v1.21.51, mbed-ticker at tools-v1.21.51, wheel-machines at tools-v1.21.51, zlib at tools-v1.21.50; the others as in release-58
-kinds/crc/Makefile	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/crc: the proof script's rows and include paths belong to the libraries' own parts
-kinds/crc/proof/run.sh	changed	lib crcany (its lines in the joined file): libs/crcany: its rows and include paths of the CRC proof script
-kinds/timers/Makefile	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/README.md	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
-kinds/timers/bench/apart.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/bench/build.py	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: an image of the concurrency series may have a slot of its own size (isr-slots.txt, a fifth column); build.py stops when two slots of a bundle overlap or one runs past the flash
-kinds/timers/bench/costdecode.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
-kinds/timers/bench/costrecords.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
-kinds/timers/bench/decode.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
-kinds/timers/bench/main.c	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
-kinds/timers/bench/onemain.c	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
-kinds/timers/bench/run-cost.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
-kinds/timers/bench/run-timers.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
-kinds/timers/bench/test_costrecords.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
-kinds/timers/bench/test_costrunner.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait
-kinds/timers/bench/test_repeat.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
-kinds/timers/bench/test_runner.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
-kinds/timers/bench/timerscompare.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
-kinds/timers/bench/xprobe.sh	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/check_claims.py	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/claims.tsv	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/configs.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/contract.c	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/isr-slots.txt	changed	tools tools-v1.21.51 (the tools' lines in the joined file): kinds/timers: an image of the concurrency series may have a slot of its own size (isr-slots.txt, a fifth column); build.py stops when two slots of a bundle overlap or one runs past the flash
-kinds/timers/libs.lock	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/repeat.sh	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 the interrupt sweep runs 1, 10 and 100 pending alarms with the cache on, and every 11th place at 1 with it off; the record says what was swept
-kinds/timers/rust/crates.txt	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
-kinds/timers/rust/host/Cargo.toml	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
-kinds/timers/rust/host/src/lib.rs	changed	lib wheel-machines: in this release: the library's files and its lines in shared files
-kinds/timers/slots.txt	changed	lib app-timer: in this release: the library's files and its lines in shared files
-kinds/timers/test_timers.c	changed	lib app-timer: in this release: the library's files and its lines in shared files
-lab/tools/model/timers-board.sh	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
-lab/tools/model/write_configs_timers.py	changed	tools tools-v1.21.51: kinds/timers: on the Raspberry Pi Pico 2 a cost case is 16 calls with the cache off (256 with it on, as before), the record says both; a run not finished is repeated with a quarter more wait (and 1 more commit)
-libs/crcany/crc/crcany/ledger.tsv	changed	lib crcany: the roll's lines added (every earlier line kept)
-libs/zlib/crc/zlib/ledger.tsv	changed	lib zlib: the roll's lines added (every earlier line kept)
-mcp-server/README.md	changed	site: MCP server 0.35.0: a timers row says what was swept; the timers' change log names the reference's wider range on the Pico 2
-mcp-server/server.py	changed	site: MCP server 0.35.0: a timers row says what was swept; the timers' change log names the reference's wider range on the Pico 2
-mcp-server/shortform.py	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
-mcp-server/tests/test_server_timers.py	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
-mcp-server/timersquery.py	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
-mcp-server/timerstools.py	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
-records/ledger/libs/crcany/crc/crcany.tsv	changed	lib crcany: the roll's lines added (every earlier line kept)
-records/ledger/libs/zlib/crc/zlib.tsv	changed	lib zlib: the roll's lines added (every earlier line kept)
-site/compare-timers.js	changed	site: Timers: on a board whose rows were swept differently every row says its own sweep (the Raspberry Pi Pico 2) (and 1 more commit)
-site/content/compare-timers.html	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
+RELEASE	changed	what went in: tools tools-v1.21.52, the site 6500a3cabfdf, libraries at a new commit: riot at tools-v1.21.48; libraries gone: heapless, rtic-time, rustcrypto-aes-gcm, rustcrypto-ccm, rustcrypto-chacha20poly1305, threadx; the others as in release-59
+RESULTS.md	changed	site: Fewer rows: the texts, the change logs and the lists of names; written again by the generators from the records (site/gate/regenerate.sh)
+firmware/common/samd20/bin/probe-rs	changed	tools tools-v1.21.52: kinds/pools-isr: on the Raspberry Pi Pico 2 every 19th place with the cache off, the record says what was swept; the SAM D20's stand-in clears the selection words before a write
+firmware/nrf5340-rb-bench/bench.h	changed	lib heapless: not in this release: the library's files and its lines in shared files
+firmware/nrf5340-rb-bench/configs.txt	changed	lib heapless: not in this release: the library's files and its lines in shared files
+firmware/nrf5340-rb-bench/libs.lock	changed	lib heapless: not in this release: the library's files and its lines in shared files
+firmware/nrf5340-rb-bench/slots.txt	changed	lib heapless: not in this release: the library's files and its lines in shared files
+firmware/rust-adapters/crates.txt	changed	lib heapless: not in this release: the library's files and its lines in shared files
+firmware/rust-adapters/heapless/Cargo.lock	dropped	lib heapless: the part is no longer in the release
+firmware/rust-adapters/heapless/Cargo.toml	dropped	lib heapless: the part is no longer in the release
+firmware/rust-adapters/heapless/adapters.c	dropped	lib heapless: the part is no longer in the release
+firmware/rust-adapters/heapless/src/lib.rs	dropped	lib heapless: the part is no longer in the release
+kinds/crypto/adapter_rustcrypto_aes_gcm.c	dropped	lib rustcrypto-aes-gcm: the part is no longer in the release
+kinds/crypto/adapter_rustcrypto_ccm.c	dropped	lib rustcrypto-ccm: the part is no longer in the release
+kinds/crypto/adapter_rustcrypto_chacha20poly1305.c	dropped	lib rustcrypto-chacha20poly1305: the part is no longer in the release
+kinds/crypto/build.txt	changed	lib rustcrypto-aes-gcm: not in this release: the library's files and its lines in shared files
+kinds/crypto/configs.txt	changed	lib rustcrypto-aes-gcm: not in this release: the library's files and its lines in shared files
+kinds/crypto/libs.lock	changed	lib rustcrypto-aes-gcm: not in this release: the library's files and its lines in shared files
+kinds/crypto/rust/rustcrypto_aes_gcm/Cargo.lock	dropped	lib rustcrypto-aes-gcm: the part is no longer in the release
+kinds/crypto/rust/rustcrypto_aes_gcm/Cargo.toml	dropped	lib rustcrypto-aes-gcm: the part is no longer in the release
+kinds/crypto/rust/rustcrypto_aes_gcm/src/lib.rs	dropped	lib rustcrypto-aes-gcm: the part is no longer in the release
+kinds/crypto/rust/rustcrypto_ccm/Cargo.lock	dropped	lib rustcrypto-ccm: the part is no longer in the release
+kinds/crypto/rust/rustcrypto_ccm/Cargo.toml	dropped	lib rustcrypto-ccm: the part is no longer in the release
+kinds/crypto/rust/rustcrypto_ccm/src/lib.rs	dropped	lib rustcrypto-ccm: the part is no longer in the release
+kinds/crypto/rust/rustcrypto_chacha20poly1305/Cargo.lock	dropped	lib rustcrypto-chacha20poly1305: the part is no longer in the release
+kinds/crypto/rust/rustcrypto_chacha20poly1305/Cargo.toml	dropped	lib rustcrypto-chacha20poly1305: the part is no longer in the release
+kinds/crypto/rust/rustcrypto_chacha20poly1305/src/lib.rs	dropped	lib rustcrypto-chacha20poly1305: the part is no longer in the release
+kinds/crypto/slots.txt	changed	lib rustcrypto-aes-gcm: not in this release: the library's files and its lines in shared files
+kinds/pools-isr/Makefile	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools-isr/build.py	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools-isr/contract.c	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools-isr/decode.py	changed	tools tools-v1.21.52 (the tools' lines in the joined file): kinds/pools-isr: on the Raspberry Pi Pico 2 every 19th place with the cache off, the record says what was swept; the SAM D20's stand-in clears the selection words before a write
+kinds/pools-isr/main.c	changed	tools tools-v1.21.52: kinds/pools-isr: on the Raspberry Pi Pico 2 every 19th place with the cache off, the record says what was swept; the SAM D20's stand-in clears the selection words before a write
+kinds/pools-isr/run-isr.py	changed	tools tools-v1.21.52: kinds/pools-isr: on the Raspberry Pi Pico 2 every 19th place with the cache off, the record says what was swept; the SAM D20's stand-in clears the selection words before a write
+kinds/pools-isr/slots.txt	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools-isr/test_decode.py	changed	tools tools-v1.21.52: kinds/pools-isr: on the Raspberry Pi Pico 2 every 19th place with the cache off, the record says what was swept; the SAM D20's stand-in clears the selection words before a write
+kinds/pools-isr/test_runner.py	changed	tools tools-v1.21.52: kinds/pools-isr: tests of the thinned sweep's fields; proofs/tools-v1.21.52-pico2-pools.md: 130 images, the 108 of the other five boards as before
+kinds/pools/Makefile	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/README.md	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/adapter_riot.c	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+kinds/pools/adapter_threadx.c	dropped	lib threadx: the part is no longer in the release
+kinds/pools/bench/onepool.py	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/boards.txt	changed	lib heapless: not in this release: the library's files and its lines in shared files
+kinds/pools/claims.tsv	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/configs.txt	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/cross.sh	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/libs.lock	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/rust/crates.txt	changed	lib heapless: not in this release: the library's files and its lines in shared files
+kinds/pools/rust/heapless/Cargo.lock	dropped	lib heapless: the part is no longer in the release
+kinds/pools/rust/heapless/Cargo.toml	dropped	lib heapless: the part is no longer in the release
+kinds/pools/rust/heapless/adapter_heapless.c	dropped	lib heapless: the part is no longer in the release
+kinds/pools/rust/heapless/src/lib.rs	dropped	lib heapless: the part is no longer in the release
+kinds/pools/rust/host/Cargo.toml	changed	lib heapless: not in this release: the library's files and its lines in shared files
+kinds/pools/rust/host/src/lib.rs	changed	lib heapless: not in this release: the library's files and its lines in shared files
+kinds/pools/shims/riot/architecture.h	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+kinds/pools/shims/riot/debug.h	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+kinds/pools/slots.txt	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/test_pool.c	changed	lib riot (its lines in the joined file): libs/riot: the unit rb/riot on this branch
+kinds/pools/tx_kernel_stubs.c	dropped	lib threadx: the part is no longer in the release
+kinds/timers/Makefile	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/README.md	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/adapter_rtic.c	dropped	lib rtic-time: the part is no longer in the release
+kinds/timers/adapter_threadx.c	dropped	lib threadx: the part is no longer in the release
+kinds/timers/bench/apart.txt	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/bench/build.py	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/bench/xprobe.sh	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/check_claims.py	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/claims.tsv	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/configs.txt	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/contract.c	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/isr-slots.txt	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/libs.lock	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/ports/host/tx_port.h	dropped	lib threadx: the part is no longer in the release
+kinds/timers/rust/crates.txt	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/rust/host/Cargo.toml	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/rust/host/src/lib.rs	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/rust/rtic-time/Cargo.lock	dropped	lib rtic-time: the part is no longer in the release
+kinds/timers/rust/rtic-time/Cargo.toml	dropped	lib rtic-time: the part is no longer in the release
+kinds/timers/rust/rtic-time/src/lib.rs	dropped	lib rtic-time: the part is no longer in the release
+kinds/timers/rust/stubs/loom/Cargo.toml	dropped	lib rtic-time: the part is no longer in the release
+kinds/timers/rust/stubs/loom/src/lib.rs	dropped	lib rtic-time: the part is no longer in the release
+kinds/timers/slots.txt	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+kinds/timers/test_timers.c	changed	lib rtic-time: not in this release: the library's files and its lines in shared files
+lab/tools/model/write_configs_pools.py	changed	tools tools-v1.21.52: kinds/pools-isr: on the Raspberry Pi Pico 2 every 19th place with the cache off, the record says what was swept; the SAM D20's stand-in clears the selection words before a write
+libs/riot/rb/riot/ledger.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
+mcp-server/server.py	changed	site: Fewer rows: the texts, the change logs and the lists of names
+records/bench-v2/nrf5340/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/nrf5340/adapter_heapless_mpmc.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/rp2350/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/rp2350/adapter_heapless_mpmc.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/samd20/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/samd20/adapter_heapless_mpmc.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/stm32g0b1/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/stm32g0b1/adapter_heapless_mpmc.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/stm32g474/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/stm32g474/adapter_heapless_mpmc.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/stm32h723/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/bench-v2/stm32h723/adapter_heapless_mpmc.json	dropped	lib heapless: the part is no longer in the release
+records/campaign/mp-2026-12-02/heapless/nrf5340dk.json	dropped	lib heapless: the part is no longer in the release
+records/campaign/mp-2026-12-02/heapless/nucleo-g0b1re.json	dropped	lib heapless: the part is no longer in the release
+records/campaign/mp-2026-12-02/heapless/nucleo-g474re.json	dropped	lib heapless: the part is no longer in the release
+records/campaign/mp-2026-12-02/heapless/nucleo-h723zg.json	dropped	lib heapless: the part is no longer in the release
+records/campaign/mp-2026-12-02/heapless/pico2.json	dropped	lib heapless: the part is no longer in the release
+records/campaign/mp-2026-12-02/heapless/sam-d20-xpro.json	dropped	lib heapless: the part is no longer in the release
+records/ledger/libs/riot/rb/riot.tsv	changed	lib riot: the roll's lines added (every earlier line kept)
+records/pools-isr/nrf5340/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/pools-isr/nrf5340/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools-isr/nrf5340/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools-isr/rp2350/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/pools-isr/rp2350/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools-isr/rp2350/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools-isr/samd20/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools-isr/samd20/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools-isr/stm32g0b1/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools-isr/stm32g0b1/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools-isr/stm32g474/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/pools-isr/stm32g474/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools-isr/stm32g474/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools-isr/stm32h723/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/pools-isr/stm32h723/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools-isr/stm32h723/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools/nrf5340/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/pools/nrf5340/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools/nrf5340/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools/rp2350/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/pools/rp2350/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools/rp2350/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools/samd20/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools/samd20/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools/stm32g0b1/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools/stm32g0b1/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools/stm32g474/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/pools/stm32g474/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools/stm32g474/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/pools/stm32h723/adapter_heapless.json	dropped	lib heapless: the part is no longer in the release
+records/pools/stm32h723/adapter_riot.json	dropped	lib riot (its own file): libs/riot: the unit rb/riot on this branch
+records/pools/stm32h723/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers-isr/400/nrf5340/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers-isr/400/nrf5340/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers-isr/400/rp2350/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers-isr/400/rp2350/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers-isr/400/samd20/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers-isr/400/samd20/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers-isr/400/stm32g0b1/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers-isr/400/stm32g0b1/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers-isr/400/stm32g474/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers-isr/400/stm32g474/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers-isr/400/stm32h723/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers-isr/400/stm32h723/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers/nrf5340/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers/nrf5340/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers/rp2350/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers/rp2350/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers/samd20/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers/samd20/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers/stm32g0b1/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers/stm32g0b1/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers/stm32g474/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers/stm32g474/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+records/timers/stm32h723/adapter_rtic.json	dropped	lib rtic-time: the part is no longer in the release
+records/timers/stm32h723/adapter_threadx.json	dropped	lib threadx: the part is no longer in the release
+site/build.py	changed	site: Fewer rows: the texts, the change logs and the lists of names
+site/content/changes.md	changed	site: Fewer rows: the texts, the change logs and the lists of names
+site/content/compare.html	changed	site: Fewer rows: the texts, the change logs and the lists of names
 site/content/kinds.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/method-timers.md	changed	site: Timers' change log: the day of the entries for app_timer 1.0.1, the four new rows and the Pico 2's sweep (and 4 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-site/content/reproduce.md	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed
-site/content/results-crc.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
-site/content/results-timers.md	changed	site: Timers: each row's own sweep on the Raspberry Pi Pico 2, from its result, on the pages and in the MCP server; one measure id per number of calls timed (and 2 more commits); written again by the generators from the records (site/gate/regenerate.sh)
-site/gate/public-tree-changes.tsv	changed	this list, for release-59 against release-58
-site/gate/regenerate.sh	changed	site: RESULTS.md's counts are written where the release tree is made (regenerate.sh); the gate only compares them
-site/gate/release-gate.sh	changed	site: RESULTS.md's counts are written where the release tree is made (regenerate.sh); the gate only compares them
-site/lastmod.tsv	changed	site: The day each page last changed
-site/library-versions.tsv	changed	site: Timers: the texts for app_timer 1.0.1 (and 1 more commit)
-site/measure.py	changed	site: Timers: the calls timed per number are read from a record's calls_per_case
-site/timers_data.py	changed	site: Timers: where wheel-machines' flash is shown, the 8,080 bytes of it that are the empty wheel are named (and 3 more commits)
-site/timers_tables.py	changed	site: Timers: where wheel-machines' flash is shown, the 8,080 bytes of it that are the empty wheel are named (and 2 more commits)
-verify/findings/register.tsv	changed	lib app-timer: in this release: the library's files and its lines in shared files
+site/content/method-crypto.md	changed	site: Fewer rows: the texts, the change logs and the lists of names; written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-pools.md	changed	site: Fewer rows: the texts, the change logs and the lists of names; written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method-timers.md	changed	site: Fewer rows: the texts, the change logs and the lists of names; written again by the generators from the records (site/gate/regenerate.sh)
+site/content/method.md	changed	site: Fewer rows: the texts, the change logs and the lists of names; written again by the generators from the records (site/gate/regenerate.sh)
+site/content/reproduce.md	changed	site: Fewer rows: the texts, the change logs and the lists of names
+site/content/results-crypto.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/results-pools.md	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/content/results-timers.md	changed	site: Fewer rows: the texts, the change logs and the lists of names; written again by the generators from the records (site/gate/regenerate.sh)
+site/data/contract.json	changed	written again by the generators from the records (site/gate/regenerate.sh)
+site/gate/public-tree-changes.tsv	changed	this list, for release-60 against release-59
+site/lastmod.tsv	changed	site: The day each page last changed (and 1 more commit)
+site/library-versions.tsv	changed	site: Fewer rows: the texts, the change logs and the lists of names
+site/wrap_pages.py	changed	site: Fewer rows: the texts, the change logs and the lists of names
+verify/contract/contract.cpp	changed	lib heapless: not in this release: the library's files and its lines in shared files
+verify/wrap/configs.tsv	changed	lib heapless: not in this release: the library's files and its lines in shared files
+verify/wrap/results/2026-12-05-heapless-i386-plain.tsv	dropped	lib heapless: the part is no longer in the release
+verify/wrap/results/2026-12-05-heapless-x86_64-plain.tsv	dropped	lib heapless: the part is no longer in the release
+verify/wrap/results/2026-12-15-heapless-i386-plain.tsv	dropped	lib heapless: the part is no longer in the release
+verify/wrap/results/2026-12-15-heapless-x86_64-plain.tsv	dropped	lib heapless: the part is no longer in the release
+verify/wrap/rust/heapless/Cargo.lock	dropped	lib heapless: the part is no longer in the release
+verify/wrap/rust/heapless/Cargo.toml	dropped	lib heapless: the part is no longer in the release
+verify/wrap/rust/heapless/grid.inc	dropped	lib heapless: the part is no longer in the release
+verify/wrap/rust/heapless/src/lib.rs	dropped	lib heapless: the part is no longer in the release
