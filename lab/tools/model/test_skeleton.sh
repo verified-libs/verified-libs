@@ -4,14 +4,16 @@
 # first measurement (update.sh add) and its update to a new pin (update.sh update). The parts lie on the private branch
 # kind-skeleton of REPO (tools-part/: kinds/skel and lab/tools/model/skel-*; lib-part/: the stand-in library skel-lib's
 # facts for the library starter and its hand part, a new library's starting state; site-part/: the pages';
-# update-pin.tsv: the stand-in's second commit; site-commit: the site the site-part fits);
+# update-pin.tsv: the stand-in's second commit);
 # nothing of them reaches a published tree. In a mirror clone of REPO whose "private" remote is a scratch copy of it
 # (origin's push URL /dev/null), with the project's identity:
 #   1 the tools = the tools ref with tools-part laid in, tagged in the clone as the newest tools tag with ".1" (the
 #     trees' RELEASE names a tag); lib/skel-lib = that commit with the starter's unit (starter.py, from
 #     lib-part/starter-input.tsv) and lib-part's hand files over it; the clone's lab with its own host lock
 #     file (tag.sh holds the real one while this runs)
-#     and its site branch at the commit the template names (site-commit)
+#     and its site and library branches at the commits of the newest release (its RELEASE), which fit each other: a
+#     library or a page that has changed since does not stop a tools tag. The library branches' own tips are read by
+#     tag.sh's join, linescan.py and refscan.py, and built by each library's roll
 #   2 update.sh add skel-lib PIN1, every stage: the measuring tree, the host stage (carry: no stored record, counted as
 #     DIFFERS by kinds.py first; the slot program; independence), the plan, kind-boards.sh with the board script as it
 #     is and the stand-in runner (bench/run-standin.py, VL_SKEL_RUNNER: no board, no probe; its runs dated
@@ -46,11 +48,11 @@ git clone -q --mirror --local "$SRC" "$R" || die "clone"
 git -C "$R" remote set-url --push origin /dev/null/no-push && git -C "$R" config remote.origin.mirror false
 git -C "$R" config user.name verified-libs && git -C "$R" config user.email contact@verified-libs.org
 git -C "$R" remote | grep -qx private && git -C "$R" remote remove private
-# (tools-v1.21.39) the site the template names (kind-skeleton's site-commit), not the site branch's tip: a tools tag answers for the
-# tools, and a site change does not stop it
-SITE=$(git -C "$R" show "$SK:site-commit" 2>/dev/null | grep -v '^#' | awk 'NF {print $1; exit}'); [[ $SITE =~ ^[0-9a-f]{40}$ ]] || die "$SK names no site commit (site-commit)"
-git -C "$R" rev-parse -q --verify "$SITE^{commit}" > /dev/null || die "the template's site commit $SITE is not in the repository"
-git -C "$R" update-ref refs/heads/site "$SITE" || die "the clone's site"
+RT=$(git -C "$R" tag -l 'release-*' --sort=-v:refname | head -n 1); git -C "$R" show "refs/tags/$RT:RELEASE" > "$W/RELEASE" || die "no release with its RELEASE"
+while read -r k n c _; do   # "site <commit>", "lib <name> <commit> <tag>", "archive <name> <commit>"
+    case $k in site) b=site c=$n ;; lib|archive) b=$k/$n ;; *) continue ;; esac
+    c=$(git -C "$R" rev-parse -q --verify "$c^{commit}") && git -C "$R" update-ref "refs/heads/$b" "$c" || die "$RT's $b"
+done < "$W/RELEASE"
 mkdir -p "$W/sk" && git -C "$R" archive "$SK" | tar -x -C "$W/sk" || die "the parts"
 
 # 1 the tools with tools-part; lib/skel-lib; the clone's lab; its "private" remote
@@ -70,11 +72,12 @@ cp -a "$W/sk/lib-part/libs/." "$W/tw/libs/" && git -C "$W/tw" add -A && git -C "
 git -C "$R" update-ref refs/heads/lib/skel-lib "$(git -C "$W/tw" rev-parse HEAD)"
 git -C "$R" worktree add -q --detach "$W/lab" refs/heads/lab || die "lab worktree"
 echo "export VL_HOST_LOCK=$W/host.lock   # the clone's own (test_skeleton.sh)" >> "$W/lab/lab/model/host-env.sh"
-git -C "$W/lab" "${P[@]}" commit -q -am "the clone: its own host lock" || die "lab commit"
+awk '$1 == "lib" || $1 == "archive" {print $1 "/" $2}' "$W/RELEASE" > "$W/lab/lab/model/pushable.txt"
+git -C "$W/lab" "${P[@]}" commit -q -am "the clone: its own host lock, the release's branches" || die "lab commit"
 git -C "$R" update-ref refs/heads/lab "$(git -C "$W/lab" rev-parse HEAD)"
 git -C "$R" worktree remove --force "$W/lab" || die "lab worktree"
 git clone -q --bare --local "$R" "$W/private.git" && git -C "$R" remote add private "$W/private.git" || die "the clone's private remote"
-ok "the parts laid in a clone whose private remote is a scratch copy: tools ${TC:0:12} ($TN), the site the template fits (${SITE:0:12}), lib/skel-lib from the starter ($(grep -c '^laid: ' "$W/starter.log") files) and the hand part"
+ok "the parts laid in a clone whose private remote is a scratch copy: tools ${TC:0:12} ($TN), the site and $(grep -c '^lib ' "$W/RELEASE") libraries of $RT, lib/skel-lib from the starter ($(grep -c '^laid: ' "$W/starter.log") files) and the hand part"
 TL=$W/tw/lab/tools/model
 PIN1=$(awk -F'\t' '$1 == "pin" {print $2}' "$W/sk/lib-part/starter-input.tsv")
 read -r _ PIN2 V2 V1 < <(grep -v '^#' "$W/sk/update-pin.tsv")

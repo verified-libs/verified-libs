@@ -23,7 +23,8 @@ Usage (on lib-lab1, through the queue):
   --adapter  these configurations only (names as in ../configs.txt)
   --place    these placements only (a smoke: one placement of each configuration)
   --wait     seconds off the probe after the reset (default 5): an attach stops the cycle counter. A run not
-             finished at the first look is thrown away and repeated with twice the wait, as run-pools.py.
+             finished at the first look is thrown away and repeated with a quarter more wait (WAIT_STEP; up to
+             tools-v1.21.50 with twice the wait, as run-pools.py: up to half of every run was then waiting).
   --max-wait the longest wait before a read (default: MAX_WAIT_BOARD, else version 2's run-one.py MAX_WAIT, 400 s);
              a run still not finished then gives no file. The wait is the host's sleep before it reads the result
              block: the image runs to its end on its own, a read before it is done is thrown away and the start
@@ -34,6 +35,9 @@ A run file is written only if the address and the run number are the ones asked 
 the cycle counter ran, and neither the configuration nor the reference had a call whose verdict was not as the
 contract says (errors 0: ../trial.h verdict(), the concurrency check's); otherwise the run is logged as giving no
 file ("NO RUN FILE") and the exit is 1.
+
+A run file's calls_per_case is the timed calls of a case with the cache off and on; runs, the one number, is there
+only where the two are the same.
 
 OUTDIR gets run.log, build.json and bundle<N>.json and <adapter>-p<placement>-pass<P>.json for each run (schema
 "timers-bench-run/1"; cycles are the board's time_call() counts less its counter-read overhead, as version 2).
@@ -70,6 +74,7 @@ NWORDS = cd.words()
 # The longest wait per board where version 2's 400 s is too short: on the Pico 2, with the cache off, an image of
 # a configuration with a periodic tick (Contiki-NG) runs about 300 to 480 s, more than 240 s in the series.
 MAX_WAIT_BOARD = {"rp2350": 1200.0}
+WAIT_STEP = 1.25
 
 
 def main():
@@ -221,7 +226,7 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, smoke):
             why, failures = str(e), failures + 1
         else:
             if head["done"] != 1:
-                why, waits[im["adapter"]] = "not finished", w * 2
+                why, waits[im["adapter"]] = "not finished", w * WAIT_STEP
             elif head["image_base"] != base or head["nonce"] != nonce:
                 why, failures = f"not this start: image {head['image_base']:#x}, run number {head['nonce']:#x}", failures + 1
             elif head["mode"] != ("smoke" if smoke else "series"):
@@ -245,7 +250,8 @@ def run(board, pr, man, built, im, p, outdir, state, say, probe_rs, smoke):
 
 
 def record(board, head, libs, im, man, built, nonce, took, wait, attempt, p, probe_rs):
-    rec = {"schema": SCHEMA, "result_version": cd.RESULT_VERSION, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    calls = head["calls_per_case"]
+    rec = {"schema": SCHEMA, "result_version": head["result_version"], "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "host": os.uname().nodename, "board": v2.BOARD[board][1], "core": v2.BOARD[board][2], "board_id": head["board_id"],
            "board_decoded": rp.BOARD_IDS.get(head["board_id"], str(head["board_id"])), "code_location": "flash",
            "kind": "timers", "mode": head["mode"], "bench_commit": built["bench_commit"], "toolchain_image": built["toolchain_image"],
@@ -256,7 +262,7 @@ def record(board, head, libs, im, man, built, nonce, took, wait, attempt, p, pro
            "boot_image_sha256": man["boot_image_sha256"], "bundle": man.get("bundle"), "bundle_sha256": man["bundle_sha256"],
            "far_bytes": man.get("far_bytes", 0), "layout": man.get("layout"), "run_number": f"{nonce:#010x}", "pass": p,
            "attempt": attempt, "wait_s": wait, "seconds": round(took, 2), "probe_rs": probe_rs, "clock_hz": head["clock_hz"],
-           "runs": head["runs"], "ns": head["ns"], "ops": head["ops"], "width": head["width"], "periodic": head["periodic"],
+           **({"runs": calls["on"]} if calls["on"] == calls["off"] else {}), "calls_per_case": calls, "ns": head["ns"], "ops": head["ops"], "width": head["width"], "periodic": head["periodic"],
            "overhead_subtracted": head["overhead"], "empty_call_raw_min": head["empty_call_raw_min"], "libs": libs}
     if head["dwt_stalls"]:
         rec["invalid"] = f"cycle counter stalled ({head['dwt_stalls']:#x})"

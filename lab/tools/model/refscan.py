@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""refscan.py TOOLS_DIR RELEASED UNRELEASED ALLOW: ownership by names, every tools script (LAYOUT.md): no line of a
-script on tools (a build, check, measure, run, queue or page script: .py .sh .mk Makefile .c .h .cpp .toml .conf, whole
-or PATH.tools) names a file that no released branch holds (UNRELEASED: the lab's files and the private branches' whole
-files; RELEASED: the public join's paths), unless the pair (script, file) is on the reviewed list ALLOW (script <TAB>
-file <TAB> reason). linescan.py covers the scripts that build records against other owners; this one covers all
-scripts against what a release would not have (a measure tool reading a lab file passes every rebuild).
+"""refscan.py TOOLS_DIR OWN OTHERS ALLOW: ownership by names, every tools script (LAYOUT.md): no line of a script on
+tools (a build, check, measure, run, queue or page script: .py .sh .mk Makefile .c .h .cpp .toml .conf, whole or
+PATH.tools) names a file that is not the tools' own (OTHERS: the lab's files and the whole files of every library
+branch, in the release or not; OWN: the other paths of the joined tree), unless the pair (script, file) is on the
+reviewed list ALLOW (script <TAB> file <TAB> reason). linescan.py covers the scripts that build records against other
+owners; this one covers all scripts (a measure tool reading a lab file passes every rebuild).
 
 A line names a file when, outside a comment, it holds the file's last two path parts ("dir/name"), or its name alone
-when that name is unique among all paths and has an extension; a name a released path also ends in ("dir/name") is the released one and is
-not counted; nor are comments and Python docstrings (prose). Prints each finding and a summary line; exit 1 when there
-is one not allowed, or an allow line unused."""
+when that name is unique among all paths and has an extension; a name a path of OWN also ends in ("dir/name") is that
+one and is not counted; nor are comments and Python docstrings (prose). Prints each finding and a summary line; exit 1
+when there is one not allowed, or an allow line unused."""
 import collections, os, re, sys
 
 CODE = re.compile(r'(\.(py|sh|mk|c|h|cpp|toml|conf)|(^|/)Makefile[^/]*)(\.tools)?$')
@@ -71,11 +71,11 @@ def main(tools, relf, unrelf, allowf):
             used.add((s, m))
             continue
         bad += 1
-        print(f'refscan: {s}:{",".join(map(str, ls[:5]))} names {m}, which no released branch holds')
+        print(f'refscan: {s}:{",".join(map(str, ls[:5]))} names {m}, which is the lab\'s or a library\'s file')
     for k in sorted(set(allow) - used):
         bad += 1
         print(f'refscan: allow line not used: {k[0]} {k[1]}')
-    print(f'refscan: {len(found)} names of unreleased files, {len(used)} allowed, {bad} findings')
+    print(f'refscan: {len(found)} names of files not the tools\' own, {len(used)} allowed, {bad} findings')
     return 1 if bad else 0
 
 

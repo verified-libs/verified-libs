@@ -6,8 +6,8 @@
 # table FWBOARD), the libraries at the tree's pins (LIBS):
 #   the concurrency series: per bundle that holds one of the ADAPTERs on the board (400, or 401: isr-slots.txt),
 #     run-timers.py --from build/b<N>/FWBOARD --adapter <those of the bundle>,<the two controls>: a smoke (--smoke,
-#     --flash: the bundle written if the board does not hold it) then the real run, which must write nothing (the
-#     Pico 2 at N = 1, --n1, as its series); records to W/boards/LABBOARD/isr-real (one bundle; as before) or
+#     --flash: the bundle written if the board does not hold it) then the real run, which must write nothing (from
+#     tools-v1.21.51 the Pico 2 too: its image thins the sweep with the cache off, bench/main.c); records to W/boards/LABBOARD/isr-real (one bundle; as before) or
 #     W/boards/LABBOARD/isr-<N>-real (the configurations in two bundles: each its own);
 #   the cost series: per bundle that holds the ADAPTERs' images (build/c1/FWBOARD/bundle<N>.json): per configuration
 #     of the bundle a smoke (run-cost.py --adapter A --flash --smoke, its first placement, one pass,
@@ -33,12 +33,12 @@ writes_of() { sed -n 's/.*done: [0-9]* runs, [0-9]* without a file, \([0-9]*\) f
 nofile_of() { sed -n 's/.*done: [0-9]* runs, \([0-9]*\) without a file.*/\1/p' "$1" | tail -n 1; }
 bad() { grep -qE 'STOPPED|NOT AS EXPECTED|NOT CAUGHT|stopped at|\(within\): FAIL|\(ours\): FAIL|NO RUN FILE' "$1"; }
 case $FB in
-    rp2350)    IW=60; ITS=5000; ITR=19800; NX=--n1; CWS=30; CTS=5400; CWF=60; CTF=86400 ;;
-    stm32g0b1) IW=10; ITS=1500; ITR=59400; NX=;     CWS=20; CTS=3600; CWF=40; CTF=43200 ;;
-    samd20)    IW=10; ITS=1500; ITR=88200; NX=;     CWS=20; CTS=3600; CWF=60; CTF=43200 ;;
-    stm32h723) IW=10; ITS=1500; ITR=9000;  NX=;     CWS=10; CTS=1800; CWF=20; CTF=21600 ;;
-    stm32g474) IW=10; ITS=1500; ITR=16200; NX=;     CWS=10; CTS=1800; CWF=20; CTF=21600 ;;
-    nrf5340)   IW=10; ITS=1500; ITR=30600; NX=;     CWS=10; CTS=1800; CWF=20; CTF=21600 ;;
+    rp2350)    IW=60; ITS=5000; ITR=19800; CWS=30; CTS=5400; CWF=15; CTF=86400 ;;
+    stm32g0b1) IW=10; ITS=1500; ITR=59400; CWS=20; CTS=3600; CWF=40; CTF=43200 ;;
+    samd20)    IW=10; ITS=1500; ITR=88200; CWS=20; CTS=3600; CWF=60; CTF=43200 ;;
+    stm32h723) IW=10; ITS=1500; ITR=9000;  CWS=10; CTS=1800; CWF=20; CTF=21600 ;;
+    stm32g474) IW=10; ITS=1500; ITR=16200; CWS=10; CTS=1800; CWF=20; CTF=21600 ;;
+    nrf5340)   IW=10; ITS=1500; ITR=30600; CWS=10; CTS=1800; CWF=20; CTF=21600 ;;
     *) stop "unknown board $FB" ;;
 esac
 cd "$WT/kinds/timers" || exit 2
@@ -76,9 +76,8 @@ log "start: worktree ${MCW:0:9}; $AD"
 set -- $IBS; NIB=$#
 for IB in $IBS; do
 IA=$(ADS_IN "b$IB" "$IB"); ISRAD=$IA,adapter_ref,adapter_broken_unmask
-# the time limits are per configuration: times the library's configurations in this run (the Pico 2's smoke runs
-# N = 1 as its series, about as long as the real run: app_timer v1.0.0's four needed more than ITS; the reviewer,
-# 2026-12-19)
+# the time limits are per configuration: times the library's configurations in this run (the Pico 2's smoke has
+# the real run's whole cache-off part)
 set -- ${IA//,/ }; NIA=$#
 if [ "$NIB" = 1 ]; then S=isr; else S=isr-$IB; fi
 if sdone "$S"; then log "$S: done earlier"; else
@@ -87,7 +86,7 @@ if sdone "$S"; then log "$S: done earlier"; else
         R=$O/$S-$PHASE; rm -rf "${R:?}"; mkdir -p "$R"; cp "$opt" "$R/options.json"
         # --boot: the runner writes the shared boot stub only where the board's is not the bundle's (its zero-write
         # verify first): a change of kind on a board costs one stub write (the reviewer, 2026-12-16)
-        if [ $PHASE = smoke ]; then a=(--flash --boot --smoke); to=$((ITS * NIA)); else a=($NX); to=$((ITR * NIA)); fi
+        if [ $PHASE = smoke ]; then a=(--flash --boot --smoke); to=$((ITS * NIA)); else a=(); to=$((ITR * NIA)); fi
         timeout -k 60 "$to" python3 -I bench/run-timers.py "$FB" "$R" --from "build/b$IB/$FB" --wait "$IW" --adapter "$ISRAD" "${a[@]}" > "$O/log/$S-$PHASE.out" 2>&1; rc=$?
         nw=$(writes_of "$O/log/$S-$PHASE.out"); nf=$(nofile_of "$O/log/$S-$PHASE.out")
         [ $PHASE = smoke ] && log "boot stub: $(grep -c 'boot stub: FLASH WRITE' "$O/log/$S-$PHASE.out")"

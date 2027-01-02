@@ -48,8 +48,9 @@ OPTIONS_SCHEMA = "board-options/1"
 PLACES = (0, 4, 8, 12, 16, 20, 24, 28)   # as version 2 (oneslots.py PLACES)
 PASSES = [1, 2]
 COMMON = ("board", "core", "board_id", "board_decoded", "code_location", "kind", "mode", "adapter", "lang", "name",
-          "bench_commit", "toolchain_image", "result_version", "clock_hz", "runs", "ns", "ops", "width", "periodic",
+          "bench_commit", "toolchain_image", "result_version", "clock_hz", "calls_per_case", "ns", "ops", "width", "periodic",
           "overhead_subtracted", "empty_call_raw_min", "fixed_sha256", "boot_image_sha256", "far_bytes", "layout")
+OPTIONAL = ("runs",)   # one number of calls per case: only where calls_per_case has the same with the cache off and on
 IMAGE = ("place", "slot", "image_base", "image_bytes", "fw_sha256", "image_sha256")
 RUN = ("time", "host", "probe_rs", "pass", "attempt", "wait_s", "seconds", "run_number", "bundle", "bundle_sha256")
 BOARD_DIR = {1: "nrf5340", 2: "stm32g0b1", 3: "stm32g474", 4: "stm32h723", 5: "samd20", 6: "rp2350"}
@@ -232,7 +233,7 @@ def make(runs, built, sizes, smoke):
     for k in COMMON + IMAGE + RUN:
         if any(r.get(k) is None for r in runs):
             return None, f"a run without {k}"
-    for k in COMMON:
+    for k in COMMON + OPTIONAL:
         if any(r.get(k) != runs[0].get(k) for r in runs):
             return None, f"the runs differ in {k}"
     places = sorted({r["place"] for r in runs})
@@ -265,7 +266,7 @@ def make(runs, built, sizes, smoke):
                            baseline_errors=r["libs"][0]["errors"], results=r["libs"][1]["results"],
                            baseline=r["libs"][0]["results"]) for r in mine]
         images.append(im)
-    rec = dict({"schema": SCHEMA}, **{k: runs[0].get(k) for k in COMMON})
+    rec = dict({"schema": SCHEMA}, **{k: runs[0].get(k) for k in COMMON + OPTIONAL if k in runs[0]})
     rec["toolchain"], rec["libs_pinned"] = built["toolchain"], built["libs_pinned"]
     rec["passes"] = len(passes)
     rec["sizes"] = dict({k: row[k] for k in SIZE_FIELDS}, apart_not_linked=row["apart_not_linked"])

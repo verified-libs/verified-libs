@@ -302,7 +302,9 @@ if [ ! -f "$W/pin.done" ]; then
         savevar MR "$mr"
         git -C "$mr" rev-parse -q --verify "refs/pins/$PIN" > /dev/null || git -C "$mr" fetch -q --depth 1 "$url" "$PIN" || die "fetch of $PIN from $url"
         full=$(git -C "$mr" rev-parse "$PIN^{commit}") || die "$PIN is no commit of $url"
-        git -C "$mr" update-ref "refs/pins/$full" "$full" ;;
+        # and a branch at the pin, as lib-mirror.py fill makes it: a clone takes the branches, and only so does it know
+        # that the pin's history ends there (without it "git log" stops in the library's checkout)
+        git -C "$mr" update-ref "refs/pins/$full" "$full" && git -C "$mr" update-ref "refs/heads/pin-$full" "$full" || die "the refs of $PIN in $mr" ;;
     esac
     savevar PINFULL "$full"; savevar SPEED "$SPEED"
     [ -z "$SPEED" ] || [ "$old" = "$full" ] || die "--speed is for the library's own pin (${old:0:12}), not $PIN"
@@ -484,9 +486,9 @@ if [ ! -f "$W/host.done" ]; then
         mapfile -t na <<< "$names"
         (cd "$T/verify/contract" && J 3600 "$H/contract.log" bash run.sh "${na[@]}") || stop a "the contract check does not build at $P8 ($H/contract.log)"
     fi
-    # the contract's own tables (verify/contract/own, own2, own3: contract.cpp with another table, their own run.sh): their
+    # the contract's own tables (verify/contract/own, own2, own3, bip: contract.cpp with another table, their own run.sh): their
     # rows of the library's adapters too (lwrb + PRIMASK lock is in own2's), each run's lines added to contract.log
-    for od in own own2 own3; do
+    for od in own own2 own3 bip; do
         [ -n "$ADS" ] && [ -f "$T/verify/contract/$od/targets.inc" ] || continue
         on=$(grep -h "&\(${ADS//,/\\|}\)\b" "$T/verify/contract/$od/targets.inc" | grep -o '{ "[^"]*"' | sed 's/{ "//; s/"$//' | sort -u)
         [ -n "$on" ] || continue

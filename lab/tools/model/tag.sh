@@ -12,7 +12,7 @@
 #     a message the release gate would refuse (a private hash, a held name) refuses the tag before anything else;
 #   static checks, on the parts of TOOLS_REF and every library, held and helper branch's last commit in REPO:
 #     linescan.py (no line of one owner names another's file, pin or generated code), refscan.py (no tools script names
-#     a file no released branch holds, but the reviewed list), hostside.py (every host-side file changed since PREV_TAG
+#     a file of the lab or of a library, every library branch, in the release or not, but the reviewed list), hostside.py (every host-side file changed since PREV_TAG
 #     has a reviewed row in proofs/TAG-host-side.tsv; VL_HOSTSIDE_BASE_TREE: since a whole tree instead, once),
 #     carried.py (each proof proofs/TAG-carried.tsv carries: no build input of its series changed since, but reviewed
 #     host-side files; tools-v1.4.2);
@@ -74,10 +74,10 @@ python3 -I "$W/hist/history.py" "$repo" "$W/hist/lab" "$W/hist/held.txt" --no-br
     || { tail -n 5 "$W/history.txt"; echo "tag: the history check failed on $prevtag..$ref: no tag"; exit 1; }
 res+=("history: ok: $(tail -n 1 "$W/history.txt")")
 git -C "$repo" archive "$ref" | tar -x -C "$W/parts/tools" || exit 2
-dirs=("$W/parts/tools"); owners=("tools=$W/parts/tools"); : > "$W/private-files.txt"
+dirs=("$W/parts/tools"); owners=("tools=$W/parts/tools"); : > "$W/library-files.txt"
 for b in $(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads/lib refs/heads/held+*); do
     d="$W/parts/${b//\//_}"; mkdir -p "$d"; git -C "$repo" archive "$b" libs | tar -x -C "$d"; dirs+=("$d"); owners+=("$b=$d")
-    grep -qx "$b" "$pushable" || (cd "$d" && find libs -path '*/files/*' -type f | sed -E 's#^libs/[^/]+/(common|-|[^/]+/[^/]+)/files/##') >> "$W/private-files.txt"
+    (cd "$d" && find libs -path '*/files/*' -type f | sed -E 's#^libs/[^/]+/(common|-|[^/]+/[^/]+)/files/##') >> "$W/library-files.txt"
 done
 M=$W/parts/tools/lab/tools/model
 python3 -I -B "$M/join.py" "$W/tree" "${dirs[@]}" > "$W/join.log" || { echo "tag: join failed: $(tail -n 1 "$W/join.log")"; exit 2; }
@@ -91,9 +91,9 @@ run() {   # NAME CMD...: one check or test, its last line kept
 run linescan python3 -I -B "$M/linescan.py" "${owners[@]}"
 git -C "$repo" rev-parse -q --verify refs/heads/lab >/dev/null || { echo "tag: no lab branch in $repo (refscan)"; exit 2; }
 (cd "$W/tree" && find . -type f | sed 's#^\./##' | sort) > "$W/tree-paths.txt"
-sort -u "$W/private-files.txt" | comm -23 "$W/tree-paths.txt" - > "$W/released.txt"
-{ git -C "$repo" ls-tree -r --name-only refs/heads/lab; cat "$W/private-files.txt"; } | sort -u > "$W/unreleased.txt"
-run refscan python3 -I -B "$M/refscan.py" "$W/parts/tools" "$W/released.txt" "$W/unreleased.txt" "$M/refscan-allow.tsv"
+sort -u "$W/library-files.txt" | comm -23 "$W/tree-paths.txt" - > "$W/tools-paths.txt"
+{ git -C "$repo" ls-tree -r --name-only refs/heads/lab; cat "$W/library-files.txt"; } | sort -u > "$W/other-files.txt"
+run refscan python3 -I -B "$M/refscan.py" "$W/parts/tools" "$W/tools-paths.txt" "$W/other-files.txt" "$M/refscan-allow.tsv"
 if [ -n "${VL_HOSTSIDE_BASE_TREE:-}" ]; then
     run hostside python3 -I -B "$M/hostside.py" "$M/host-side.txt" "$M/proofs/$tag-host-side.tsv" --trees "$VL_HOSTSIDE_BASE_TREE" "$W/tree"
 else
