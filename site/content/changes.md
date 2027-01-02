@@ -5,6 +5,12 @@ What changed in how the ring buffer benchmarks and tests are made, newest first,
 Changes that concern every kind of library are here too. A kind's own changes are at the foot of its method page
 ([all kinds](kinds.md)). The ring buffers' method is on [its own page](method.md).
 
+## January 2027
+
+- <span id="log-2027-01-02-spscring"></span>**2027-01-02, polycratia spscring `f6e9d97` to `c68f8a5`.** New is `try_front`, a look
+  at the next element in place; the [wrap check](method.md#wrap-check) compares it with the pop that follows: pass. The images are the
+  same, so no board was run again: speed and stress results are those of `f6e9d97`. No number changes.
+
 ## December 2026
 
 - <span id="log-2026-12-30-lockfree-3-0-2"></span>**2026-12-30, DNedic lockfree 3.0.1 to 3.0.2.** `mpmc::Queue` has a new algorithm: one push or pop

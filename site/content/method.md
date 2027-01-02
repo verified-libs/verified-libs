@@ -305,14 +305,16 @@ users can pick it.
 
 The last three; all are in the [change log](changes.md).
 
+- <span id="log-2027-01-02-spscring"></span>**2027-01-02, polycratia spscring `f6e9d97` to `c68f8a5`.** New is `try_front`, a look
+  at the next element in place; the [wrap check](#wrap-check) compares it with the pop that follows: pass. The images are the
+  same, so no board was run again: speed and stress results are those of `f6e9d97`. No number changes.
 - <span id="log-2026-12-30-lockfree-3-0-2"></span>**2026-12-30, DNedic lockfree 3.0.1 to 3.0.2.** `mpmc::Queue` has a new algorithm: one push or pop
   takes 2.2 to 3.7 times the cycles. Flash 244–256 → 416–476 bytes, RAM 1,036 → 1,172 bytes. `spsc::RingBuf`: up to 12 %
   more cycles, flash 440–508 → 460–524 bytes. `spsc::BipartiteBuf`: the same code in what we build. All tests ran again.
   The two faults fixed in 3.0.2: [finding](../../verify/findings/lockfree-mpmc-full-empty/README.md).
 - <span id="log-2026-12-30-not-shown"></span>**2026-12-30, Fewer rows in the tables, the comparison and the counts.** No other number changes.
-- <span id="log-2026-12-29-ranges"></span>**2026-12-29, Ranges in the notes of the results page counted again.** They had not followed the
-  tables. No measurement changed.
 
+<span id="log-2026-12-29-ranges"></span>
 <span id="log-2026-12-29-not-shown"></span>
 <span id="log-2026-12-28-not-shown"></span>
 <span id="log-2026-12-27-shorter-texts"></span>
