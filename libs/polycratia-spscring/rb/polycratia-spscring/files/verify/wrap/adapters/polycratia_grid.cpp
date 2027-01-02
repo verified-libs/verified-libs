@@ -52,8 +52,8 @@ template <> struct El<Counted> {
 
 /* try_front before a pop, and after it: the same element, or none when the pop had none */
 template <class T> struct Look {
+    uint8_t b = 0;   /* before ok, whose initialiser sets it */
     bool any, ok;
-    uint8_t b = 0;
     explicit Look(const T *f) : any(f != nullptr), ok(f && El<T>::get(*f, b)) {}
     void same(bool popped, uint8_t v) const { if (popped != any || (popped && (!ok || v != b))) wrap_torn = wrap_torn + 1; }
 };
