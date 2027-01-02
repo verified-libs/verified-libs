@@ -1,0 +1,23 @@
+# RustCrypto sha2's glue crate of the cryptographic-primitives kind (laid by lab/tools/model/starter.py): the crate
+# sha2 0.11.3 behind a C interface (src/lib.rs, by hand), built as a static library per configuration
+# (bench/hostbuild.py, bench/onecrypto.py), offline and locked, from the crates fetch.sh fetched (libs.lock).
+[package]
+name = "vl-rustcrypto-sha2"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "vl_rustcrypto_sha2"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+sha2 = { version = "=0.11.3", default-features = false }
+
+[profile.release]
+opt-level = 2
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false

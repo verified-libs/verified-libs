@@ -1,0 +1,28 @@
+# The host test's one static library of the Rust timers (Makefile, `make test`): both crates by path (tools; the
+# boards' images link each crate alone).
+[package]
+name = "vl-timers-host"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+vl-timers-wheel-machines = { path = "../wheel-machines" }
+vl-timers-embassy-time-queue = { path = "../embassy-time-queue" }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+debug = true
+lto = false
+
+[patch.crates-io]
+periscope-machines = { path = "/libs/periscope-machines" }
+heapless = { path = "/libs/heapless" }
+hash32 = { path = "/libs/rs-hash32" }
+byteorder = { path = "/libs/rs-byteorder" }
+stable_deref_trait = { path = "/libs/rs-stable-deref-trait" }

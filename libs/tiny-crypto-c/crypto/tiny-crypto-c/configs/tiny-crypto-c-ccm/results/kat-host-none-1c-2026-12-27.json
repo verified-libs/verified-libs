@@ -1,0 +1,154 @@
+{
+ "board": "host",
+ "config": "tiny-crypto-c-ccm",
+ "cores": 1,
+ "date": "2026-12-27",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "host": [
+   "x86_64",
+   "x86_64 with the address and undefined-behaviour sanitizers",
+   "i386"
+  ]
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/tiny-crypto-c/crypto/tiny-crypto-c/configs/tiny-crypto-c-ccm/records/crypto-host-2026-12-27/host.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.45",
+ "values": {
+  "not_taken": [
+   {
+    "name": "Wycheproof, valid",
+    "vectors": 270,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "Wycheproof, changed tags",
+    "vectors": 54,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "Wycheproof, other lengths",
+    "vectors": 66,
+    "why": "a nonce or tag length AES-CCM does not have"
+   },
+   {
+    "name": "NIST CAVP, encrypt",
+    "vectors": 1440,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "NIST CAVP, decrypt",
+    "vectors": 480,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "nonce and tag lengths",
+    "vectors": 7938,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "long messages",
+    "vectors": 6,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "long additional data",
+    "vectors": 6,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "too long for the nonce",
+    "vectors": 4,
+    "why": "not in this build: keys of 128 bits, as the library is built unless it is told otherwise (TC_AES_KEY_BITS)"
+   },
+   {
+    "name": "streamed",
+    "vectors": 1407,
+    "why": "the library has no streamed form"
+   }
+  ],
+  "pass": true,
+  "refused_output": "zeroed",
+  "sets": [
+   {
+    "name": "Wycheproof, valid",
+    "passed": 135,
+    "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 135
+   },
+   {
+    "name": "Wycheproof, changed tags",
+    "passed": 27,
+    "source": "aes_ccm_test.json (Wycheproof); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 27
+   },
+   {
+    "name": "NIST CAVP, encrypt",
+    "passed": 720,
+    "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 720
+   },
+   {
+    "name": "NIST CAVP, decrypt",
+    "passed": 240,
+    "source": "ccmtestvectors.zip (NIST CAVP); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 240
+   },
+   {
+    "name": "nonce and tag lengths",
+    "passed": 7938,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 7938
+   },
+   {
+    "name": "long messages",
+    "passed": 6,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 6
+   },
+   {
+    "name": "long additional data",
+    "passed": 6,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 6
+   },
+   {
+    "name": "too long for the nonce",
+    "passed": 4,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 4
+   },
+   {
+    "name": "generated lengths",
+    "passed": 805,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 805
+   },
+   {
+    "name": "in place",
+    "passed": 805,
+    "source": "generated (ours), answers from OpenSSL; x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 805
+   },
+   {
+    "name": "refusals",
+    "passed": 618,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 618
+   },
+   {
+    "name": "pointer offsets and repeated calls",
+    "passed": 233,
+    "source": "generated (ours); x86_64, x86_64 with the address and undefined-behaviour sanitizers, i386",
+    "vectors": 233
+   }
+  ]
+ }
+}

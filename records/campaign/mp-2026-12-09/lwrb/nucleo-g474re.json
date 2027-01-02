@@ -1,0 +1,59 @@
+{
+ "schema": "stress-unit-summary/1",
+ "test": "two interrupts (MPSC/SPMC)",
+ "unit": "lwrb",
+ "board": "NUCLEO-G474RE",
+ "measured": "2026-12-09",
+ "tools": "tools-v1.4",
+ "campaigns": [
+  "mp-campaign-20261209T120313Z",
+  "mp-campaign-20261209T134501Z"
+ ],
+ "build_flags": [
+  "-DCOVERAGE=1"
+ ],
+ "order_check": [
+  "MPSC: each producer's values in its 7-bit sequence, exact; SPMC: each consumer's next value 1 to 127 ahead of its last, mod 256 (without SEQ_CHECK)"
+ ],
+ "valid_run_rule": "a record, the control caught (errors or lost + duplicated values), no library starved",
+ "rebuilt": "each record's images were rebuilt and compared on 2026-12-09, tools-v1.4 (1398 records, every one the same flash bytes and addresses)",
+ "records": "the runs' records are not in this release",
+ "modes": {
+  "mpsc": {
+   "runs": 42,
+   "with_record": 42,
+   "valid": 42,
+   "control_caught": 42,
+   "libraries": {
+    "lwrb + PRIMASK lock (C)": {
+     "runs": 42,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "lwrb",
+     "form": "lwrb + PRIMASK lock"
+    }
+   }
+  },
+  "spmc": {
+   "runs": 41,
+   "with_record": 41,
+   "valid": 41,
+   "control_caught": 41,
+   "libraries": {
+    "lwrb + PRIMASK lock (C)": {
+     "runs": 41,
+     "runs_with_errors": 0,
+     "errors": 0,
+     "lost_dup": 0,
+     "starved": 0,
+     "documented_mode": true,
+     "configuration": "lwrb",
+     "form": "lwrb + PRIMASK lock"
+    }
+   }
+  }
+ }
+}

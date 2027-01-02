@@ -1,0 +1,65 @@
+{
+ "board": "nucleo-g0b1re",
+ "config": "wolfssl-gcm",
+ "cores": 1,
+ "date": "2026-12-24",
+ "mode": null,
+ "records_in_release": true,
+ "run": {
+  "bench_commit": "3cc1e6d42fdf",
+  "board": "NUCLEO-G0B1RE",
+  "board_decoded": "NUCLEO-G0B1RE (STM32G0B1RET6, Cortex-M0+)",
+  "clock_hz": 64000000,
+  "core": "Cortex-M0+"
+ },
+ "schema": "vl-result/1",
+ "source": [
+  "libs/wolfssl/crypto/wolfssl/configs/wolfssl-gcm/records/crypto-2026-12-24/stm32g0b1.json"
+ ],
+ "source_branch": [
+  "the configuration's library branch"
+ ],
+ "test": "kat",
+ "tools": "tools-v1.21.40",
+ "values": {
+  "not_taken": [
+   {
+    "name": "in place",
+    "vectors": 652,
+    "why": "the library's own words do not say that it seals in place"
+   },
+   {
+    "name": "streamed",
+    "vectors": 1134,
+    "why": "streaming is an option of the library (WOLFSSL_AESGCM_STREAM), not in this build"
+   },
+   {
+    "name": "Wycheproof special cases",
+    "vectors": 26,
+    "why": "a key or nonce length the library does not take"
+   }
+  ],
+  "pass": true,
+  "refused_output": "zeroed",
+  "sets": [
+   {
+    "name": "Wycheproof special cases",
+    "passed": 49,
+    "source": "aes_gcm_test.json (Wycheproof), 128- and 256-bit keys, all but its Pseudorandom cases",
+    "vectors": 49
+   },
+   {
+    "name": "generated lengths",
+    "passed": 652,
+    "source": "generated (ours), answers from OpenSSL",
+    "vectors": 652
+   },
+   {
+    "name": "refused tags",
+    "passed": 258,
+    "source": "generated (ours)",
+    "vectors": 258
+   }
+  ]
+ }
+}

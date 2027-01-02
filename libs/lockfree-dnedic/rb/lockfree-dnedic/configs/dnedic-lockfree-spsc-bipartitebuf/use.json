@@ -1,0 +1,58 @@
+{
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  }
+ ],
+ "concurrent_contexts": {
+  "quote": "whenever there is only one thread/interrupt pushing data and another one retrieving it",
+  "where": "README.md:25"
+ },
+ "config": "DNedic lockfree spsc::BipartiteBuf (C++)",
+ "cores": {
+  "1": {
+   "quote": "whenever there is only one thread/interrupt pushing data and another one retrieving it",
+   "where": "README.md:25"
+  }
+ },
+ "interrupts": {
+  "quote": "whenever there is only one thread/interrupt pushing data and another one retrieving it",
+  "where": "README.md:25"
+ },
+ "lang": "C++",
+ "library": "DNedic lockfree",
+ "modes": {
+  "SPSC": {
+   "quote": "whenever there is only one thread/interrupt pushing data and another one retrieving it",
+   "where": "README.md:25"
+  }
+ },
+ "name": "DNedic lockfree spsc::BipartiteBuf",
+ "notes": [
+  {
+   "text": "A block call moves one contiguous region: pop_n at the end of the readable region moves fewer elements than asked and returns that count; the rest comes with the next call. push_n moves all n elements or none.",
+   "where": "firmware/nrf5340-rb-bench/adapters_own/adapter_lockfree_bip.cpp:6-9 (the adapter)"
+  }
+ ],
+ "own": false,
+ "schema": "vl-use/1",
+ "zero_copy": {
+  "quote": "To offload transfers to DMA increasing the transfer speed and freeing up CPU time",
+  "where": "docs/spsc/bipartite_buf.md:5"
+ }
+}

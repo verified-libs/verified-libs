@@ -1,0 +1,83 @@
+{
+ "aead": {
+  "added": {
+   "text": "nothing beside the library's calls",
+   "where": "kinds/crypto/adapter_microcrypt_gcm.c"
+  },
+  "after_refusal": {
+   "text": "Output buffers are cleared on failure when the output size is known and the pointer is non-null.",
+   "where": "docs/API.md:49 at a492e7ea"
+  },
+  "buffers": {
+   "text": "Exact payload in-place operation is supported. The nonce, AAD, tag, and payload buffers must otherwise be disjoint.",
+   "where": "docs/COOKBOOK.md:102 at a492e7ea"
+  },
+  "limits": {
+   "text": "Only 96-bit (12-byte) nonces and 128-bit (16-byte) tags are supported.",
+   "where": "SECURITY.md:29 at a492e7ea"
+  },
+  "tables": {
+   "text": "in flash",
+   "where": "src/mcrypt.c:46 at a492e7ea"
+  },
+  "tag_check": {
+   "text": "Decryption does not release plaintext before tag verification succeeds.",
+   "where": "SECURITY.md:29 at a492e7ea"
+  }
+ },
+ "after_refusal": "zeroed",
+ "boards": [
+  {
+   "id": "nrf5340dk"
+  },
+  {
+   "id": "pico2"
+  },
+  {
+   "id": "sam-d20-xpro"
+  },
+  {
+   "id": "nucleo-g0b1re"
+  },
+  {
+   "id": "nucleo-g474re"
+  },
+  {
+   "id": "nucleo-h723zg"
+  }
+ ],
+ "buffers": "separate",
+ "config": "adapter_microcrypt_gcm",
+ "documented_timing": {
+  "quote": "AES uses lookup tables for S-box and inverse S-box operations. ... That design is not constant-time on cache-visible or memory-observable platforms.",
+  "where": "docs/SIDE_CHANNELS.md:7-8 at a492e7ea"
+ },
+ "full_name": "microcrypt mcrypt_aes128_gcm (C)",
+ "id": "microcrypt-gcm",
+ "key_lens": [
+  16
+ ],
+ "key_setup": true,
+ "kind": "crypto",
+ "lang": "C",
+ "library": "microcrypt",
+ "licence": "MIT License",
+ "nonce_lens": [
+  12
+ ],
+ "notes": [
+  {
+   "text": "Measured with separate buffers for input and output. In place it gave the right answers in our host test",
+   "where": "kinds/crypto/adapter_microcrypt_gcm.c"
+  }
+ ],
+ "options": [],
+ "own": false,
+ "primitive": "aes-gcm",
+ "repository": "https://github.com/Vanderhell/microcrypt.git",
+ "schema": "vl-use/1",
+ "tag_check": "library",
+ "tag_lens": [
+  16
+ ]
+}
