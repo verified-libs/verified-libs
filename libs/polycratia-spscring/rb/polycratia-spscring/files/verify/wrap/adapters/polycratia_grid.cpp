@@ -1,14 +1,16 @@
 /* polycratia spscring for the wrap check. What it permits: ring<T, Capacity>
- * with Capacity a power of two (spscring.hpp:427), heap_ring<T>::create(n)
- * with n a power of two (:461-463), T move constructible and nothrow
- * destructible (:146-149), elements constructed on push and destroyed on pop
- * (README.md:222). Its indices are free-running size_t, masked at use
- * (README.md:90-91, spscring.hpp:164): they wrap at 2^64 on a 64-bit host,
+ * with Capacity a power of two (spscring.hpp:481), heap_ring<T>::create(n)
+ * with n a power of two (:512-517), T move constructible and nothrow
+ * destructible (:153-156), elements constructed on push and destroyed on pop
+ * (README.md:242). Its indices are free-running size_t, masked at use
+ * (README.md:98-99, spscring.hpp:457): they wrap at 2^64 on a 64-bit host,
  * which no run reaches, and at 2^32 on a 32-bit one (the i386 run). The
- * calls: try_push, try_pop, try_push_n (min(n, room), :176-194), try_pop_n,
- * size, and the producer and consumer handles of split() (README.md:192-201)
- * in one row. No peek, skip or clear: reset pops until empty, as the
- * benchmark adapter does. The header uses try/catch, so this file is built
+ * calls: try_push, try_pop, try_push_n (min(n, room), :216-234), try_pop_n,
+ * size, and the producer and consumer handles of split() (README.md:196-206)
+ * in one row. try_front (:294-310), a pointer to the element the next try_pop
+ * returns or nullptr, is called before every pop and compared with what the pop
+ * then gives: a difference counts as a torn element. No skip or clear: reset
+ * pops until empty, as the benchmark adapter does. The header uses try/catch, so this file is built
  * with exceptions. */
 #include <memory>
 #include <new>
@@ -48,6 +50,14 @@ template <> struct El<Counted> {
     static bool get(const Counted &e, uint8_t &b) { b = e.v; return e.magic == 0x5eed; }
 };
 
+/* try_front before a pop, and after it: the same element, or none when the pop had none */
+template <class T> struct Look {
+    bool any, ok;
+    uint8_t b = 0;
+    explicit Look(const T *f) : any(f != nullptr), ok(f && El<T>::get(*f, b)) {}
+    void same(bool popped, uint8_t v) const { if (popped != any || (popped && (!ok || v != b))) wrap_torn = wrap_torn + 1; }
+};
+
 /* where the queue lives: a static ring<T, N>, or a heap_ring<T> made once */
 template <class T, std::size_t N> struct Fixed {
     using Q = spscring::ring<T, N>;
@@ -64,9 +74,11 @@ template <class T, std::size_t N, class Where> struct P {
     static uint32_t push(uintptr_t v, uintptr_t) { return Where::q().try_push(El<T>::make((uint8_t)v)) ? 1u : 0u; }
     static uint32_t pop(uintptr_t p, uintptr_t)
     {
+        Look<T> f(Where::q().try_front());
         auto e = Where::q().try_pop();
-        if (!e) return 0;
+        if (!e) { f.same(false, 0); return 0; }
         if (!El<T>::get(*e, *(uint8_t *)p)) wrap_torn = wrap_torn + 1;
+        f.same(true, *(uint8_t *)p);
         return 1;
     }
     static uint32_t push_n(uintptr_t p, uintptr_t n)
@@ -77,9 +89,11 @@ template <class T, std::size_t N, class Where> struct P {
     }
     static uint32_t pop_n(uintptr_t p, uintptr_t n)
     {
+        Look<T> f(Where::q().try_front());
         uint32_t got = (uint32_t)Where::q().try_pop_n(tmp, n < N ? n : N);
         for (uint32_t i = 0; i < got; i++)
             if (!El<T>::get(tmp[i], ((uint8_t *)p)[i])) wrap_torn = wrap_torn + 1;
+        if (n) f.same(got != 0, got ? *(uint8_t *)p : 0);
         return got;
     }
     static uint32_t size(uintptr_t, uintptr_t) { return (uint32_t)Where::q().size(); }
@@ -103,13 +117,21 @@ struct Split {
     static uint32_t push(uintptr_t v, uintptr_t) { return h()->first.try_push((uint8_t)v) ? 1u : 0u; }
     static uint32_t pop(uintptr_t p, uintptr_t)
     {
+        Look<uint8_t> f(h()->second.try_front());
         auto e = h()->second.try_pop();
+        f.same(e.has_value(), e ? *e : 0);
         if (!e) return 0;
         *(uint8_t *)p = *e;
         return 1;
     }
     static uint32_t push_n(uintptr_t p, uintptr_t n) { return (uint32_t)h()->first.try_push_n((const uint8_t *)p, n); }
-    static uint32_t pop_n(uintptr_t p, uintptr_t n) { return (uint32_t)h()->second.try_pop_n((uint8_t *)p, n); }
+    static uint32_t pop_n(uintptr_t p, uintptr_t n)
+    {
+        Look<uint8_t> f(h()->second.try_front());
+        uint32_t got = (uint32_t)h()->second.try_pop_n((uint8_t *)p, n);
+        if (n) f.same(got != 0, got ? *(uint8_t *)p : 0);
+        return got;
+    }
     static uint32_t size(uintptr_t, uintptr_t) { return (uint32_t)h()->second.size(); }
     static const rb_adapter a;
     static const wrap_extra x;
